@@ -5,7 +5,6 @@ import { ResizablePanel, ResizablePanels } from '@/components/arc/resizable-pane
 import { UserMenu } from '@/components/arc/user-menu/user-menu'
 import { ToastStack, ToastStackProvider } from '@/components/arc/toast-stack/toast-stack'
 import { Button } from '@/components/arc/button/button'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { Wordmark } from '@/brand/brand'
 import { useAuth } from '@/auth/auth'
 import { createAdapter } from '@/data/create-adapter'
@@ -14,18 +13,22 @@ import { useTheme } from '@/theme/theme'
 import { NoticeRibbon, type RibbonNotice } from './Banner'
 import { NotificationBell, Palette } from './shell-extras'
 import { PhoneTabs } from './PhoneTabs'
+import { sectionSkeletons } from './sections/skeletons'
 import type { SectionId, SectionProps } from './types'
 import { usePhone } from './use-phone'
 import '@/theme/arc-scope.css'
 import '@/theme/dashboard.css'
 
-const sections: Record<SectionId, ReturnType<typeof lazy<(props: SectionProps) => ReactNode>>> = {
-  overview: lazy(() => import('./sections/overview') as never),
-  projects: lazy(() => import('./sections/projects') as never),
-  analytics: lazy(() => import('./sections/analytics') as never),
-  team: lazy(() => import('./sections/team') as never),
-  settings: lazy(() => import('./sections/settings') as never),
+// One loader per section, so the dashboard can fetch a section's code ahead of the click.
+const loaders: Record<SectionId, () => Promise<{ default: (props: SectionProps) => ReactNode }>> = {
+  overview: () => import('./sections/overview'),
+  projects: () => import('./sections/projects'),
+  analytics: () => import('./sections/analytics'),
+  team: () => import('./sections/team'),
+  settings: () => import('./sections/settings'),
 }
+
+const sections = Object.fromEntries(Object.entries(loaders).map(([id, load]) => [id, lazy(load)])) as Record<SectionId, ReturnType<typeof lazy<(props: SectionProps) => ReactNode>>>
 
 type NavItem = { id: SectionId; view?: string; label: string; icon: LucideIcon; children?: NavItem[] }
 
@@ -43,7 +46,7 @@ export const navItems: NavItem[] = [
   },
 ]
 
-const isSectionId = (value: string): value is SectionId => Object.hasOwn(sections, value)
+const isSectionId = (value: string): value is SectionId => Object.hasOwn(loaders, value)
 const noticeKey = 'shoot-demo-notice-closed'
 
 function startingSection(): SectionId {
@@ -63,6 +66,14 @@ export default function Dashboard() {
   const [noticeClosed, setNoticeClosed] = useState(() => {
     try { return window.localStorage.getItem(noticeKey) === '1' } catch { return false }
   })
+
+  // Once the first screen is up, fetch the other sections' code in the background, so moving between them never waits.
+  useEffect(() => {
+    const warm = () => Object.values(loaders).forEach((load) => void load())
+    if (typeof window.requestIdleCallback === 'function') { const id = window.requestIdleCallback(warm); return () => window.cancelIdleCallback(id) }
+    const id = window.setTimeout(warm, 400)
+    return () => window.clearTimeout(id)
+  }, [])
 
   // The dashboard's type scale applies only while it is on screen.
   useEffect(() => {
@@ -153,7 +164,7 @@ export default function Dashboard() {
         </div>
       </header>
       <main className="arcdash__content" id="shoot-content">
-        <Suspense fallback={<div className="arcdash__loading"><Skeleton label="Loading" lines={6} /></div>}>
+        <Suspense fallback={sectionSkeletons[section]()}>
           <View key={`${section}:${view}`} data={data} go={go} />
         </Suspense>
       </main>

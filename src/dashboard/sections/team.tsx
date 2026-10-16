@@ -7,7 +7,7 @@ import { Button } from '@/components/arc/button/button'
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog'
 import { Input } from '@/components/arc/input/input'
 import { Select } from '@/components/arc/select/select'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { TeamSkeleton } from './skeletons'
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table'
 import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
 import type { MemberRole } from '@/data/types'
@@ -54,15 +54,17 @@ export default function Section({ data }: SectionProps) {
     }
   }
 
+  if (loading) return <TeamSkeleton />
+
   return (
-    <div className="ad-grid">
-      <header className={`ad-c-12 ${styles.intro}`}>
+    <div className="ad-grid arcdash__reveal">
+      <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
         <h1>Team</h1>
         <Button size="sm" variant="primary" onClick={() => { setProblem(''); setOpen(true) }}><UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />Invite</Button>
       </header>
       <div className={`ad-c-12 ${styles.panel}`}>
-        {loading && members.length === 0 ? <Skeleton label="Loading team" lines={5} /> : (
-          <div className={styles.tableWrap}><SortableDataTable<Row> rows={members} columns={columns} rowKey="id" caption="Team" defaultSort={{ key: 'name', direction: 'asc' }} itemName={{ one: 'person', other: 'people' }} /></div>
+        {(
+          <div data-skel="table" className={styles.tableWrap}><SortableDataTable<Row> rows={members} columns={columns} rowKey="id" caption="Team" defaultSort={{ key: 'name', direction: 'asc' }} itemName={{ one: 'person', other: 'people' }} /></div>
         )}
       </div>
 

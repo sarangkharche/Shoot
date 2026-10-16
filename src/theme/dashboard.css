@@ -291,3 +291,8 @@ html.arcdash-app [class*="_control_"] [class*="_amountWrap_"]:focus-within, html
 
 /* The lockup starts on the same left edge as the icons below it. */
 .arcdash .arcdash__brand { margin: 0 var(--ad-3); }
+
+/* A section's content fades in over the skeleton it replaces. Nothing moves, because the skeleton has the same layout. */
+.arcdash__reveal { animation: ad-reveal var(--duration-fast, 160ms) var(--ease-standard, ease) both; }
+@keyframes ad-reveal { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .arcdash__reveal { animation: none; } }

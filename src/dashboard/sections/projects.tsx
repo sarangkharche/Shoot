@@ -9,7 +9,7 @@ import { Input } from '@/components/arc/input/input'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
 import { Select } from '@/components/arc/select/select'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { ProjectsSkeleton } from './skeletons'
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table'
 import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
 import type { Project, ProjectStatus } from '@/data/types'
@@ -94,25 +94,27 @@ export default function Section({ data }: SectionProps) {
     }
   }
 
+  if (loading) return <ProjectsSkeleton />
+
   const create = <Button size="sm" variant="primary" onClick={() => { setProblem(''); setDraft(blank('')) }}><Plus size={16} strokeWidth={1.5} aria-hidden="true" />New project</Button>
 
   return (
-    <div className="ad-grid">
-      <header className={`ad-c-12 ${styles.intro}`}><h1>Projects</h1>{create}</header>
+    <div className="ad-grid arcdash__reveal">
+      <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Projects</h1>{create}</header>
       <div className={`ad-c-12 ${styles.panel}`}>
         {error ? <Alert tone="danger" title="Projects could not be loaded"><Button size="sm" variant="ghost" onClick={reload}>Try again</Button></Alert> : null}
-        {loading && projects.length === 0 ? <Skeleton label="Loading projects" lines={6} /> : projects.length === 0 ? (
+        {projects.length === 0 ? (
           error ? null : <EmptyState title="No projects yet" description="Projects you create show up here." action={<Button size="sm" variant="ghost" onClick={() => setDraft(blank(''))}>Create a project</Button>} />
         ) : (
           <>
-            <div className={styles.filters}>
+            <div data-skel="filters" className={styles.filters}>
               <SearchField label="Search projects" placeholder="Name or owner" value={query} onValueChange={setQuery} />
               <SegmentedControl label="Status" value={status} onValueChange={setStatus} options={filterOptions} />
             </div>
             {shown.length === 0 ? (
               <EmptyState title="No matching projects" description="Nothing fits these filters." action={<Button size="sm" variant="ghost" onClick={() => { setQuery(''); setStatus('all') }}>Clear filters</Button>} />
             ) : (
-              <div className={styles.tableWrap}><SortableDataTable<Row> rows={rows} columns={columns} rowKey="id" caption="Projects" defaultSort={{ key: 'createdAt', direction: 'desc' }} itemName={{ one: 'project', other: 'projects' }} /></div>
+              <div data-skel="table" className={styles.tableWrap}><SortableDataTable<Row> rows={rows} columns={columns} rowKey="id" caption="Projects" defaultSort={{ key: 'createdAt', direction: 'desc' }} itemName={{ one: 'project', other: 'projects' }} /></div>
             )}
           </>
         )}

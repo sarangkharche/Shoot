@@ -45,6 +45,7 @@ docs/design-spec.md   the rules for extending the interface
 - **Brand colours.** Edit `src/theme/arc-scope.css`. Every colour in the app resolves to a token there. Replace the mark and name in `src/brand/brand.tsx` and `index.html`.
 - **Add a section.** Create `src/dashboard/sections/yours.tsx` that default-exports a component taking `{ data, go }`. Register it in `Dashboard.tsx`. `docs/design-spec.md` covers the layout rules.
 - **Your own data.** The dashboard only talks to the `DataAdapter` in `src/data/types.ts`. To move team, metrics or activity into Supabase, copy the `listProjects` pattern in `src/data/supabase-adapter.ts`. To use another backend, return your own adapter from `src/data/create-adapter.ts`.
+- **Loading states.** Every section has a shaped skeleton in `src/dashboard/sections/skeletons.tsx` that occupies the same boxes as the loaded content. Keep them in step with `npm run check:skeletons`. The rules are in `docs/design-spec.md`.
 - **Routes.** `src/lib/router.tsx` is a small History API router for four routes. Swap in React Router when you need more.
 
 ## Scripts
@@ -54,6 +55,7 @@ docs/design-spec.md   the rules for extending the interface
 | `npm run dev` | Starts Vite on port 3000 |
 | `npm run build` | Type-checks and builds to `dist/` |
 | `npm run preview` | Serves the build |
+| `npm run check:skeletons` | Fails if a skeleton does not match the layout of its content. Run `npx playwright install chromium` once first |
 
 ## Working with an AI agent
 

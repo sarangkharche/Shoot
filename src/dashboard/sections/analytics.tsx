@@ -4,7 +4,7 @@ import { DonutChart } from '@/components/arc/donut-chart/donut-chart'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { LineChart } from '@/components/arc/line-chart/line-chart'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { AnalyticsSkeleton } from './skeletons'
 import { money, number } from '../format'
 import type { SectionProps } from '../types'
 import styles from './sections.module.css'
@@ -28,11 +28,11 @@ export default function Section({ data }: SectionProps) {
     }
   }, [metrics, range])
 
-  if (loading) return <div className="ad-grid"><div className="ad-c-12"><Skeleton label="Loading analytics" lines={8} /></div></div>
+  if (loading) return <AnalyticsSkeleton />
 
   return (
-    <div className="ad-grid">
-      <header className={`ad-c-12 ${styles.intro}`}>
+    <div className="ad-grid arcdash__reveal">
+      <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
         <h1>Analytics</h1>
         <SegmentedControl label="Range" value={range} onValueChange={setRange} options={ranges} />
       </header>
@@ -41,15 +41,15 @@ export default function Section({ data }: SectionProps) {
         <div className="ad-c-12"><EmptyState title="No data yet" description="Figures appear here once there are visits to count." /></div>
       ) : (
         <>
-          <section className={`ad-c-12 ${styles.card}`}>
+          <section data-skel="chart" className={`ad-c-12 ${styles.card}`}>
             <div className={styles.head}><h2>Visits</h2></div>
             <LineChart data={view.visits} series={[{ key: 'visits', label: 'Visits' }]} label="Visits per day" categoryLabel="Day" height={240} formatValue={(value) => number(value)} />
           </section>
-          <section className={`${styles.half} ${styles.card}`}>
+          <section data-skel="left" className={`${styles.half} ${styles.card}`}>
             <div className={styles.head}><h2>Revenue per day</h2></div>
             <BarChart data={view.revenue} label="Revenue per day" period={view.period} averageLabel="Daily average" formatValue={(value) => money(value)} />
           </section>
-          <section className={`${styles.half} ${styles.card}`}>
+          <section data-skel="right" className={`${styles.half} ${styles.card}`}>
             <div className={styles.head}><h2>Where visits come from</h2></div>
             <DonutChart data={metrics.sources} label="Visits by source" unit="visits" totalLabel="Visits" />
           </section>

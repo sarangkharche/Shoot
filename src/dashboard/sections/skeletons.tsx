@@ -1,0 +1,185 @@
+import type { CSSProperties, ReactNode } from 'react'
+import { SkeletonBlock, SkeletonRegion, SkeletonText } from '@/components/arc/skeleton/skeleton-shapes'
+import type { SectionId } from '../types'
+import styles from './sections.module.css'
+
+/*
+ * One skeleton per section, drawn from the same layout classes as the content that replaces it.
+ * Every box takes the measured size of the thing it stands for, so when data arrives the content
+ * lands exactly where the skeleton was. `npm run check:skeletons` measures both and fails on a drift.
+ * The rules are in docs/design-spec.md, "Skeletons". Update a skeleton whenever its section's layout changes.
+ *
+ * Measured sizes (px) the numbers below come from:
+ *   page title row 40 · key figure 16 + 28 + 16 · line chart 266 · bar chart 311 · donut 208
+ *   list row 48 · table header 45 · table row 52 · field 22 + 8 + 40 · button 32 or 40
+ */
+
+const PILL = 9999
+const LINE_CHART = 266
+const BAR_CHART = 311
+const DONUT = 208
+const TABLE_HEAD = 45
+const TABLE_ROW = 52
+// Under 620px Arc's table becomes a stack of cards. Their height is set by the section's columns, measured per section.
+const TABLE_HEAD_CARD = 39.5
+
+/** The title row: a heading on the left and, when the section has one, a control or button on the right. */
+function Title({ width, height = 28, bar, end }: { width: number; height?: number; bar?: number; end?: ReactNode }) {
+  return (
+    <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
+      <SkeletonText lineHeight={height} width={width} bar={bar ?? 20} />
+      {end}
+    </header>
+  )
+}
+
+/** A card heading: the h2 line, 32px tall, with 12px under it. */
+function Head({ width }: { width: number }) {
+  return <div className={styles.head}><SkeletonText lineHeight={20} width={width} /></div>
+}
+
+/** A bordered table with a header row and `rows` body rows. `columns` are widths as a percentage of the table. */
+function TableSkeleton({ rows, columns, cardRow }: { rows: number; columns: number[]; cardRow: number }) {
+  const template = columns.map((width) => `${width}fr`).join(' ')
+  const vars = { '--skel-head': `${TABLE_HEAD}px`, '--skel-row': `${TABLE_ROW}px`, '--skel-head-card': `${TABLE_HEAD_CARD}px`, '--skel-row-card': `${cardRow}px` } as CSSProperties
+  return (
+    <div data-skel="table" className={styles.skelTable} style={vars}>
+      <div className={`${styles.skelRow} ${styles.skelHead}`} style={{ gridTemplateColumns: template }}>
+        {columns.map((_, column) => <SkeletonText key={column} lineHeight={20} width="45%" index={column} />)}
+      </div>
+      {Array.from({ length: rows }, (_, row) => (
+        <div key={row} className={`${styles.skelRow} ${styles.skelBody}`} style={{ gridTemplateColumns: template }}>
+          {columns.map((_, column) => <SkeletonText key={column} lineHeight={20} width={`${70 - ((row + column) % 3) * 12}%`} index={row + column} />)}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ListRows({ count }: { count: number }) {
+  return (
+    <ul className={styles.rows}>
+      {Array.from({ length: count }, (_, row) => (
+        <li key={row}>
+          <span className={styles.grow}>
+            <SkeletonText lineHeight={20} width={`${62 - (row % 3) * 10}%`} index={row} />
+            <SkeletonText lineHeight={16} width={`${40 - (row % 2) * 8}%`} index={row + 1} />
+          </span>
+          <SkeletonText lineHeight={20} width={48} index={row} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function OverviewSkeleton() {
+  return (
+    <SkeletonRegion label="Loading overview" className="ad-grid">
+      <Title width={91} end={<SkeletonBlock width={218} height={40} radius={PILL} />} />
+      <section data-skel="stats" className={`ad-c-12 ${styles.stats}`}>
+        {[60, 90, 110, 50].map((width, index) => (
+          <div key={index} className={styles.stat}>
+            <SkeletonText lineHeight={16} width={width} index={index} />
+            <SkeletonText lineHeight={28} width={110} bar={20} index={index} />
+            <SkeletonText lineHeight={16} width={140} index={index} />
+          </div>
+        ))}
+      </section>
+      <section data-skel="chart" className={`ad-c-12 ${styles.card}`}>
+        <Head width={50} />
+        <SkeletonBlock height={LINE_CHART} />
+      </section>
+      <section data-skel="left" className={`${styles.half} ${styles.card}`}>
+        <Head width={77} />
+        <ListRows count={5} />
+      </section>
+      <section data-skel="right" className={`${styles.half} ${styles.card}`}>
+        <Head width={110} />
+        <ListRows count={5} />
+      </section>
+    </SkeletonRegion>
+  )
+}
+
+export function ProjectsSkeleton() {
+  return (
+    <SkeletonRegion label="Loading projects" className="ad-grid">
+      <Title width={78} end={<SkeletonBlock width={124} height={32} radius={PILL} />} />
+      <div className={`ad-c-12 ${styles.panel}`}>
+        <div data-skel="filters" className={styles.filters}>
+          <div style={{ flex: '1 1 200px', maxWidth: 260 }}>
+            <SkeletonText lineHeight={22} width={100} />
+            <SkeletonBlock height={40} style={{ marginTop: 8 }} />
+          </div>
+          <div style={{ flex: '0 0 auto', width: 265 }}>
+            <SkeletonBlock height={40} radius={PILL} />
+          </div>
+        </div>
+        <TableSkeleton rows={10} columns={[21, 14, 11, 10, 12, 15, 17]} cardRow={102.9} />
+      </div>
+    </SkeletonRegion>
+  )
+}
+
+export function AnalyticsSkeleton() {
+  return (
+    <SkeletonRegion label="Loading analytics" className="ad-grid">
+      <Title width={88} end={<SkeletonBlock width={224} height={40} radius={PILL} />} />
+      <section data-skel="chart" className={`ad-c-12 ${styles.card}`}>
+        <Head width={50} />
+        <SkeletonBlock height={LINE_CHART} />
+      </section>
+      <section data-skel="left" className={`${styles.half} ${styles.card}`}>
+        <Head width={120} />
+        <SkeletonBlock height={BAR_CHART} />
+      </section>
+      <section data-skel="right" className={`${styles.half} ${styles.card}`}>
+        <Head width={150} />
+        <div className={styles.skelDonut}>
+          <SkeletonBlock width={DONUT} height={DONUT} radius={PILL} />
+          <div className={styles.skelLegend}>{[0, 1, 2, 3, 4].map((row) => <SkeletonText key={row} lineHeight={20} width={`${60 - row * 6}%`} index={row} />)}</div>
+        </div>
+      </section>
+    </SkeletonRegion>
+  )
+}
+
+export function TeamSkeleton() {
+  return (
+    <SkeletonRegion label="Loading team" className="ad-grid">
+      <Title width={52} end={<SkeletonBlock width={85} height={32} radius={PILL} />} />
+      <div className={`ad-c-12 ${styles.panel}`}>
+        <TableSkeleton rows={5} columns={[47, 24, 29]} cardRow={84.8} />
+      </div>
+    </SkeletonRegion>
+  )
+}
+
+export function SettingsSkeleton() {
+  return (
+    <SkeletonRegion label="Loading settings" className="ad-grid">
+      <div data-skel="title" className="ad-c-12"><SkeletonText lineHeight={28} width={91} bar={20} /></div>
+      <div className="ad-c-12" style={{ display: 'grid', gap: 16 }}>
+        <div data-skel="tabs" style={{ width: 291, margin: 1 }}><SkeletonBlock height={40} radius={PILL} /></div>
+        <div data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`}>
+          {[0, 1, 2].map((field) => (
+            <div key={field}>
+              <SkeletonText lineHeight={22} width={80} index={field} />
+              <SkeletonBlock height={40} style={{ marginTop: 8 }} index={field} />
+            </div>
+          ))}
+          <div className={styles.actions}><SkeletonBlock width={106} height={40} radius={PILL} /></div>
+        </div>
+      </div>
+    </SkeletonRegion>
+  )
+}
+
+/** The skeleton for each section. The dashboard shows it while a section's code loads, and the section shows the same one while its data loads. */
+export const sectionSkeletons: Record<SectionId, () => ReactNode> = {
+  overview: OverviewSkeleton,
+  projects: ProjectsSkeleton,
+  analytics: AnalyticsSkeleton,
+  team: TeamSkeleton,
+  settings: SettingsSkeleton,
+}

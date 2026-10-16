@@ -3,7 +3,7 @@ import { Button } from '@/components/arc/button/button'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { LineChart } from '@/components/arc/line-chart/line-chart'
 import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { OverviewSkeleton } from './skeletons'
 import { Badge } from '@/components/arc/badge/badge'
 import { money, number, relative, sum } from '../format'
 import type { SectionProps } from '../types'
@@ -40,16 +40,16 @@ export default function Section({ data, go }: SectionProps) {
   const top = [...projects].sort((a, b) => b.visits - a.visits).slice(0, 5)
   const most = top[0]?.visits || 1
 
-  if (loading) return <div className="ad-grid"><div className="ad-c-12"><Skeleton label="Loading overview" lines={6} /></div></div>
+  if (loading) return <OverviewSkeleton />
 
   return (
-    <div className="ad-grid">
-      <header className={`ad-c-12 ${styles.intro}`}>
+    <div className="ad-grid arcdash__reveal">
+      <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
         <h1>Overview</h1>
         <SegmentedControl label="Range" value={range} onValueChange={setRange} options={ranges} />
       </header>
 
-      <section className={`ad-c-12 ${styles.stats}`} aria-label="Key figures">
+      <section data-skel="stats" className={`ad-c-12 ${styles.stats}`} aria-label="Key figures">
         <div className={styles.stat}><small>Visits</small><span className="ad-figure">{number(figures.visits)}</span>
           <small className={styles.delta}>{figures.change === null ? 'No earlier period' : `${figures.change >= 0 ? '+' : ''}${figures.change}% on the period before`}</small></div>
         <div className={styles.stat}><small>Revenue</small><span className="ad-figure">{money(figures.revenue)}</span><small>In the last {range} days</small></div>
@@ -57,12 +57,12 @@ export default function Section({ data, go }: SectionProps) {
         <div className={styles.stat}><small>Team</small><span className="ad-figure">{data.members.length}</span><small>People with access</small></div>
       </section>
 
-      <section className={`ad-c-12 ${styles.card}`}>
+      <section data-skel="chart" className={`ad-c-12 ${styles.card}`}>
         <div className={styles.head}><h2>Visits</h2></div>
         <LineChart data={figures.line} series={[{ key: 'visits', label: 'Visits' }]} label="Visits per day" categoryLabel="Day" height={240} />
       </section>
 
-      <section className={`${styles.half} ${styles.card}`}>
+      <section data-skel="left" className={`${styles.half} ${styles.card}`}>
         <div className={styles.head}><h2>Top projects</h2><Button size="sm" variant="ghost" onClick={() => go('projects')}>All projects</Button></div>
         {top.length === 0 ? (
           <EmptyState title="No projects yet" description="Create a project to see it here." action={<Button size="sm" variant="ghost" onClick={() => go('projects', 'new')}>Create a project</Button>} />
@@ -79,7 +79,7 @@ export default function Section({ data, go }: SectionProps) {
         )}
       </section>
 
-      <section className={`${styles.half} ${styles.card}`}>
+      <section data-skel="right" className={`${styles.half} ${styles.card}`}>
         <div className={styles.head}><h2>Recent activity</h2></div>
         <ul className={styles.rows}>
           {activity.slice(0, 5).map((entry) => (

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
-import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { SettingsSkeleton } from './skeletons'
 import { PasswordField } from '@/components/arc/password-field/password-field'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs'
 import { ThemeSwitch } from '@/components/arc/theme-switch/theme-switch'
@@ -80,17 +80,17 @@ function Settings({ data }: SectionProps) {
   }
 
   return (
-    <div className="ad-grid">
-      <h1 className="ad-c-12">Settings</h1>
+    <div className="ad-grid arcdash__reveal">
+      <h1 data-skel="title" className="ad-c-12">Settings</h1>
       <Tabs className="ad-c-12" value={view} onValueChange={(next) => setView(next as View)}>
-        <TabsList aria-label="Settings sections">
+        <TabsList data-skel="tabs" aria-label="Settings sections">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="password">Password</TabsTrigger>
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile">
-          <form className={`${styles.panel} ${styles.form} ${styles.formNarrow}`} onSubmit={saveProfile}>
+          <form data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`} onSubmit={saveProfile}>
             {profileError ? <Alert tone="danger" title={profileError} /> : null}
             <Input label="Name" value={name} onChange={(event) => setName(event.target.value)} />
             <Input label="Company" value={company} onChange={(event) => setCompany(event.target.value)} />
@@ -141,6 +141,6 @@ function Settings({ data }: SectionProps) {
 
 /** Waits for the profile before the forms read it, so a direct visit to Settings never opens empty. */
 export default function Section(props: SectionProps) {
-  if (props.data.loading) return <div className="ad-grid"><div className="ad-c-12"><Skeleton label="Loading settings" lines={5} /></div></div>
+  if (props.data.loading) return <SettingsSkeleton />
   return <Settings {...props} />
 }

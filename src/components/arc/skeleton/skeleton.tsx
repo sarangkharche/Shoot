@@ -49,6 +49,7 @@ function HeightFrame({ className, busy, reduce, children }: { className?: string
   </motion.div>;
 }
 
+/** A few grey lines for a small region whose shape is not known. For a section or a page, draw a shaped skeleton from `skeleton-shapes.tsx` instead, so the content lands exactly where it was. */
 export function Skeleton({ label = "Loading content", lines = 3, avatar = false, className, children, loading = true }: SkeletonProps) {
   const reduce = useReducedMotion();
   const count = Math.min(Math.max(Math.floor(lines), 1), 6);

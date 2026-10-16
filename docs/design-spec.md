@@ -80,9 +80,34 @@ Motion explains a change. It is never decoration.
 
 ## Speed
 
-- Split by route. Each dashboard section is lazy-loaded from `Dashboard.tsx`.
-- Reserve space while loading with `Skeleton` and an accessible label. A loading state never shifts the layout when data arrives.
+- Split by route. Each dashboard section is lazy-loaded from `Dashboard.tsx`, and the other sections' code is fetched in the background once the first screen is up, so moving between sections does not wait.
 - A failed read is not an empty list. Show Arc `Alert` with a recovery action such as Try again.
+- Loading states follow the Skeletons rules below.
+
+## Skeletons
+
+A skeleton is a drawing of the content that is about to appear, in the same place and at the same size. When the data arrives the content takes the skeleton's place and nothing on the page moves.
+
+1. **Same boxes.** A skeleton is built from the same layout classes as its content (`ad-grid`, `ad-c-12`, `styles.card`, `styles.stats`, and so on). Every block takes the measured size of what it stands for: a line of text takes the line's `line-height`, a chart takes the chart's height, a table row takes the row's height. Never invent a placeholder height.
+2. **One skeleton per section, in one place.** It lives in `src/dashboard/sections/skeletons.tsx`. The dashboard shows it while the section's code loads, and the section shows the same one while its data loads. The person sees one skeleton, never two in a row, and never a generic block followed by a different layout.
+3. **Show it for the whole section.** Render the skeleton for the entire section, title and controls included, until the data is ready. Do not mix real content and skeleton blocks inside one region.
+4. **Content replaces it in place.** The loaded section fades in over 160ms (`arcdash__reveal`). It does not slide, resize or reorder. Reduced motion shows it with no fade.
+5. **Only the first load.** A skeleton appears for the first load of a section. Saving, deleting and reloading keep the current content on screen, and show a busy state on the control that was used.
+6. **Say what is loading, once.** Wrap the skeleton in `SkeletonRegion` with a label such as "Loading projects". It sets `role="status"` and `aria-busy`. The blocks are `aria-hidden`, so a screen reader hears one message and not every bar.
+7. **Real data decides the count.** When the number of rows is unknown, draw the number the demo data shows (10 project rows, 5 team rows). Where the content wraps by its own text, such as tables between 621px and 1023px wide, the row height depends on the data, so the skeleton uses one line per row and the section settles after the data arrives. At phone width and desktop width the layout is fixed and the skeleton matches it exactly.
+8. **Mark both sides.** Put `data-skel="name"` on the same regions in the skeleton and in the content (`title`, `stats`, `chart`, `table`, `form`). `npm run check:skeletons` loads every section at 1280px and 390px, measures the marked boxes in both states, and fails if any position or size differs by more than 2px.
+
+Building blocks, from `src/components/arc/skeleton/skeleton-shapes.tsx`:
+
+| Component | Use |
+| --- | --- |
+| `SkeletonRegion` | The labelled wrapper. Put the section's grid class on it. |
+| `SkeletonText` | One line of text. Give it the line's `line-height`. A shorter bar is drawn inside, so the box matches the real line. |
+| `SkeletonBlock` | A solid box: a chart, an input, a button, a circle. Give it the exact width and height. |
+
+Arc's plain `Skeleton` (a few grey lines) is only for a small region whose shape is not known. Do not use it for a section or a page.
+
+When you add or change a section, update its skeleton in the same change and run `npm run check:skeletons`.
 
 ## The dashboard
 
@@ -97,7 +122,7 @@ Motion explains a change. It is never decoration.
 ## Empty, loading and failed
 
 - Empty: `EmptyState` names the situation and the one next step. "No projects yet." is a complete line when it is true.
-- Loading: a `Skeleton`, then the content. Buttons that save show Arc's `loading` state.
+- Loading: the section's shaped skeleton, then the content in the same place (see Skeletons). Buttons that save show Arc's `loading` state.
 - Failed: say what could not be done in plain words and offer the way back. Do not show a raw error code.
 
 ## Voice

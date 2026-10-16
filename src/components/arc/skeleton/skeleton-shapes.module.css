@@ -1,0 +1,8 @@
+/* Same tint and pulse as skeleton.module.css, so a shaped skeleton and the plain one read as one family. */
+.block, .bar { display: block; flex: 0 0 auto; max-width: 100%; background: color-mix(in oklab, var(--border-strong) 38%, var(--surface)); animation: skeleton-shape-pulse 1.8s var(--ease-in-out) calc(var(--index, 0) * 90ms) 11 both; }
+.block { border-radius: var(--radius-control); }
+.bar { border-radius: 6px; }
+/* The wrapper owns the line's height. The bar sits in the middle of it, as the text's x-height would. */
+.line { display: flex; align-items: center; min-width: 0; }
+@keyframes skeleton-shape-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .52; } }
+@media (prefers-reduced-motion: reduce) { .block, .bar { animation: none; } }

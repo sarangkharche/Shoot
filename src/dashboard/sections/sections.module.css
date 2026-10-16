@@ -46,3 +46,25 @@
 /* Half width from desktop, full width below, so panels stack on a phone. */
 .half { grid-column: 1 / -1; }
 @media (min-width: 1024px) { .half { grid-column: span 6; } }
+
+/* Skeleton table: the same outer box as Arc's table (1px border, 14px radius), with fixed header and row heights. */
+.skelTable { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; }
+.skelRow { display: grid; align-items: center; gap: var(--ad-4); box-sizing: border-box; padding: 0 var(--ad-4); }
+.skelRow + .skelRow { border-top: 1px solid var(--border-subtle); }
+
+.skelHead { height: var(--skel-head); }
+.skelBody { height: var(--skel-row); }
+/* Under 620px Arc's table turns into stacked cards, so each skeleton row becomes one card with a few lines. */
+@media (max-width: 620px) {
+  .skelHead { height: var(--skel-head-card); }
+  .skelBody { height: var(--skel-row-card); }
+  .skelRow { grid-template-columns: minmax(0, 1fr) !important; align-content: center; gap: var(--ad-2); }
+  .skelHead > :nth-child(n + 2), .skelBody > :nth-child(n + 4) { display: none; }
+}
+/* The donut sits beside nothing on desktop. On the phone shell Arc stacks its legend under the ring, 440px in all. */
+.skelDonut { display: grid; place-items: center; height: 208px; }
+.skelLegend { display: none; }
+@media (max-width: 760px) {
+  .skelDonut { place-items: start center; align-content: start; gap: 11px; height: 440px; }
+  .skelLegend { display: grid; align-content: space-between; width: 100%; height: 210px; }
+}
