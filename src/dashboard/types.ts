@@ -1,6 +1,7 @@
 import type { ShootData } from '@/data/use-shoot-data'
+import type { SectionId } from './section-registry'
 
-export type SectionId = 'overview' | 'projects' | 'analytics' | 'team' | 'settings'
+export type { SectionId } from './section-registry'
 
 /** Every section file default-exports a component taking these props. */
 export type SectionProps = {

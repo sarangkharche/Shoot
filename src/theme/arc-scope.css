@@ -1,4 +1,4 @@
-/* Arc foundation tokens scoped to html.arcdash-on Generated from ../arc/foundation.css. */
+/* Shoot's maintained token source. The optional Arc foundation is not loaded. */
 html.arcdash-on {
   color-scheme: light;
   --neutral-0: oklch(100% 0 0);
@@ -13,37 +13,33 @@ html.arcdash-on {
   --neutral-9: oklch(34% 0 0);
   --neutral-10: oklch(23% 0 0);
   --neutral-11: oklch(15% 0 0);
-  --background: var(--neutral-0);
-  --surface: var(--neutral-0);
-  --surface-raised: var(--neutral-0);
-  --surface-muted: var(--neutral-2);
-  --foreground: var(--neutral-11);
-  --text-secondary: var(--neutral-8);
-  --text-muted: var(--neutral-7);
-  --border: oklch(93.5% 0 0);
-  --border-subtle: oklch(96.5% 0 0);
-  --border-strong: oklch(82% 0 0);
-  --accent: oklch(33% 0 0);
-  --accent-strong: oklch(24% 0 0);
-  --accent-subtle: oklch(33% 0 0 / .1);
-  --accent-foreground: var(--background);
-  /* Selection controls (switch, checkbox, radio, slider). --control-on fills a chosen control; --control-glyph is the check or dot drawn on it;
-     thumbs stay white in both states so they always read against the track. Tuned per accent below so white thumbs hold on every hue. */
-  --control-on: oklch(23% 0 0);
-  --control-glyph: oklch(100% 0 0);
-  --control-track: oklch(89.5% 0 0);
-  --control-track-hover: oklch(86% 0 0);
-  --control-thumb: oklch(100% 0 0);
-  --control-thumb-on: oklch(100% 0 0);
-  --control-thumb-shadow: 0 0 0 .5px oklch(0% 0 0 / .07), 0 1px 2px oklch(0% 0 0 / .14), 0 2px 6px oklch(0% 0 0 / .06);
-  --control-on-subtle: color-mix(in oklab, var(--control-on) 10%, transparent);
-  /* Slider fills. Same as --control-on except neutral dark, where a mid grey keeps the white thumb distinct. */
+  --background: #fafafb; --surface: #ffffff; --surface-raised: #ffffff; --surface-muted: #f1f2f4;
+  --foreground: #101113; --text-secondary: #4a4f57; --text-muted: #636972;
+  --border: #e4e6ea; --border-subtle: #eceef1; --border-strong: var(--control-border);
+  --control-border: #818791;
+  --accent-swatch-neutral: #50545d; --accent-swatch-violet: #7747ff; --accent-swatch-blue: #0562ef;
+  --accent-swatch-green: #0db879; --accent-swatch-amber: #f3ad20; --accent-swatch-orange: #f48120;
+  --accent-swatch-coral: #f15f55; --accent-swatch-rose: #ed4e9d;
+  --accent: var(--accent-swatch-neutral);
+  --accent-text: #3d424b; --accent-solid: #2b2e34; --accent-on-solid: #ffffff;
+  /* Compatibility aliases keep existing consumers on their intended roles. */
+  --accent-strong: var(--accent-text);
+  --accent-subtle: color-mix(in srgb, var(--accent-solid) 9%, var(--surface));
+  --accent-foreground: var(--accent-on-solid);
+  --focus-color: var(--accent-text);
+  --focus-ring: var(--focus-color);
+  --control-on: var(--accent-solid); --control-glyph: var(--accent-on-solid);
+  --control-border-on: var(--accent-text);
+  --control-track: var(--surface-muted);
+  --control-track-hover: color-mix(in srgb, var(--foreground) 8%, var(--surface-muted));
+  --control-thumb: var(--text-secondary); --control-thumb-on: var(--accent-on-solid);
+  --control-thumb-shadow: 0 0 0 .5px rgb(0 0 0 / .07), 0 1px 2px rgb(0 0 0 / .14);
+  --control-on-subtle: color-mix(in srgb, var(--control-on) 10%, transparent);
   --control-fill: var(--control-on);
-  /* Product decision: no focus rings anywhere. Kept as a token so existing rules resolve to nothing. */
-  --focus-ring: transparent;
-  --success: oklch(49% .19 150);
-  --warning: oklch(58% .18 75);
-  --danger: oklch(54% .21 25);
+  --success: #157347; --warning: #8a5500; --danger: #b42332;
+  /* Categorical colours stay stable when the product accent changes. */
+  --series-1: #2168a8; --series-2: #8c4db5; --series-3: #996017; --series-4: #147e73;
+  --chart-primary: var(--text-secondary); --chart-other: var(--text-muted);
   --shadow-resting: 0 1px 2px oklch(0% 0 0 / .035);
   --shadow-raised: 0 6px 18px oklch(0% 0 0 / .065), 0 1px 3px oklch(0% 0 0 / .035);
   --shadow-floating: 0 20px 48px oklch(0% 0 0 / .105), 0 3px 10px oklch(0% 0 0 / .045);
@@ -63,8 +59,8 @@ html.arcdash-on {
   --space-12: 3rem; --space-16: 4rem; --space-20: 5rem; --space-24: 6rem;
   --radius-control: 1.125rem; --radius-panel: 1.625rem; --radius-surface: 2.125rem; --radius-pill: 9999px;
   --control-height-sm: 2.25rem; --control-height-md: 2.75rem; --control-height-lg: 3.125rem;
-  --font-display: var(--body), sans-serif;
-  --font-body: var(--body), sans-serif;
+  --font-display: var(--font-body);
+  --font-body: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --text-xs: .75rem; --text-sm: .875rem; --text-base: 1rem; --text-lg: 1.125rem;
   --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
   --text-4xl: 3.25rem; --text-5xl: 4.5rem;
@@ -81,33 +77,16 @@ html.arcdash-on {
 
 html.arcdash-on[data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(19% 0 0);
-  --surface: oklch(21.5% 0 0);
-  --surface-raised: oklch(24% 0 0);
-  /* Keep muted surfaces and hover states distinct from the base surface in dark mode. */
-  --surface-muted: oklch(26% 0 0);
-  --foreground: oklch(96% 0 0);
-  --text-secondary: oklch(77% 0 0);
-  --text-muted: oklch(64% 0 0);
-  --border: oklch(29% 0 0);
-  --border-subtle: oklch(25% 0 0);
-  --border-strong: oklch(40% 0 0);
-  --focus-ring: transparent;
-  --accent: oklch(80% 0 0);
-  --accent-strong: oklch(91% 0 0);
-  --accent-subtle: oklch(80% 0 0 / .13);
-  /* Neutral dark inverts: a near-white track carries a dark thumb, so on and off never read alike. */
-  --control-on: oklch(93% 0 0);
-  --control-glyph: oklch(19% 0 0);
-  --control-track: oklch(33% 0 0);
-  --control-track-hover: oklch(37% 0 0);
-  --control-thumb: oklch(97% 0 0);
-  --control-thumb-on: oklch(19% 0 0);
-  --control-fill: oklch(62% 0 0);
-  --control-thumb-shadow: 0 0 0 .5px oklch(0% 0 0 / .3), 0 1px 2px oklch(0% 0 0 / .35), 0 2px 6px oklch(0% 0 0 / .2);
-  --success: oklch(78% .18 150);
-  --warning: oklch(83% .17 80);
-  --danger: oklch(76% .2 25);
+  --background: #111113; --surface: #17191b; --surface-raised: #1e2023; --surface-muted: #212225;
+  --foreground: #f4f5f7; --text-secondary: #b8bdc5; --text-muted: #8b919a;
+  --border: #25282c; --border-subtle: #1d1f22; --control-border: #747d8a;
+  --accent-swatch-neutral: #cfd3db; --accent-swatch-violet: #a78bff; --accent-swatch-blue: #6ba3ff;
+  --accent-swatch-green: #53dca6; --accent-swatch-amber: #ffcb62; --accent-swatch-orange: #ffad5e;
+  --accent-swatch-coral: #ff9386; --accent-swatch-rose: #ff8bc5;
+  --accent-text: #dde1e8; --accent-solid: #dde1e8; --accent-on-solid: #17191b;
+  --control-thumb-shadow: 0 0 0 .5px rgb(0 0 0 / .3), 0 1px 2px rgb(0 0 0 / .35);
+  --success: #7bdcb5; --warning: #f0c26f; --danger: #ff9ca7;
+  --series-1: #78b5ef; --series-2: #c69ae8; --series-3: #e9ba6b; --series-4: #68c8b4;
   --shadow-resting: 0 1px 2px oklch(0% 0 0 / .18);
   --shadow-raised: 0 8px 22px oklch(0% 0 0 / .22);
   --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);
@@ -119,77 +98,32 @@ html.arcdash-on[data-theme="dark"] {
   --arc-gradient-ink: linear-gradient(100deg, oklch(82% .07 300), oklch(86% .065 70));
 }
 
-html.arcdash-on[data-accent="neutral"] { --accent: oklch(33% 0 0); --accent-strong: oklch(24% 0 0); --accent-subtle: oklch(33% 0 0 / .1); }
-html.arcdash-on[data-accent="violet"] { --accent: #7747ff; --accent-strong: #5528ce; --accent-subtle: rgb(119 71 255 / .13); }
-html.arcdash-on[data-accent="blue"] { --accent: #0562ef; --accent-strong: #074db7; --accent-subtle: rgb(5 98 239 / .12); }
-html.arcdash-on[data-accent="green"] { --accent: #0db879; --accent-strong: #087c54; --accent-subtle: rgb(13 184 121 / .13); --accent-foreground: #102016; }
-html.arcdash-on[data-accent="amber"] { --accent: #f3ad20; --accent-strong: #9c6300; --accent-subtle: rgb(243 173 32 / .16); --accent-foreground: #20190d; }
-html.arcdash-on[data-accent="orange"] { --accent: #f48120; --accent-strong: #aa4700; --accent-subtle: rgb(244 129 32 / .13); --accent-foreground: #17130f; }
-html.arcdash-on[data-accent="coral"] { --accent: #f15f55; --accent-strong: #b92c27; --accent-subtle: rgb(241 95 85 / .14); --accent-foreground: #21110f; }
-html.arcdash-on[data-accent="rose"] { --accent: #ed4e9d; --accent-strong: #ae2570; --accent-subtle: rgb(237 78 157 / .14); --accent-foreground: #250f1b; }
-html.arcdash-on[data-theme="dark"][data-accent="neutral"] { --accent: oklch(80% 0 0); --accent-strong: oklch(91% 0 0); --accent-subtle: oklch(80% 0 0 / .13); }
-html.arcdash-on[data-theme="dark"][data-accent="violet"] { --accent: #a78bff; --accent-strong: #c7b7ff; --accent-subtle: rgb(119 71 255 / .22); }
-html.arcdash-on[data-theme="dark"][data-accent="blue"] { --accent: #6ba3ff; --accent-strong: #a4c7ff; --accent-subtle: rgb(5 98 239 / .22); }
-html.arcdash-on[data-theme="dark"][data-accent="green"] { --accent: #53dca6; --accent-strong: #93efd0; --accent-subtle: rgb(13 184 121 / .2); }
-html.arcdash-on[data-theme="dark"][data-accent="amber"] { --accent: #ffcb62; --accent-strong: #ffe0a1; --accent-subtle: rgb(243 173 32 / .2); }
-html.arcdash-on[data-theme="dark"][data-accent="orange"] { --accent: #ffad5e; --accent-strong: #ffd0a0; --accent-subtle: rgb(244 129 32 / .2); --accent-foreground: #17130f; }
-html.arcdash-on[data-theme="dark"][data-accent="coral"] { --accent: #ff9386; --accent-strong: #ffc1ba; --accent-subtle: rgb(241 95 85 / .2); }
-html.arcdash-on[data-theme="dark"][data-accent="rose"] { --accent: #ff8bc5; --accent-strong: #ffc0df; --accent-subtle: rgb(237 78 157 / .2); }
+/* One hue can supply several independently verified roles. */
+html.arcdash-on[data-accent="violet"] { --accent: var(--accent-swatch-violet); --accent-text: #6332c5; --accent-solid: #6c3fe0; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-accent="blue"] { --accent: var(--accent-swatch-blue); --accent-text: #1459c7; --accent-solid: #1f61d1; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-accent="green"] { --accent: var(--accent-swatch-green); --accent-text: #137547; --accent-solid: #178056; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-accent="amber"] { --accent: var(--accent-swatch-amber); --accent-text: #805300; --accent-solid: #bc7b05; --accent-on-solid: #241804; }
+html.arcdash-on[data-accent="orange"] { --accent: var(--accent-swatch-orange); --accent-text: #9b4811; --accent-solid: #b65012; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-accent="coral"] { --accent: var(--accent-swatch-coral); --accent-text: #ad3533; --accent-solid: #c53c35; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-accent="rose"] { --accent: var(--accent-swatch-rose); --accent-text: #a92e6d; --accent-solid: #bd357b; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-theme="dark"][data-accent="violet"] { --accent-text: #b9a3ff; --accent-solid: #a78bff; --accent-on-solid: #1b142b; }
+html.arcdash-on[data-theme="dark"][data-accent="blue"] { --accent-text: #8ab8ff; --accent-solid: #7baaff; --accent-on-solid: #101b2d; }
+html.arcdash-on[data-theme="dark"][data-accent="green"] { --accent-text: #73dab0; --accent-solid: #5fc69b; --accent-on-solid: #0e251b; }
+html.arcdash-on[data-theme="dark"][data-accent="amber"] { --accent-text: #f0c675; --accent-solid: #e7b551; --accent-on-solid: #2d210e; }
+html.arcdash-on[data-theme="dark"][data-accent="orange"] { --accent-text: #f5b27d; --accent-solid: #eb995a; --accent-on-solid: #2c1d13; }
+html.arcdash-on[data-theme="dark"][data-accent="coral"] { --accent-text: #f6a49b; --accent-solid: #ee978c; --accent-on-solid: #2a1614; }
+html.arcdash-on[data-theme="dark"][data-accent="rose"] { --accent-text: #f3a1ca; --accent-solid: #e88bbb; --accent-on-solid: #2b1421; }
 
-/* Selection control fills per accent. Light: the accent, deepened slightly where a white thumb needs it. Dark: a mid tone instead of the pastel
-   text accent, so white thumbs and checks keep contrast without a neon track. Amber keeps a dark glyph because white on yellow washes out. */
-html.arcdash-on[data-accent="neutral"] { --control-on: oklch(23% 0 0); --control-thumb-on: oklch(100% 0 0); --control-glyph: oklch(100% 0 0); }
-html.arcdash-on[data-accent="violet"] { --control-on: #7747ff; --control-thumb-on: #fff; --control-glyph: #fff; }
-html.arcdash-on[data-accent="blue"] { --control-on: #0562ef; --control-thumb-on: #fff; --control-glyph: #fff; }
-html.arcdash-on[data-accent="green"] { --control-on: #10a870; --control-thumb-on: #fff; --control-glyph: #fff; }
-html.arcdash-on[data-accent="amber"] { --control-on: #eda11a; --control-thumb-on: #fff; --control-glyph: #2a1c03; }
-html.arcdash-on[data-accent="orange"] { --control-on: #f07818; --control-thumb-on: #fff; --control-glyph: #fff; }
-html.arcdash-on[data-accent="coral"] { --control-on: #ec564b; --control-thumb-on: #fff; --control-glyph: #fff; }
-html.arcdash-on[data-accent="rose"] { --control-on: #e64494; --control-thumb-on: #fff; --control-glyph: #fff; }
-html.arcdash-on[data-theme="dark"][data-accent="neutral"] { --control-on: oklch(93% 0 0); --control-thumb-on: oklch(19% 0 0); --control-glyph: oklch(19% 0 0); }
-html.arcdash-on[data-theme="dark"][data-accent="violet"] { --control-on: #8a66ff; --control-thumb-on: #fff; --control-glyph: #fff; --control-fill: #8a66ff; }
-html.arcdash-on[data-theme="dark"][data-accent="blue"] { --control-on: #3b82f6; --control-thumb-on: #fff; --control-glyph: #fff; --control-fill: #3b82f6; }
-html.arcdash-on[data-theme="dark"][data-accent="green"] { --control-on: #1fae78; --control-thumb-on: #fff; --control-glyph: #fff; --control-fill: #1fae78; }
-html.arcdash-on[data-theme="dark"][data-accent="amber"] { --control-on: #e8a52a; --control-thumb-on: #fff; --control-glyph: #241803; --control-fill: #e8a52a; }
-html.arcdash-on[data-theme="dark"][data-accent="orange"] { --control-on: #ef873a; --control-thumb-on: #fff; --control-glyph: #fff; --control-fill: #ef873a; }
-html.arcdash-on[data-theme="dark"][data-accent="coral"] { --control-on: #ec6a60; --control-thumb-on: #fff; --control-glyph: #fff; --control-fill: #ec6a60; }
-html.arcdash-on[data-theme="dark"][data-accent="rose"] { --control-on: #e457a0; --control-thumb-on: #fff; --control-glyph: #fff; --control-fill: #e457a0; }
-
-/* Chart series palette, shared by every chart. Series 1 is the accent itself; series 2 to 4 rotate its hue at lightness steps
-   around it, so they stay distinct for every accent. A neutral accent falls back to a blue. Validated with the dataviz script
-   across all eight accents in both themes: every pair (not only neighbours) clears CVD ΔE 9 and normal vision ΔE 17. Browsers
-   without relative color get the neutral set. Override --series-1 to --series-4 on any element to rebrand a chart. */
-html.arcdash-on { --series-1: #1f7dcf; --series-2: #7128a5; --series-3: #e58f00; --series-4: #009e84; }
-html.arcdash-on[data-theme="dark"] { --series-1: #55adff; --series-2: #9c37be; --series-3: #e66e00; --series-4: #00a861; }
-@supports (color: oklch(from red clamp(.4, l * sign(max(c - .02, 0)) + .5, .8) c h)) {
-  html.arcdash-on {
-    --series-1: oklch(from var(--accent) calc(l * sign(max(c - .02, 0)) + .58 * (1 - sign(max(c - .02, 0)))) calc(c * sign(max(c - .02, 0)) + .15 * (1 - sign(max(c - .02, 0)))) calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0)))));
-    --series-2: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + .58 * (1 - sign(max(c - .02, 0))) - 0.25, .76) .19 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 57));
-    --series-3: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + .58 * (1 - sign(max(c - .02, 0))) + 0.14, .76) .18 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 184));
-    --series-4: oklch(from var(--accent) clamp(.45, l * sign(max(c - .02, 0)) + .58 * (1 - sign(max(c - .02, 0))), .76) .21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 292));
-  }
-  html.arcdash-on[data-theme="dark"] {
-    --series-1: oklch(from var(--accent) calc(l * sign(max(c - .02, 0)) + .73 * (1 - sign(max(c - .02, 0)))) calc(c * sign(max(c - .02, 0)) + .15 * (1 - sign(max(c - .02, 0)))) calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0)))));
-    --series-2: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + .73 * (1 - sign(max(c - .02, 0))) - 0.19, .665) .21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 66));
-    --series-3: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + .73 * (1 - sign(max(c - .02, 0))) + 0.02, .665) .21 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 175));
-    --series-4: oklch(from var(--accent) clamp(.485, l * sign(max(c - .02, 0)) + .73 * (1 - sign(max(c - .02, 0))) - 0.1, .665) .18 calc(h * sign(max(c - .02, 0)) + 250 * (1 - sign(max(c - .02, 0))) + 270));
-  }
+/* Component shells may own focus on an inner visual. This fallback also works before the dashboard loads. */
+:where(html.arcdash-on) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 3px;
 }
-
-/* Arc clears outlines. The reset stays on .arc-root, which this product does not use,
-   so it does not strip outlines from the rest of the product. */
-html.arcdash-on :is(*:focus, *:focus-visible, *:focus-within) { outline: none !important; }
-
-/* The Shoot palette. One cool ink family (hue about 260, almost no chroma) so every grey belongs to the same set.
-   Steps, darkest to lightest in dark mode: ground, panel, raised, fill. The landing page, sign-in and the dashboard all read these.
-   Change the brand here. Nothing else in the app sets a grey. */
-html.arcdash-on {
-  --background: #fafafb; --surface: #ffffff; --surface-raised: #ffffff; --surface-muted: #f1f2f4;
-  --foreground: #101113; --text-secondary: #4a4f57; --text-muted: #636972;
-  --border: #e4e6ea; --border-subtle: #eceef1; --border-strong: #cdd1d7;
+html.arcdash-on { scrollbar-color: var(--control-border) var(--background); }
+@media (prefers-contrast: more) {
+  html.arcdash-on[data-theme] { --border: var(--control-border); --border-subtle: var(--control-border); --text-muted: var(--text-secondary); --focus-color: var(--foreground); }
 }
-html.arcdash-on[data-theme="dark"] {
-  --background: #111113; --surface: #17191b; --surface-raised: #1e2023; --surface-muted: #212225;
-  --foreground: #f4f5f7; --text-secondary: #b8bdc5; --text-muted: #8b919a;
-  --border: #25282c; --border-subtle: #1d1f22; --border-strong: #3a3e44;
+@media (forced-colors: active) {
+  html.arcdash-on { --focus-color: Highlight; scrollbar-color: auto; }
+  :where(html.arcdash-on) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
 }

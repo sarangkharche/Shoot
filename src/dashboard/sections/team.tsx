@@ -15,6 +15,7 @@ import { relative } from '../format'
 import type { SectionProps } from '../types'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
 import { markStep } from '../checklist'
+import { storageWarning } from '@/data/browser-storage'
 import { LoadError } from './states'
 import styles from './sections.module.css'
 
@@ -23,7 +24,7 @@ const tone: Record<MemberRole, BadgeTone> = { owner: 'info', admin: 'neutral', m
 
 type Row = { id: string; name: string; email: string; role: MemberRole; lastActive: string }
 
-export default function Section({ data }: SectionProps) {
+export default function Section({ data, go }: SectionProps) {
   const { members, adapter, loading, reload } = data
   const { toast } = useToastStack()
   const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('view') === 'invite')
@@ -38,6 +39,11 @@ export default function Section({ data }: SectionProps) {
     { key: 'lastActive', label: 'Last active', render: (value) => relative(String(value)) },
   ]
 
+  function closeSampleMember() {
+    setOpen(false)
+    if (new URLSearchParams(window.location.search).get('view') === 'invite') go('team')
+  }
+
   async function invite(event: FormEvent) {
     event.preventDefault()
     if (busy) return
@@ -47,23 +53,23 @@ export default function Section({ data }: SectionProps) {
     try {
       await adapter.inviteMember(email.trim(), role)
       markStep('invited')
-      toast({ type: 'success', title: 'Invitation sent', description: email.trim() })
-      setOpen(false)
+      toast({ type: 'success', title: 'Sample member added', description: storageWarning() || 'No email was sent. This only changes the sample list.' })
+      closeSampleMember()
       setEmail('')
       reload()
     } catch (failure) {
-      setProblem(failure instanceof Error ? failure.message : 'The invitation could not be sent.')
+      setProblem(failure instanceof Error ? failure.message : 'The sample member could not be added.')
     } finally {
       setBusy(false)
     }
   }
 
   if (loading) return <TeamSkeleton />
-  if (data.error) {
+  if (data.errors.members) {
     return (
       <div className="ad-grid arcdash__reveal">
-        <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Team</h1></header>
-        <div className="ad-c-12"><LoadError data={data} what="The team" /></div>
+        <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Sample team</h1></header>
+        <div className="ad-c-12"><LoadError data={data} what="The sample team" error={data.errors.members} /></div>
       </div>
     )
   }
@@ -72,26 +78,26 @@ export default function Section({ data }: SectionProps) {
   return (
     <div className="ad-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
-        <h1>Team</h1>
-        <Button size="sm" variant="primary" onClick={() => { setProblem(''); setOpen(true) }}><UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />Invite</Button>
+        <h1>Sample team</h1>
+        <Button size="sm" variant="primary" onClick={() => { setProblem(''); setOpen(true) }}><UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />Add sample member</Button>
       </header>
       <div className={`ad-c-12 ${styles.panel}`}>
         {members.length === 0 ? (
-          <EmptyState title="No one here yet" description="Invite a teammate to share the dashboard." action={<Button size="sm" variant="ghost" onClick={() => setOpen(true)}>Invite someone</Button>} />
+          <EmptyState title="No sample members yet" description="Add someone to explore the sample directory." action={<Button size="sm" variant="ghost" onClick={() => setOpen(true)}>Add sample member</Button>} />
         ) : (
           <div data-skel="table" className={styles.tableWrap}><SortableDataTable<Row> rows={members} columns={columns} rowKey="id" caption="Team" defaultSort={{ key: 'name', direction: 'asc' }} itemName={{ one: 'person', other: 'people' }} /></div>
         )}
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Invite someone" description="They get access once they accept. In demo mode this just adds them to the list.">
+      <Dialog open={open} onOpenChange={(next) => next ? setOpen(true) : closeSampleMember()}>
+        <DialogContent title="Add a sample member" description="This only changes the sample list in this browser. No email is sent and no account access is granted.">
           <form className={styles.form} onSubmit={invite}>
             {problem ? <Alert tone="danger" title={problem} /> : null}
             <Input label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoFocus />
             <Select label="Role" value={role} onValueChange={(value) => setRole(value as MemberRole)} options={roles} />
             <div className={styles.actions}>
-              <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button type="submit" variant="primary" loading={busy}>Send invitation</Button>
+              <Button type="button" variant="ghost" onClick={closeSampleMember}>Cancel</Button>
+              <Button type="submit" variant="primary" loading={busy}>Add sample member</Button>
             </div>
           </form>
         </DialogContent>

@@ -19,7 +19,7 @@ function check<T>(result: { data: T; error: { message: string } | null }): T {
  * Copy the pattern in `listProjects` to move any of them into a table of your own.
  */
 export function createSupabaseAdapter(client: SupabaseClient, userId: string, defaults: Profile): DataAdapter {
-  const sample = createDemoAdapter(defaults)
+  const sample = createDemoAdapter(defaults, userId)
   return {
     mode: 'supabase',
     async listProjects() {
@@ -44,7 +44,7 @@ export function createSupabaseAdapter(client: SupabaseClient, userId: string, de
     async getProfile() {
       const row = check(await client.from('profiles').select('display_name, company, contact_email').eq('id', userId).maybeSingle()) as ProfileRow | null
       if (!row) return defaults
-      return { displayName: row.display_name || defaults.displayName, company: row.company, contactEmail: row.contact_email || defaults.contactEmail }
+      return { displayName: row.display_name, company: row.company, contactEmail: row.contact_email }
     },
     async saveProfile(profile) {
       check(await client.from('profiles').upsert({ id: userId, display_name: profile.displayName, company: profile.company, contact_email: profile.contactEmail }))

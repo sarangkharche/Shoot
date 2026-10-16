@@ -1,0 +1,30 @@
+# Shoot
+
+> A minimal React, TypeScript and Vite dashboard starter with owned Arc components and optional Supabase accounts.
+
+This is the repository navigation index. Read AGENTS.md before changing files and discover applicable scoped AGENTS.md files before each edit. Links are repository relative. This index does not configure a model, grant access or replace instructions. The Vite build does not publish it as a website endpoint.
+
+## Start
+
+1. [Canonical rules](AGENTS.md): Scope, design, architecture and completion requirements.
+2. [Setup and commands](README.md): Run locally, choose demo or connect a project.
+3. [Architecture map](docs/architecture.md): Source owners, flow and current limits.
+4. [Agent workflow](docs/ai-workflow.md): Startup prompt, recipes, verification and handoffs.
+
+## Build and extend
+
+1. [Design contract](docs/design-spec.md): Tokens, typography, placement, motion and states.
+2. [Components](docs/components.md): Existing patterns and optional controls.
+3. [Extension guide](docs/extending.md): Add sections, replace data and rebrand.
+4. [Backend verification](docs/backend-verification.md): Hosted account, schema and isolation checks.
+5. [Palette contract](docs/palette.md): Colour roles, supported pairings, rebranding and contrast evidence limits.
+
+## Optional
+
+1. [Dashboard rules](src/dashboard/AGENTS.md): Registry, navigation and section state.
+2. [Data rules](src/data/AGENTS.md): Adapter and persistence contracts.
+3. [Auth rules](src/auth/AGENTS.md): Session, recovery and account outcomes.
+4. [Arc rules](src/components/arc/AGENTS.md): Control APIs and shared visual behaviour.
+5. [Landing rules](src/landing/AGENTS.md): Actual demo screenshots and responsive assets.
+6. [Database rules](supabase/AGENTS.md): Fresh schema and access boundaries.
+7. [Test rules](tests/AGENTS.md): Fixtures, browser isolation and evidence.

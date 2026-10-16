@@ -1,81 +1,111 @@
 # Shoot
 
-A dashboard starter kit. Clone it, run it, make it yours.
+A minimal dashboard starter for building your own product. React, Vite, Arc components and optional Supabase accounts.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-  <img alt="The Shoot dashboard overview, with key figures, a visits chart, top projects and recent activity" src="docs/images/dashboard-light.png">
-</picture>
+The demo works without keys. Projects and profiles can use your Supabase project. Team, analytics and activity are clearly labelled samples.
 
-Sign-in and sign-up, a full dashboard with a command palette and notifications, light and dark themes, a phone layout, and demo data. It runs with no setup. One command connects it to your own Supabase project.
+## Start here
 
-## Quickstart
+Use Node 24, as recorded in `.nvmrc`. The supported minimum is Node 22.12. Access to this private repository is required.
 
 ```bash
 git clone https://github.com/sarangkharche/Shoot.git
 cd Shoot
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:3000, choose **Open the demo**, and sign in with any email and password. Your edits are kept in the browser.
+Open http://localhost:3000 and choose **Open the demo**. There is no account to create. Demo changes stay in this browser when storage is available. If storage is blocked, changes remain for the current visit and the interface explains that limit.
 
-## Connect Supabase
+Account forms remain available to inspect. Demo password and teammate actions never send email or create real accounts.
+
+## Connect your own project
+
+Use a fresh disposable Supabase project for your first setup. The initial migration refuses existing starter tables or custom signup hooks so it cannot replace another application's schema. An existing application needs a separately reviewed migration. Do not rerun or edit migration history on an existing installation.
 
 ```bash
 npm run setup
 ```
 
-It asks for your project URL and anon key (Project Settings, API), checks them, writes `.env`, and offers to apply the schema. It refuses a service role key, which must never reach the browser. Restart `npm run dev` and sign up.
+Setup asks for your project URL and public key. Use a publishable key beginning with `sb_publishable_`. Legacy JWT anon keys remain supported. Secret keys and service role keys are rejected. Setup preserves unrelated `.env` entries.
 
-If you would rather do it by hand, copy `.env.example` to `.env`, fill in the two values, then run `npx supabase link --project-ref <ref>` and `npx supabase db push`. The migration is `supabase/migrations/20260101000000_shoot_starter.sql`. It creates `profiles` and `projects`, protected by row-level security so each person sees only their own rows.
+Configuration saved, schema skipped, schema applied and schema failed are separate outcomes. Saving a URL and key does not prove the database is ready.
 
-Team, analytics and activity stay sample data until you move them into tables of your own.
+To configure it by hand, copy `.env.example` to `.env`, set the URL and one public key, then follow [the backend verification guide](docs/backend-verification.md) to apply and verify the schema. Restart the development server after changing environment values.
 
-## What is inside
+1. Both URL and public key empty: intentional demo mode.
+2. Both valid: connected account mode.
+3. Partial, conflicting or invalid values: an actionable setup error.
 
-```
-src/
-  components/arc/     the Arc components the dashboard uses
-  dashboard/          shell, phone tabs, command palette, checklist, sections
-  data/               DataAdapter interface, demo adapter, Supabase adapter, sample data
-  auth/               sign-in, sign-up, sign-out, demo session
-  landing/            the home page
-  theme/              arc-scope.css (every colour), dashboard.css (the dashboard)
-scripts/              setup, skeleton check, contrast check
-supabase/migrations/  profiles and projects with row-level security
-docs/design-spec.md   the rules for extending the interface
-```
+Setup, runtime configuration and the prebuild check share the same validator. The prebuild check refuses unsafe keys before Vite bundles browser assets. Never put server credentials in a variable starting with `VITE_`.
+
+The starter uses email and password accounts, confirmation resend, password reset and session restoration. Configure your Supabase Site URL and allowed redirects for `/sign-in` and `/reset-password` on each actual development or deployment origin.
+
+## What is real and what is sample
+
+| Capability | Demo mode | Connected mode |
+| --- | --- | --- |
+| Account | Local sample identity | Supabase Auth |
+| Projects and profile | Browser storage with a memory fallback | Your database |
+| Team directory | Local sample members | Local sample members scoped to the account |
+| Analytics and activity | Sample data | Sample data |
+| Email delivery | None | Account emails through your configured Supabase service |
+
+Sample member actions only change the sample directory. They do not send invitations or grant access. Contact email is a profile field. It does not change the sign in email.
+
+Reset demo data and the simulated outage controls are in Settings, Appearance. Recovery remains available when requests fail.
 
 ## Make it yours
 
-- **Colours and brand.** Edit `src/theme/arc-scope.css`. Every colour resolves to a token there, in light and dark. Replace the mark and name in `src/brand/brand.tsx` and `index.html`.
-- **Add a section.** Create `src/dashboard/sections/yours.tsx` that default-exports a component taking `{ data, go }`. Register it in `Dashboard.tsx`, and give it a skeleton in `sections/skeletons.tsx`.
-- **Your own data.** The dashboard only talks to the `DataAdapter` in `src/data/types.ts`. Copy the `listProjects` pattern in `src/data/supabase-adapter.ts` to move more into Supabase, or return your own adapter from `src/data/create-adapter.ts`.
-- **Routes.** `src/lib/router.tsx` is a small History API router for four routes. Swap in React Router when you need more.
+1. Set the existing product name and resource links in `src/brand/config.ts`. Replace the mark in `src/brand/brand.tsx` and favicon in `public/favicon.svg`. Update the static title and description in `index.html` for the first HTML response. The app uses the shared brand values after loading.
+2. Change colours in `src/theme/arc-scope.css`. This is the loaded token source. `src/components/arc/foundation.css` is an optional reference and is not loaded.
+3. Use an Arc component before writing a new interface piece. [The component guide](docs/components.md) explains the included inventory.
+4. Follow [the extension guide](docs/extending.md) to add or remove sections and connect your own data.
+5. Read [the design contract](docs/design-spec.md) for placement, responsive behaviour and interaction states.
 
-## Scripts
+## Work with a coding agent
 
-| Command | What it does |
+Start at [AGENTS.md](AGENTS.md) and run `npm run context`. The root rules route an agent to the relevant source and scoped instructions. [The architecture map](docs/architecture.md) explains ownership. [The agent workflow](docs/ai-workflow.md) contains a ready to use startup prompt, task recipes, verification limits and handoff guidance.
+
+The same canonical rules are used by the Claude and Copilot entry files. Cursor can use the root and scoped AGENTS files. [llms.txt](llms.txt) provides a compact repository index. Confirm instruction loading in the tool you use. Documentation and static checks help an agent follow the kit without guaranteeing arbitrary model behaviour.
+
+## Commands
+
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Starts Vite on port 3000 |
-| `npm run build` | Type-checks and builds to `dist/` |
-| `npm run preview` | Serves the build |
-| `npm run setup` | Connects Supabase: writes `.env` and can apply the schema |
-| `npm run check:skeletons` | Fails if a loading skeleton does not match the layout of its content |
-| `npm run check:contrast` | Fails if text in the palette is under 4.5:1 contrast |
+| `npm run dev` | Vite on port 3000 |
+| `npm run setup` | Save public backend configuration and optionally apply the initial schema |
+| `npm run typecheck` | TypeScript checks |
+| `npm run context` | Read current package facts, commands and agent entry points |
+| `npm run check:docs` | Validate supported local documentation references and commands |
+| `npm run check:boundaries` | Check the declared SDK and theme import boundaries |
+| `npm test` | Configuration fixtures plus data, auth and browser regressions |
+| `npm run build` | Validate browser configuration, type check and build `dist/` |
+| `npm run preview -- --host 127.0.0.1` | Inspect the production build locally |
+| `npm run check:skeletons` | Compare loading and content geometry |
+| `npm run check:contrast` | Check rendered palette roles and Arc states across both themes and eight accents |
+| `npm run capture:dashboard` | Refresh six actual demo dashboard images for the landing |
+| `npm run check:preview` | Check built app routes and missing asset responses in local preview |
+| `npm run check` | Run the local quality gate |
 
-The skeleton check needs a browser: run `npx playwright install chromium` once.
+Install the test browser once with `npx playwright install chromium`. The browser suite uses an isolated demo server on port 3100. It never sends account email or changes a remote database. CI uses the same commands on Node 24.
 
-## Working with an AI agent
+The palette check covers supported roles and isolated real Arc states. Read [the palette contract](docs/palette.md) for pairings, report export and limits. It is not a complete accessibility audit. Browser checks also cover keyboard access and responsive behaviour.
 
-`AGENTS.md` and `docs/design-spec.md` tell an agent how to extend Shoot consistently. Point your agent at them first.
+## Deploy
 
-## Notes
+Run `npm ci` then `npm run build`. Serve `dist/` using your selected static host. Set the public backend values in that host's build environment. Vite embeds them at build time.
 
-- The browser only ever holds the anon key. Never put the service role key in `.env`.
-- Arc is copied into `src/components/arc`, so you own and can edit every file.
+Configure an SPA fallback for application paths so directly opening or refreshing `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard` serves `index.html`. Asset requests must retain real 404 responses. Dashboard section and Settings view query parameters must survive the rewrite.
+
+`npm run preview` is for local verification. It is not a production server. After deployment, separately verify direct routes, confirmation and reset redirects, session restoration and the two user isolation checks in [backend verification](docs/backend-verification.md).
+
+## Release checks
+
+A release needs a passing quality gate, a clean clone walkthrough and rendered checks on desktop, tablet and mobile. Test both themes, keyboard access, narrow tables, dialogs and failure recovery.
+
+Local fixture tests do not prove email delivery, deployed routing, database migration compatibility or row access isolation. Record those results separately for the actual test project and deployment.
 
 ## Licence
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE` and [dependency notices](THIRD_PARTY_NOTICES.md).

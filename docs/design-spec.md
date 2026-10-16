@@ -1,6 +1,6 @@
 # Shoot design spec
 
-This is the rulebook for extending Shoot so new screens feel like the ones that ship. Give the whole file to an agent that is adding to the dashboard. If a line here and a source file disagree, the source file wins. The CSS that loads is `src/theme/arc-scope.css` (tokens) and `src/theme/dashboard.css` (the dashboard).
+This is the rulebook for extending Shoot so new screens feel like the ones that ship. Read the relevant sections before changing an interface. Source establishes current behaviour while this guide states design requirements. Report disagreements and resolve them against the requested outcome. Do not loosen a requirement to match a regression. The CSS that loads is `src/theme/arc-scope.css` (tokens) and `src/theme/dashboard.css` (the dashboard).
 
 ## Look for a component first
 
@@ -13,16 +13,21 @@ This is the rulebook for extending Shoot so new screens feel like the ones that 
 
 Never write a colour in a component. Use a token from `src/theme/arc-scope.css`. To rebrand, edit that file.
 
+Follow [the palette contract](palette.md) for verified role pairings, state coverage and rebranding checks.
+
 | Role | Token |
 | --- | --- |
 | Page | `--background` |
 | Raised surface, quiet fill | `--surface`, `--surface-muted` |
 | Text | `--foreground`, `--text-secondary`, `--text-muted` |
 | Hairlines | `--border`, `--border-subtle`, `--border-strong` |
-| Brand and selection | `--accent`, `--accent-strong`, `--accent-subtle`, `--accent-foreground` |
-| Selected controls | `--control-on`, `--control-glyph` |
+| Hue preview | `--accent`, `--accent-swatch-*` |
+| Accent text and tint | `--accent-text`, `--accent-subtle` |
+| Filled accent and label | `--accent-solid`, `--accent-on-solid` |
+| Focus and essential boundaries | `--focus-color`, `--control-border`, `--control-border-on` |
+| Selected controls | `--control-on`, `--control-glyph`, `--control-thumb-on` |
 | Status | `--success`, `--warning`, `--danger` |
-| Chart series | `--series-1` to `--series-4` |
+| Chart series | `--chart-primary`, `--chart-other`, `--series-1` to `--series-4` |
 
 - Greys come from one cool ink family, set at the end of `arc-scope.css`. Dark: ground `#111113`, panel `#17191b`, raised `#1e2023`, fill `#212225`, hairline `#25282c`, text `#f4f5f7`, secondary `#b8bdc5`, muted `#8b919a`. Light: ground `#fafafb`, panel `#ffffff`, fill `#f1f2f4`, hairline `#e4e6ea`, text `#101113`, muted `#636972`. Navigation and page sit on the ground, content sits on the panel. Never introduce a grey that is not one of these.
 - The default accent is neutral. `data-accent` on `<html>` swaps it for violet, blue, green, amber, orange, coral or rose, in light and dark.
@@ -50,7 +55,7 @@ One face: Schibsted Grotesk Variable, loaded in `src/main.tsx`.
 ## Space and the grid
 
 - One 4px scale: `--ad-1` 4, `--ad-2` 8, `--ad-3` 12, `--ad-4` 16, `--ad-5` 24, `--ad-6` 32, `--ad-7` 56. Do not invent a gap that is not on it.
-- The working frame is 1040px and centred. Forms and directories set a narrower width on their own root and stay centred.
+- The working frame is 1040px and centred. Settings forms use a narrower width within the section and share its left edge. The account page has its own centred form layout.
 - The grid has 2 columns on phones, 6 from 480px and 12 from 1024px. Place groups with `ad-grid` and `ad-c-12`, `ad-c-8`, `ad-c-7`, `ad-c-5`, `ad-c-4`, `ad-c-3`. For a half-width panel that stacks on a phone, use `.half` from `sections.module.css`.
 - Rows sit on the page and are not cards. A row is at least 44px tall with a 1px `--border` between rows.
 - Key figures are two columns on a phone and four from 1024px, with a hairline between them.
@@ -60,7 +65,7 @@ One face: Schibsted Grotesk Variable, loaded in `src/main.tsx`.
 
 - Radii: control `0.875rem`, panel `1.5rem`, surface `2rem`, pill `9999px`. Use the tokens.
 - Control heights: small 32px, medium 40px, large 48px. Use Arc's `size` prop.
-- Resting controls take a quiet fill (`--surface-muted`) and a transparent border. Hover deepens the fill. Keyboard focus and open states draw a 2px `--accent` ring on the control.
+- Resting actions can use a quiet fill. Essential field boundaries use `--control-border`. Hover deepens the fill. Keyboard focus uses a 2px `--focus-color` outline on the control or its owned inner visual.
 - Top bar icon buttons carry no ring, only a fill on hover.
 
 ## Motion
@@ -76,7 +81,7 @@ Motion explains a change. It is never decoration.
 | `--duration-spring` | 580ms | A spring settle |
 
 - Easing tokens: `--ease-enter`, `--ease-standard`, `--ease-exit`, `--ease-in-out`, `--ease-spring`. Never `transition: all`. Name the properties.
-- Animate `transform`, `opacity`, `color`, `background-color`, `border-color`, `box-shadow` and `grid-template-rows` for a disclosure. Do not animate width or height of controls.
+- Prefer `transform`, `opacity`, `color`, `background-color`, `border-color`, `box-shadow` and `grid-template-rows` for a disclosure. Do not add page specific width or height animations to controls. The existing Arc Button deliberately morphs its label slot when the label changes. Reuse that component behaviour and preserve its reduced motion handling.
 - Respect `prefers-reduced-motion`. Colour may still change. Movement stops.
 
 ### Modals and pop-ups
@@ -102,7 +107,7 @@ The rules behind the numbers:
 
 ## Speed
 
-- Split by route. Each dashboard section is lazy-loaded from `Dashboard.tsx`, and the other sections' code is fetched in the background once the first screen is up, so moving between sections does not wait.
+- Split by route. Dashboard section loaders are registered in `section-registry.tsx`. The other sections are prefetched after the first screen loads. Prefetch failures stay recoverable when the person visits the section.
 - A failed read is not an empty list. Show Arc `Alert` with a recovery action such as Try again.
 - Loading states follow the Skeletons rules below.
 
@@ -116,8 +121,8 @@ A skeleton is a drawing of the content that is about to appear, in the same plac
 4. **Content replaces it in place.** The loaded section fades in over 160ms (`arcdash__reveal`). It does not slide, resize or reorder. Reduced motion shows it with no fade.
 5. **Only the first load.** A skeleton appears for the first load of a section. Saving, deleting and reloading keep the current content on screen, and show a busy state on the control that was used.
 6. **Say what is loading, once.** Wrap the skeleton in `SkeletonRegion` with a label such as "Loading projects". It sets `role="status"` and `aria-busy`. The blocks are `aria-hidden`, so a screen reader hears one message and not every bar.
-7. **Real data decides the count.** When the number of rows is unknown, draw the number the demo data shows (10 project rows, 5 team rows). Where the content wraps by its own text, such as tables between 621px and 1023px wide, the row height depends on the data, so the skeleton uses one line per row and the section settles after the data arrives. At phone width and desktop width the layout is fixed and the skeleton matches it exactly.
-8. **Mark both sides.** Put `data-skel="name"` on the same regions in the skeleton and in the content (`title`, `stats`, `chart`, `table`, `form`). `npm run check:skeletons` loads every section at 1280px and 390px, measures the marked boxes in both states, and fails if any position or size differs by more than 2px.
+7. **Real data decides the count.** When the number of rows is unknown, draw the number the demo data shows (10 project rows, 5 team rows). Tables and their skeletons adapt to their own available container width. At narrow widths their rows stack using the same measured layout. Long content can change row height, so keep the representative data and skeleton checks aligned.
+8. **Mark both sides.** Put `data-skel="name"` on the same regions in the skeleton and in the content (`title`, `stats`, `chart`, `table`, `form`). `npm run check:skeletons` loads every section at 1280, 768, 390 and 320 pixels, measures the marked boxes in both states and fails if any position or size differs by more than 2px.
 
 Building blocks, from `src/components/arc/skeleton/skeleton-shapes.tsx`:
 
@@ -139,7 +144,7 @@ When you add or change a section, update its skeleton in the same change and run
 - A phone gets its own shell below 760px: a bottom tab bar for the three main sections and a drawer for everything else. Do not squeeze the sidebar into a strip.
 - Sections load from `?section=` and `?view=`. The address is the product. Do not invent a second set of routes inside the dashboard.
 - Overlays: menus, popovers and dialogs lose their border and take `--ad-overlay`. A dialog holds one task and ends with a primary action on the right.
-- Press Cmd+K or Ctrl+K for the command palette. New sections should add themselves to `shell-extras.tsx`.
+- Press Cmd+K or Ctrl+K for the command palette. It reads section destinations from `section-registry.tsx`.
 
 ## Empty, loading and failed
 
@@ -152,17 +157,17 @@ When you add or change a section, update its skeleton in the same change and run
 Every section handles four states, and none is left to the browser default.
 
 - **Loading:** the shaped skeleton (see Skeletons).
-- **Empty:** an `EmptyState` that names the situation and offers the one next step, such as "Invite someone" on an empty team.
+- **Empty:** an `EmptyState` that names the situation and offers the next step, such as "Add sample member" on an empty sample team.
 - **Failed:** `LoadError` from `sections/states.tsx`. It says what could not be loaded, shows the reason, and offers Try again. A failed read is never drawn as an empty list. In the demo, Settings, Appearance, Demo data has "Simulate a failed load" so every section's error state can be seen.
 - **Done:** the content, fading in over the skeleton.
 
-The first-run checklist on Overview (`checklist.ts`) ticks Connect, Create a project and Invite a teammate from real actions, and can be dismissed. Its height is fixed so its skeleton matches.
+The first run checklist on Overview (`checklist.ts`) tracks successful backend reads, project creation and adding a sample teammate. It can be dismissed. Its height matches its skeleton.
 
 ## Accessibility
 
-- Every control that does not draw its own ring gets a 2px accent ring on keyboard focus, from the rule at the end of `dashboard.css`. Arc clears the browser outline, so never rely on it.
+- Shared keyboard focus is defined in `arc-scope.css` and works before a dashboard visit. Dashboard controls keep their scoped accent rings from `dashboard.css`.
 - The dashboard opens with a skip link to the content.
-- All text in the palette clears 4.5:1 on the ground, panel and fill, in light and dark. `npm run check:contrast` enforces it. Pick a new brand colour, then run it.
+- `npm run check:contrast` checks supported text pairs at 4.5:1 and essential control, focus and chart cues at 3:1 across both themes and all eight accents. Read [the coverage limits](palette.md#what-the-checks-establish) before extending a pairing.
 - A dialog traps focus and returns it to the control that opened it. Escape closes it.
 - A loading region is one `role="status"` with a label. Blocks inside are `aria-hidden`.
 - Colour is never the only signal. Status badges carry a word.
@@ -173,3 +178,23 @@ The first-run checklist on Overview (`checklist.ts`) ticks Connect, Create a pro
 - Buttons name the operation: "Create project", not "Submit".
 - Errors say what the person can do about it: "Use a password of at least 6 characters."
 - Short sentences. One idea per line.
+
+## Starter placement contract
+
+The landing uses a 1080px content frame. Dashboard sections use a 1040px maximum frame. Account forms use a 400px maximum width. Settings forms use a 440px maximum width and share the section's left edge.
+
+Keep the reading order clear: title and primary action, relevant controls, main content then supporting information. Related items share spacing roles. Allow titles and actions to wrap into deliberate rows when necessary.
+
+Tables adapt to their own container width, including beside the tablet sidebar. Values remain readable and numeric cells stay intact. Intentional scrolling controls keep keyboard navigation and visible affordances. Every page must fit a 320px viewport.
+
+The scoped token file is maintained directly and is the loaded authority. The optional Arc foundation reference is not loaded. Shared focus styling lives in the scoped theme so it works on the first route. Accent swatches use the same token definitions as the interface.
+
+## Starter extension contract
+
+Register section metadata, loaders, skeletons and phone placement in `src/dashboard/section-registry.tsx`. The shell and command palette derive their destinations from it. The skeleton checker discovers the same registry. Keep shaped skeleton components explicit.
+
+Use the section navigation function for both section and view changes. The URL is authoritative for tabs and navigation. Browser history follows meaningful moves. Remove contextual example actions when removing their destinations.
+
+Account recovery uses `/forgot-password` and `/reset-password`. A normal authenticated session alone does not establish password recovery intent. Sample directory changes never promise an email invitation or account access.
+
+Local verification covers configuration fixtures and isolated demo behaviour. Hosted email delivery, migration execution, account isolation and deployed routes require the separate backend verification guide.

@@ -11,9 +11,8 @@
 /* The track shows only before the first sweep and when there is nothing to draw, so the gaps between segments stay the page colour. */
 .track { fill: none; stroke: var(--surface-muted); transition: opacity var(--duration-considered, .48s) var(--ease-standard); opacity: 0; }
 .track[data-idle] { opacity: 1; }
-/* Shapes are written every frame from script; only colour and dimming ease here, on the compositor. */
+/* Shapes and the active lift are written every frame from script. Visible segments keep their readable colour during preview. */
 .segment { fill: var(--slice); shape-rendering: geometricPrecision; transition: fill var(--duration-standard) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
-.segment[data-dim] { opacity: .45; }
 
 /* The centre reads the active segment, or the total at rest. Old and new readouts share one grid cell, so a swap never moves or resizes anything. */
 .center { position: absolute; top: 50%; left: 50%; display: grid; width: calc(var(--inner) - 16px); transform: translate(-50%, -50%); pointer-events: none; }

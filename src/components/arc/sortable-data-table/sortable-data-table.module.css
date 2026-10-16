@@ -1,4 +1,4 @@
-.wrapper { --column-tint: var(--surface-muted); position: relative; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font-family: var(--font-body); }
+.wrapper { --column-tint: var(--surface-muted); container: arc-table / inline-size; position: relative; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font-family: var(--font-body); }
 .scroller { position: relative; overflow-x: auto; overscroll-behavior-x: contain; }
 .band { position: absolute; top: 0; bottom: 0; background: var(--column-tint); pointer-events: none; }
 .table { position: relative; z-index: 1; width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); text-align: left; }
@@ -13,7 +13,7 @@
 .table th[data-sorted] { color: var(--foreground); }
 .table td { height: 52px; padding: 0 var(--space-4); border-bottom: 1px solid var(--border-subtle); color: var(--foreground); font-weight: 400; vertical-align: middle; overflow-wrap: anywhere; }
 .table tbody tr:last-child td { border-bottom: 0; }
-.table [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; }
+.table [data-numeric] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-wrap: normal; }
 .table[data-selectable] tbody tr { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .table[data-selectable] tbody tr[data-selected] td { --cell-fill: color-mix(in oklab, var(--accent) 8%, var(--cell-base)); }
 .table[data-selectable] [data-primary]:not([data-sortable]), .table[data-selectable] th[data-primary] .sortButton { padding-left: var(--space-2); }
@@ -34,12 +34,13 @@
 .table .selectCell { padding: 0 0 0 var(--space-4); }
 .selectHit { position: relative; display: flex; width: 100%; height: 44px; align-items: center; cursor: pointer; }
 .selectInput { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.selectBox { position: relative; display: block; width: 18px; height: 18px; flex: none; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface); color: var(--control-glyph); pointer-events: none; transition: border-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
-.selectBox[data-on] { border-color: var(--control-on); }
-.selectFill { position: absolute; inset: -1px; border-radius: inherit; background: var(--control-on); }
+.selectBox { position: relative; display: block; width: 18px; height: 18px; flex: none; border: 1px solid var(--control-border); border-radius: 5px; background: var(--surface); color: var(--control-glyph); pointer-events: none; transition: border-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+.selectBox[data-on] { border-color: var(--control-border-on); }
+.selectFill { position: absolute; inset: 0; border-radius: inherit; background: var(--control-on); }
 .selectMark { position: absolute; inset: -1px; width: 18px; height: 18px; overflow: visible; }
 /* The native checkbox is hidden, so its keyboard focus outline is drawn on the visible box. */
-.selectInput:focus-visible + .selectBox { outline: var(--focus-outline-width, 2px) solid var(--focus-outline, color-mix(in oklab, var(--accent-strong) 72%, transparent)); outline-offset: 2px; }
+.selectInput:focus-visible { outline: none; }
+.selectInput:focus-visible + .selectBox { outline: 2px solid var(--focus-color); outline-offset: 2px; }
 .selectInput:active + .selectBox { transform: scale(.95); transition: border-color var(--duration-fast) var(--ease-standard), transform 110ms var(--ease-standard); }
 
 .footer { display: flex; height: 44px; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 0 var(--space-2) 0 var(--space-4); border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
@@ -64,7 +65,7 @@
   .clear:hover { background: var(--surface-muted); }
 }
 
-@media (max-width: 620px) {
+@container arc-table (max-width: 720px) {
   .scroller { overflow: visible; }
   .band { display: none; }
   .table { display: block; width: 100%; min-width: 0; max-width: 100%; }
@@ -103,7 +104,7 @@
   .table .empty { flex: 1 0 100%; height: auto !important; padding: var(--space-6) 0; }
   .table[data-selectable] tbody tr:has(.empty) { padding-left: var(--space-4); }
 }
-@media (max-width: 620px) and (hover: hover) and (pointer: fine) {
+@container arc-table (max-width: 720px) {
   .table tbody tr:hover { --row-fill: color-mix(in oklab, var(--foreground) 3%, var(--surface)); }
   .table[data-selectable] tbody tr[data-selected]:hover { --row-fill: color-mix(in oklab, var(--accent) 11%, var(--surface)); }
   .table tbody tr:hover td { background: transparent; }
@@ -115,3 +116,11 @@
 }
 
 @keyframes stripFade { to { opacity: 1; } }
+
+@media (forced-colors: active) {
+  .selectBox { forced-color-adjust: none; border-color: ButtonText; background: Canvas; }
+  .selectBox[data-on] { border-color: Highlight; }
+  .selectFill { background: Highlight; }
+  .selectMark { color: HighlightText; }
+  .selectInput:focus-visible + .selectBox { outline-color: Highlight; }
+}

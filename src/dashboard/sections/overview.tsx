@@ -43,15 +43,6 @@ export default function Section({ data, go }: SectionProps) {
   const most = top[0]?.visits || 1
 
   if (loading) return <OverviewSkeleton />
-  if (data.error) {
-    return (
-      <div className="ad-grid arcdash__reveal">
-        <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Overview</h1></header>
-        <div className="ad-c-12"><LoadError data={data} what="Overview" /></div>
-      </div>
-    )
-  }
-
 
   return (
     <div className="ad-grid arcdash__reveal">
@@ -60,24 +51,24 @@ export default function Section({ data, go }: SectionProps) {
         <SegmentedControl label="Range" value={range} onValueChange={setRange} options={ranges} />
       </header>
 
-      <Checklist go={go} />
+      <Checklist go={go} data={data} />
 
       <section data-skel="stats" className={`ad-c-12 ${styles.stats}`} aria-label="Key figures">
-        <div className={styles.stat}><small>Visits</small><span className="ad-figure">{number(figures.visits)}</span>
-          <small className={styles.delta}>{figures.change === null ? 'No earlier period' : `${figures.change >= 0 ? '+' : ''}${figures.change}% on the period before`}</small></div>
-        <div className={styles.stat}><small>Revenue</small><span className="ad-figure">{money(figures.revenue)}</span><small>In the last {range} days</small></div>
-        <div className={styles.stat}><small>Active projects</small><span className="ad-figure">{active.length}</span><small>Of {projects.length} in total</small></div>
-        <div className={styles.stat}><small>Team</small><span className="ad-figure">{data.members.length}</span><small>People with access</small></div>
+        <div className={styles.stat}><small>Sample visits</small><span className="ad-figure">{data.errors.metrics ? 'Unavailable' : number(figures.visits)}</span>
+          <small className={styles.delta}>{data.errors.metrics ? 'Try loading again' : figures.change === null ? 'No earlier period' : `${figures.change >= 0 ? '+' : ''}${figures.change}% on the period before`}</small></div>
+        <div className={styles.stat}><small>Sample revenue</small><span className="ad-figure">{data.errors.metrics ? 'Unavailable' : money(figures.revenue)}</span><small>In the last {range} days</small></div>
+        <div className={styles.stat}><small>Active projects</small><span className="ad-figure">{data.errors.projects ? 'Unavailable' : active.length}</span><small>{data.errors.projects ? 'Try loading again' : `Of ${projects.length} in total`}</small></div>
+        <div className={styles.stat}><small>Sample team</small><span className="ad-figure">{data.errors.members ? 'Unavailable' : data.members.length}</span><small>Sample directory</small></div>
       </section>
 
       <section data-skel="chart" className={`ad-c-12 ${styles.card}`}>
-        <div className={styles.head}><h2>Visits</h2></div>
-        <LineChart data={figures.line} series={[{ key: 'visits', label: 'Visits' }]} label="Visits per day" categoryLabel="Day" height={240} />
+        <div className={styles.head}><h2>Sample visits</h2></div>
+        {data.errors.metrics ? <LoadError data={data} what="Sample metrics" error={data.errors.metrics} /> : <LineChart data={figures.line} series={[{ key: 'visits', label: 'Visits' }]} label="Visits per day" categoryLabel="Day" height={240} />}
       </section>
 
       <section data-skel="left" className={`${styles.half} ${styles.card}`}>
         <div className={styles.head}><h2>Top projects</h2><Button size="sm" variant="ghost" onClick={() => go('projects')}>All projects</Button></div>
-        {top.length === 0 ? (
+        {data.errors.projects ? <LoadError data={data} what="Projects" error={data.errors.projects} /> : top.length === 0 ? (
           <EmptyState title="No projects yet" description="Create a project to see it here." action={<Button size="sm" variant="ghost" onClick={() => go('projects', 'new')}>Create a project</Button>} />
         ) : (
           <ul className={styles.rows}>
@@ -93,8 +84,8 @@ export default function Section({ data, go }: SectionProps) {
       </section>
 
       <section data-skel="right" className={`${styles.half} ${styles.card}`}>
-        <div className={styles.head}><h2>Recent activity</h2></div>
-        <ul className={styles.rows}>
+        <div className={styles.head}><h2>Sample activity</h2></div>
+        {data.errors.activity ? <LoadError data={data} what="Sample activity" error={data.errors.activity} /> : <ul className={styles.rows}>
           {activity.slice(0, 5).map((entry) => (
             <li key={entry.id}>
               <span className={styles.grow}><span>{entry.title}</span><small>{entry.description}</small></span>
@@ -102,7 +93,7 @@ export default function Section({ data, go }: SectionProps) {
               <small className={styles.amount}>{relative(entry.at)}</small>
             </li>
           ))}
-        </ul>
+        </ul>}
       </section>
     </div>
   )

@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { flushSync } from 'react-dom'
 import type { ReactNode } from 'react'
-import { BarChart3, ChevronDown, FolderKanban, KeyRound, LayoutDashboard, LifeBuoy, Palette as PaletteIcon, Plus, Settings as SettingsIcon, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { ChevronDown, Plus, type LucideIcon } from 'lucide-react'
 import { ResizablePanel, ResizablePanels } from '@/components/arc/resizable-panels/resizable-panels'
 import { UserMenu } from '@/components/arc/user-menu/user-menu'
-import { ToastStack, ToastStackProvider } from '@/components/arc/toast-stack/toast-stack'
+import { ToastStack, ToastStackProvider, useToastStack } from '@/components/arc/toast-stack/toast-stack'
+import { LoadBoundary } from '@/components/LoadBoundary'
 import { Button } from '@/components/arc/button/button'
 import { Mark, Wordmark } from '@/brand/brand'
 import { useAuth } from '@/auth/auth'
@@ -14,56 +14,29 @@ import { useTheme } from '@/theme/theme'
 import { NoticeRibbon, type RibbonNotice } from './Banner'
 import { NotificationBell, Palette } from './shell-extras'
 import { PhoneTabs } from './PhoneTabs'
-import { sectionSkeletons } from './sections/skeletons'
+import { sectionEntries, sectionRegistry } from './section-registry'
+import { useDashboardLocation } from './navigation'
 import type { SectionId, SectionProps } from './types'
 import { usePhone } from './use-phone'
 import '@/theme/arc-scope.css'
 import '@/theme/dashboard.css'
 
-// One loader per section, so the dashboard can fetch a section's code ahead of the click.
-const loaders: Record<SectionId, () => Promise<{ default: (props: SectionProps) => ReactNode }>> = {
-  overview: () => import('./sections/overview'),
-  projects: () => import('./sections/projects'),
-  analytics: () => import('./sections/analytics'),
-  team: () => import('./sections/team'),
-  settings: () => import('./sections/settings'),
-}
-
-const sections = Object.fromEntries(Object.entries(loaders).map(([id, load]) => [id, lazy(load)])) as Record<SectionId, ReturnType<typeof lazy<(props: SectionProps) => ReactNode>>>
+const sections = Object.fromEntries(sectionEntries.map(({ id, load }) => [id, lazy(load)])) as Record<SectionId, ReturnType<typeof lazy<(props: SectionProps) => ReactNode>>>
 
 type NavItem = { id: SectionId; view?: string; label: string; icon: LucideIcon; children?: NavItem[] }
 
-export const navItems: NavItem[] = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'projects', label: 'Projects', icon: FolderKanban },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'team', label: 'Team', icon: Users },
-  {
-    id: 'settings', label: 'Settings', icon: SettingsIcon, children: [
-      { id: 'settings', view: 'profile', label: 'Profile', icon: UserRound },
-      { id: 'settings', view: 'password', label: 'Password', icon: KeyRound },
-      { id: 'settings', view: 'appearance', label: 'Appearance', icon: PaletteIcon },
-      { id: 'settings', view: 'support', label: 'Support', icon: LifeBuoy },
-    ],
-  },
-]
+export const navItems: NavItem[] = sectionEntries.map(({ id, label, icon, children }) => ({ id, label, icon, children: children?.map((child) => ({ id, ...child })) }))
 
-const isSectionId = (value: string): value is SectionId => Object.hasOwn(loaders, value)
 const noticeKey = 'shoot-demo-notice-closed'
 
-function startingSection(): SectionId {
-  const wanted = new URLSearchParams(window.location.search).get('section') ?? ''
-  return isSectionId(wanted) ? wanted : 'overview'
-}
-
-export default function Dashboard() {
+function DashboardContent() {
   const { user, signOut, demo } = useAuth()
   const { theme, setTheme } = useTheme()
   const adapter = useMemo(() => createAdapter(user), [user])
   const data = useShootData(adapter)
   const phone = usePhone()
-  const [section, setSection] = useState<SectionId>(startingSection)
-  const [view, setView] = useState(() => new URLSearchParams(window.location.search).get('view') ?? '')
+  const { section, view, go } = useDashboardLocation()
+  const { toast } = useToastStack()
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
   const [noticeClosed, setNoticeClosed] = useState(() => {
     try { return window.localStorage.getItem(noticeKey) === '1' } catch { return false }
@@ -71,7 +44,7 @@ export default function Dashboard() {
 
   // Once the first screen is up, fetch the other sections' code in the background, so moving between them never waits.
   useEffect(() => {
-    const warm = () => Object.values(loaders).forEach((load) => void load())
+    const warm = () => sectionEntries.forEach(({ load }) => { void load().catch(() => { /* A visit can retry a failed background request. */ }) })
     if (typeof window.requestIdleCallback === 'function') { const id = window.requestIdleCallback(warm); return () => window.cancelIdleCallback(id) }
     const id = window.setTimeout(warm, 400)
     return () => window.clearTimeout(id)
@@ -83,17 +56,9 @@ export default function Dashboard() {
     return () => document.documentElement.classList.remove('arcdash-app')
   }, [])
 
-  function go(next: SectionId, nextView = '') {
-    // Between sections the page crossfades for 140ms where the browser can do it, so a move feels like one motion and not a swap.
-    const change = () => { setSection(next); setView(nextView) }
-    const transition = (document as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition
-    if (transition && next !== section && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) transition.call(document, () => flushSync(change))
-    else change()
-    const url = new URL(window.location.href)
-    url.searchParams.set('section', next)
-    if (nextView) url.searchParams.set('view', nextView)
-    else url.searchParams.delete('view')
-    window.history.replaceState(null, '', url)
+  async function leave() {
+    try { await signOut() }
+    catch (failure) { toast({ type: 'error', title: 'Could not sign out', description: failure instanceof Error ? failure.message : 'Try again.' }) }
   }
 
   function closeNotice() {
@@ -102,6 +67,7 @@ export default function Dashboard() {
   }
 
   const View = sections[section]
+  const Skeleton = sectionRegistry[section].skeleton
   const isActive = (item: NavItem) => !item.children && item.id === section && (item.view ? item.view === view : !view)
   const holdsActive = (item: NavItem) => Boolean(item.children?.some(isActive))
 
@@ -137,13 +103,13 @@ export default function Dashboard() {
 
   const notices: RibbonNotice[] = []
   if (data.error) {
-    notices.push({ id: 'error', tone: 'error', children: <>Some figures could not be loaded. <button type="button" className="ad-link" onClick={data.reload}>Try again</button></> })
+    notices.push({ id: 'error', tone: 'error', children: <>Some figures could not be loaded. <button type="button" className="ad-link" disabled={data.refreshing} aria-busy={data.refreshing || undefined} onClick={data.reload}>{data.refreshing ? 'Trying again…' : 'Try again'}</button></> })
   }
   if (demo && !noticeClosed) {
     notices.push({ id: 'demo', tone: 'warning', children: <>You are looking at demo data. Add your Supabase keys to <code>.env</code> to save to your own project.</> })
   }
 
-  const name = user?.name ?? 'You'
+  const name = data.profile?.displayName || user?.name || 'You'
   const nav = (
     <nav className="arcdash__nav" aria-label="Dashboard">
       <p className="arcdash__brand"><Mark size={22} /></p>
@@ -164,20 +130,21 @@ export default function Dashboard() {
             theme={theme}
             onThemeChange={(next) => setTheme(next === 'dark' ? 'dark' : 'light')}
             items={[{ label: 'Settings', onSelect: () => go('settings') }, { label: 'Team', onSelect: () => go('team') }]}
-            onSignOut={signOut}
+            onSignOut={leave}
           />
         </div>
       </header>
       <main className="arcdash__content" id="shoot-content">
-        <Suspense fallback={sectionSkeletons[section]()}>
-          <View key={`${section}:${view}`} data={data} go={go} />
-        </Suspense>
+        <LoadBoundary label={sectionRegistry[section].label} resetKey={`${section}:${view}`}>
+          <Suspense fallback={<Skeleton />}>
+            <View key={`${section}:${view}`} data={data} go={go} />
+          </Suspense>
+        </LoadBoundary>
       </main>
     </div>
   )
 
   return (
-    <ToastStackProvider>
       <div className={`arcdash${phone ? ' arcdash--phone' : ''}`}>
         <a className="arcdash__skip" href="#shoot-content">Skip to content</a>
         {phone ? (
@@ -188,10 +155,13 @@ export default function Dashboard() {
             <ResizablePanel id="main" label="Content" defaultSize={83}>{main}</ResizablePanel>
           </ResizablePanels>
         )}
-        {phone ? <PhoneTabs section={section} go={go} onSignOut={signOut} /> : null}
-        <Palette projects={data.projects} go={go} />
+        {phone ? <PhoneTabs section={section} go={go} onSignOut={leave} /> : null}
+        <Palette go={go} />
         <ToastStack />
       </div>
-    </ToastStackProvider>
   )
+}
+
+export default function Dashboard() {
+  return <ToastStackProvider><DashboardContent /></ToastStackProvider>
 }

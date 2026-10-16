@@ -30,11 +30,11 @@ export default function Section({ data }: SectionProps) {
   }, [metrics, range])
 
   if (loading) return <AnalyticsSkeleton />
-  if (data.error) {
+  if (data.errors.metrics) {
     return (
       <div className="ad-grid arcdash__reveal">
-        <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Analytics</h1></header>
-        <div className="ad-c-12"><LoadError data={data} what="Analytics" /></div>
+        <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Sample analytics</h1></header>
+        <div className="ad-c-12"><LoadError data={data} what="Sample analytics" error={data.errors.metrics} /></div>
       </div>
     )
   }
@@ -43,7 +43,7 @@ export default function Section({ data }: SectionProps) {
   return (
     <div className="ad-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
-        <h1>Analytics</h1>
+        <h1>Sample analytics</h1>
         <SegmentedControl label="Range" value={range} onValueChange={setRange} options={ranges} />
       </header>
 

@@ -50,23 +50,46 @@ function labelKey(node: ReactNode): string {
 function useMorphWidth(content: RefObject<HTMLElement | null>, key: string, reduced: boolean) {
   const width = useMotionValue<number | "auto">("auto");
   const lastKey = useRef(key), armedUntil = useRef(0);
+  const measureNow = useRef<(() => void) | null>(null);
   useLayoutEffect(() => {
     if (lastKey.current === key) return;
     lastKey.current = key;
     armedUntil.current = performance.now() + 700;
+    measureNow.current?.();
   }, [key]);
   useEffect(() => {
     const node = content.current, slot = node?.parentElement;
     if (!node || !slot || typeof ResizeObserver === "undefined") return;
     let measured = false;
-    const observer = new ResizeObserver(([entry]) => {
-      const next = entry.contentRect.width;
+    let target: number | undefined;
+    let scheduled: number | undefined;
+    const measure = () => {
+      if (scheduled !== undefined) cancelAnimationFrame(scheduled);
+      scheduled = undefined;
+      // Measure natural wrapping within the available space, independently of the previous animated width.
+      const previous = slot.style.width, previousLimit = node.style.maxWidth;
+      slot.style.width = "auto";
+      node.style.maxWidth = "100%";
+      const natural = parseFloat(getComputedStyle(node).width);
+      slot.style.width = previous;
+      node.style.maxWidth = previousLimit;
+      // Round upward so WebKit never receives a slot fractionally narrower than its text.
+      const next = Number.isFinite(natural) ? Math.ceil(natural) : 0;
+      if (next === target) return;
+      target = next;
+      // The incoming label uses its final cap while the outer slot catches up, preserving its line count during a morph.
+      node.style.maxWidth = next ? `${next}px` : "100%";
       if (!next || !measured || reduced || performance.now() > armedUntil.current) { measured = next > 0; width.jump(next || "auto"); delete slot.dataset.morphing; return; }
       slot.dataset.morphing = "";
       animate(width, next, { ...motionTokens.spring.morph, onComplete: () => { delete slot.dataset.morphing; } });
-    });
+    };
+    measureNow.current = measure;
+    // ResizeObserver only schedules work so measuring and updating an observed box cannot create a delivery loop.
+    const observer = new ResizeObserver(() => { scheduled ??= requestAnimationFrame(measure); });
     observer.observe(node);
-    return () => observer.disconnect();
+    const container = slot.parentElement?.parentElement;
+    if (container) observer.observe(container);
+    return () => { measureNow.current = null; observer.disconnect(); if (scheduled !== undefined) cancelAnimationFrame(scheduled); };
   }, [content, reduced, width]);
   return width;
 }

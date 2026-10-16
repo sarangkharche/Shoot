@@ -1,25 +1,23 @@
 import { useState } from 'react'
-import { BarChart3, FolderKanban, LayoutDashboard, Menu, type LucideIcon } from 'lucide-react'
+import { Menu, type LucideIcon } from 'lucide-react'
 import { Drawer, DrawerContent } from '@/components/arc/drawer/drawer'
 import type { SectionId } from './types'
+import { sectionEntries, sectionRegistry } from './section-registry'
 
 type Go = (id: SectionId, view?: string) => void
 
 /** The phone's bottom bar. Home, Projects and Analytics stay in reach; everything else is under More. */
 export function PhoneTabs({ section, go, onSignOut }: { section: SectionId; go: Go; onSignOut: () => Promise<void> }) {
   const [more, setMore] = useState(false)
-  const current = section === 'overview' ? 'home' : section === 'projects' ? 'projects' : section === 'analytics' ? 'analytics' : 'more'
+  const current = sectionRegistry[section].mobile === 'tab' ? section : 'more'
   const pick = (run: () => void) => { setMore(false); run() }
 
   const tabs: Array<{ id: string; label: string; icon: LucideIcon; run: () => void }> = [
-    { id: 'home', label: 'Home', icon: LayoutDashboard, run: () => go('overview') },
-    { id: 'projects', label: 'Projects', icon: FolderKanban, run: () => go('projects') },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3, run: () => go('analytics') },
+    ...sectionEntries.filter((entry) => entry.mobile === 'tab').map(({ id, label, mobileLabel, icon }) => ({ id, label: mobileLabel ?? label, icon, run: () => go(id) })),
     { id: 'more', label: 'More', icon: Menu, run: () => setMore(true) },
   ]
   const moreItems: Array<{ label: string; run: () => void; warn?: boolean }> = [
-    { label: 'Team', run: () => go('team') },
-    { label: 'Settings', run: () => go('settings') },
+    ...sectionEntries.filter((entry) => entry.mobile === 'more').map(({ id, label }) => ({ label, run: () => go(id) })),
     { label: 'Sign out', run: () => void onSignOut(), warn: true },
   ]
 

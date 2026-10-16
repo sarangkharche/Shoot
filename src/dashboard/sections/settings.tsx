@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { BookOpen, MessageCircleQuestion } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
@@ -12,12 +12,11 @@ import { useAuth } from '@/auth/auth'
 import { demoFailing, resetDemoData, setDemoFailure } from '@/data/demo-adapter'
 import { resetChecklist } from '../checklist'
 import { LoadError } from './states'
-import { supabase } from '@/lib/supabase'
-import { accents, useTheme, type Accent } from '@/theme/theme'
+import { storageWarning, subscribeStorage } from '@/data/browser-storage'
+import { brand } from '@/brand/config'
+import { accents, useTheme } from '@/theme/theme'
 import type { SectionProps } from '../types'
 import styles from './sections.module.css'
-
-const repoUrl = 'https://github.com/sarangkharche/Shoot'
 
 const views = ['profile', 'password', 'appearance', 'support'] as const
 type View = (typeof views)[number]
@@ -27,19 +26,24 @@ function startingView(): View {
   return (views as readonly string[]).includes(asked) ? (asked as View) : 'profile'
 }
 
-/** The accent's own colour, so each swatch shows what it will do. Reads the token, so a rebrand shows up here too. */
-const dot: Record<Accent, string> = { neutral: '#777', violet: '#7747ff', blue: '#0562ef', green: '#0db879', amber: '#f3ad20', orange: '#f48120', coral: '#f15f55', rose: '#ed4e9d' }
-
-function Settings({ data }: SectionProps) {
+function Settings({ data, go }: SectionProps) {
   const [failing, setFailing] = useState(demoFailing)
   const { toast } = useToastStack()
-  const { demo } = useAuth()
+  const { demo, updatePassword } = useAuth()
+  const persistenceWarning = useSyncExternalStore(subscribeStorage, storageWarning, () => '')
   const { theme, setTheme, accent, setAccent } = useTheme()
-  const [view, setView] = useState<View>(startingView)
+  const view = startingView()
 
   const [name, setName] = useState(data.profile?.displayName ?? '')
   const [company, setCompany] = useState(data.profile?.company ?? '')
   const [contact, setContact] = useState(data.profile?.contactEmail ?? '')
+  const [dirty, setDirty] = useState(false)
+  useEffect(() => {
+    if (dirty || !data.profile) return
+    setName(data.profile.displayName)
+    setCompany(data.profile.company)
+    setContact(data.profile.contactEmail)
+  }, [data.profile, dirty])
   const [saving, setSaving] = useState(false)
   const [profileError, setProfileError] = useState('')
 
@@ -54,8 +58,10 @@ function Settings({ data }: SectionProps) {
     setSaving(true)
     setProfileError('')
     try {
-      await data.adapter.saveProfile({ displayName: name.trim(), company: company.trim(), contactEmail: contact.trim() })
-      toast({ type: 'success', title: 'Profile saved' })
+      const profile = await data.adapter.saveProfile({ displayName: name.trim(), company: company.trim(), contactEmail: contact.trim() })
+      data.setProfile(profile)
+      setDirty(false)
+      toast({ type: 'success', title: 'Profile saved', description: demo ? storageWarning() || undefined : undefined })
     } catch (failure) {
       setProfileError(failure instanceof Error ? failure.message : 'The profile could not be saved.')
     } finally {
@@ -71,10 +77,7 @@ function Settings({ data }: SectionProps) {
     setChanging(true)
     setPasswordError('')
     try {
-      if (supabase) {
-        const { error } = await supabase.auth.updateUser({ password })
-        if (error) throw new Error(error.message)
-      }
+      await updatePassword(password)
       setPassword('')
       setConfirm('')
       toast({ type: 'success', title: 'Password changed' })
@@ -88,7 +91,11 @@ function Settings({ data }: SectionProps) {
   return (
     <div className="ad-grid arcdash__reveal">
       <h1 data-skel="title" className="ad-c-12">Settings</h1>
-      <Tabs className="ad-c-12" value={view} onValueChange={(next) => setView(next as View)}>
+      {demo && failing ? <div className="ad-c-12"><Alert tone="warning" title="The demo is simulating an outage">
+        <Button variant="secondary" size="sm" loading={data.refreshing} onClick={() => { setDemoFailure(false); setFailing(false); data.reload() }}>Stop the simulated outage</Button>
+      </Alert></div> : null}
+      {persistenceWarning ? <div className="ad-c-12"><Alert tone="warning" title="Changes stay in this visit">{persistenceWarning}</Alert></div> : null}
+      <Tabs className="ad-c-12" value={view} onValueChange={(next) => go('settings', next)}>
         <div data-skel="tabs" className={styles.tabsScroll}>
         <TabsList aria-label="Settings sections">
           <TabsTrigger value="profile">Profile</TabsTrigger>
@@ -99,22 +106,22 @@ function Settings({ data }: SectionProps) {
         </div>
 
         <TabsContent value="profile">
-          <form data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`} onSubmit={saveProfile}>
+          {data.errors.profile ? <LoadError data={data} what="Your profile" error={data.errors.profile} /> : <form data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`} onSubmit={saveProfile}>
             {profileError ? <Alert tone="danger" title={profileError} /> : null}
-            <Input label="Name" value={name} onChange={(event) => setName(event.target.value)} />
-            <Input label="Company" value={company} onChange={(event) => setCompany(event.target.value)} />
-            <Input label="Contact email" type="email" value={contact} onChange={(event) => setContact(event.target.value)} />
+            <Input label="Name" value={name} onChange={(event) => { setName(event.target.value); setDirty(true) }} />
+            <Input label="Company" value={company} onChange={(event) => { setCompany(event.target.value); setDirty(true) }} />
+            <Input label="Contact email" type="email" value={contact} description="This is a profile contact address. Your sign in email stays the same." onChange={(event) => { setContact(event.target.value); setDirty(true) }} />
             <div className={styles.actions}><Button type="submit" variant="primary" loading={saving}>Save profile</Button></div>
-          </form>
+          </form>}
         </TabsContent>
 
         <TabsContent value="password">
           <form className={`${styles.panel} ${styles.form} ${styles.formNarrow}`} onSubmit={changePassword}>
-            {demo ? <Alert tone="info" title="Demo mode">There is no account to change. With Supabase connected this updates your real password.</Alert> : null}
+            {demo ? <Alert tone="info" title="Demo mode">There is no password to change in the demo.</Alert> : null}
             {passwordError ? <Alert tone="danger" title={passwordError} /> : null}
-            <PasswordField label="New password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-            <PasswordField label="Confirm password" autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} />
-            <div className={styles.actions}><Button type="submit" variant="primary" loading={changing}>Change password</Button></div>
+            <PasswordField label="New password" autoComplete="new-password" disabled={demo} value={password} onChange={(event) => setPassword(event.target.value)} />
+            <PasswordField label="Confirm password" autoComplete="new-password" disabled={demo} value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+            <div className={styles.actions}><Button type="submit" variant="primary" loading={changing} disabled={demo}>Change password</Button></div>
           </form>
         </TabsContent>
 
@@ -129,7 +136,7 @@ function Settings({ data }: SectionProps) {
               <div className={styles.swatches} role="group" aria-label="Accent colour">
                 {accents.map((option) => (
                   <button key={option} type="button" className={styles.swatch} aria-pressed={accent === option} onClick={() => setAccent(option)}>
-                    <span className={styles.dot} style={{ ['--dot' as string]: dot[option] }} />{option}
+                    <span className={styles.dot} style={{ ['--dot' as string]: `var(--accent-swatch-${option})` }} />{option}
                   </button>
                 ))}
               </div>
@@ -137,10 +144,10 @@ function Settings({ data }: SectionProps) {
             {demo ? (
               <div className={styles.form}>
                 <h2>Demo data</h2>
-                <p className={styles.muted}>Your edits are kept in this browser.</p>
+                <p className={styles.muted}>Demo edits stay in this browser when storage is available.</p>
                 <div className={styles.actions} style={{ justifyContent: 'flex-start' }}>
-                  <Button variant="ghost" onClick={() => { resetDemoData(); resetChecklist(); setDemoFailure(false); setFailing(false); data.reload(); toast({ type: 'success', title: 'Demo data reset' }) }}>Reset demo data</Button>
-                  <Button variant="ghost" onClick={() => { const next = !failing; setDemoFailure(next); setFailing(next); data.reload() }}>{failing ? 'Stop the simulated outage' : 'Simulate a failed load'}</Button>
+                  <Button variant="ghost" loading={data.refreshing} onClick={() => { resetDemoData(); resetChecklist(); setDemoFailure(false); setFailing(false); data.reload(); toast({ type: 'success', title: 'Demo data reset' }) }}>Reset demo data</Button>
+                  <Button variant="ghost" loading={data.refreshing} onClick={() => { const next = !failing; setDemoFailure(next); setFailing(next); data.reload() }}>{failing ? 'Stop the simulated outage' : 'Simulate a failed load'}</Button>
                 </div>
               </div>
             ) : null}
@@ -154,12 +161,12 @@ function Settings({ data }: SectionProps) {
               <section className={styles.helpCard}>
                 <h2><BookOpen size={18} strokeWidth={1.6} aria-hidden="true" />Documentation</h2>
                 <p>Read how Shoot is put together.</p>
-                <Button onClick={() => window.open(repoUrl, '_blank', 'noopener')}>Open the docs</Button>
+                <Button onClick={() => window.open(brand.docsUrl, '_blank', 'noopener')}>Open the docs</Button>
               </section>
               <section className={styles.helpCard}>
                 <h2><MessageCircleQuestion size={18} strokeWidth={1.6} aria-hidden="true" />Questions</h2>
                 <p>Ask a question or report a problem.</p>
-                <Button onClick={() => window.open(`${repoUrl}/issues`, '_blank', 'noopener')}>Open an issue</Button>
+                <Button onClick={() => window.open(brand.issuesUrl, '_blank', 'noopener')}>Open an issue</Button>
               </section>
             </div>
           </div>
@@ -172,6 +179,5 @@ function Settings({ data }: SectionProps) {
 /** Waits for the profile before the forms read it, so a direct visit to Settings never opens empty. */
 export default function Section(props: SectionProps) {
   if (props.data.loading) return <SettingsSkeleton />
-  if (props.data.error) return <div className="ad-grid arcdash__reveal"><h1 data-skel="title" className="ad-c-12">Settings</h1><div className="ad-c-12"><LoadError data={props.data} what="Settings" /></div></div>
   return <Settings {...props} />
 }

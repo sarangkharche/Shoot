@@ -1,4 +1,4 @@
-.figure { display: grid; min-width: 0; max-width: 100%; gap: var(--space-5); margin: 0; overflow-x: clip; color: var(--foreground); }
+.figure { position: relative; display: grid; min-width: 0; max-width: 100%; gap: var(--space-5); margin: 0; overflow-x: clip; color: var(--foreground); }
 
 /* The headline is the readout: the average at rest, the scrubbed bar while exploring. Each line keeps its height, so swaps never move the plot. */
 .header { display: grid; min-width: 0; gap: 2px; }
@@ -21,16 +21,11 @@
 .svg { display: block; overflow: hidden; }
 .grid { stroke: var(--border); stroke-width: 1; shape-rendering: crispEdges; }
 .baseline { stroke: var(--border-strong); stroke-width: 1; shape-rendering: crispEdges; }
-.cursor { stroke: var(--border-strong); stroke-width: 1; shape-rendering: crispEdges; }
+.cursor { stroke: var(--text-muted); stroke-width: 1; shape-rendering: crispEdges; }
 .mean { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; shape-rendering: crispEdges; }
-/* The series is drawn in a soft step of the accent; the scrubbed bar takes the full accent while its neighbours step back. */
-.bar { fill: color-mix(in oklab, var(--accent) 62%, var(--surface)); transition: fill var(--duration-fast) var(--ease-standard); }
-.chart[data-scrubbing] .bar { fill: color-mix(in oklab, var(--accent) 24%, var(--surface)); }
-/* On a dark surface a lighter mix keeps the hue clear instead of turning muddy. */
-:global([data-theme="dark"]) .bar { fill: color-mix(in oklab, var(--accent) 76%, var(--surface)); }
-:global([data-theme="dark"]) .chart[data-scrubbing] .bar { fill: color-mix(in oklab, var(--accent) 34%, var(--surface)); }
-:global([data-theme="dark"]) .chart .bar[data-active] { fill: var(--accent); }
-.chart .bar[data-active] { fill: var(--accent); }
+/* Keep every bar readable while scrubbing; the active value also has a cursor and headline. */
+.bar { fill: var(--chart-primary); transition: fill var(--duration-fast) var(--ease-standard); }
+.chart .bar[data-active] { fill: var(--accent-text); }
 
 .gutter { position: relative; grid-area: 1 / 2; min-width: 0; overflow: hidden; }
 .tick, .meanLabel { position: absolute; top: 0; left: 8px; right: 0; display: block; height: 0; overflow: hidden; white-space: nowrap; pointer-events: none; }
