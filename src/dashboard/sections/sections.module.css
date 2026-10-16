@@ -1,0 +1,48 @@
+/* Section-specific only. Type, grid and spacing come from src/theme/dashboard.css. */
+.intro { display: flex; align-items: center; justify-content: space-between; gap: var(--ad-3); min-height: 40px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--ad-3); min-height: 32px; margin-bottom: var(--ad-3); }
+.head h2 { margin: 0; }
+.panel { display: grid; gap: var(--ad-5); min-width: 0; padding-top: var(--ad-4); }
+.card { min-width: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--ad-3); align-items: flex-end; min-width: 0; }
+.filters > * { flex: 1 1 200px; min-width: 0; max-width: 260px; }
+.filters > [role='group'] { flex: 0 0 auto; width: auto; max-width: none; }
+.tableWrap { min-width: 0; overflow-x: auto; }
+
+/* Key figures: one strip, a hairline between them from desktop width. */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ad-4) var(--ad-5); }
+.stat { display: grid; align-content: start; gap: var(--ad-1); min-width: 0; }
+.stat small { color: var(--text-muted); }
+.stat .delta { color: var(--text-secondary); }
+@media (min-width: 1024px) {
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .stat { padding-left: var(--ad-5); box-shadow: inset 1px 0 0 var(--border); }
+  .stat:first-child { padding-left: 0; box-shadow: none; }
+}
+
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows li { display: flex; align-items: center; gap: var(--ad-3); min-width: 0; min-height: 48px; border-top: 1px solid var(--border); }
+.rows li:first-child { border-top: 0; }
+.grow { flex: 1 1 auto; min-width: 0; display: grid; }
+.grow > span, .grow small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amount { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.bar { display: block; width: 72px; height: 3px; border-radius: 99px; background: var(--surface-muted); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); }
+
+.form { display: grid; gap: var(--ad-4); min-width: 0; }
+.formNarrow { max-width: 440px; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--ad-2); justify-content: flex-end; }
+.who { display: flex; align-items: center; gap: var(--ad-3); min-width: 0; }
+.who > span:last-child { display: grid; min-width: 0; }
+.row { display: inline-flex; align-items: center; gap: var(--ad-2); white-space: nowrap; }
+.swatches { display: flex; flex-wrap: wrap; gap: var(--ad-2); }
+.swatch { display: inline-flex; align-items: center; gap: var(--ad-2); padding: 0 var(--ad-3); height: 32px; border: 0; border-radius: 999px; background: var(--surface-muted); color: var(--foreground); font: inherit; font-size: var(--ad-small); text-transform: capitalize; cursor: pointer; }
+.swatch:hover { background: color-mix(in oklab, var(--foreground) 8%, var(--surface-muted)); }
+.swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--accent); }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--dot, var(--accent)); }
+.charts { display: grid; gap: var(--ad-6); }
+.muted { color: var(--text-muted); }
+
+/* Half width from desktop, full width below, so panels stack on a phone. */
+.half { grid-column: 1 / -1; }
+@media (min-width: 1024px) { .half { grid-column: span 6; } }

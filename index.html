@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Shoot is a dashboard starter kit with Arc components, Supabase auth and demo data." />
+    <title>Shoot</title>
+    <script>
+      // Sets the theme before the first paint so a dark visitor never sees a white flash.
+      try {
+        var saved = localStorage.getItem('shoot-theme')
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+        document.documentElement.style.background = dark ? 'oklch(16.8% .007 270)' : 'oklch(98.8% .003 270)'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

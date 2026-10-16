@@ -1,0 +1,9 @@
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--background, oklch(98.8% .003 270)); }
+body { margin: 0; font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif; background: var(--background); color: var(--foreground); }
+#root { min-height: 100dvh; }
+button, input, select, textarea { font: inherit; }
+.page-loader { position: fixed; inset: 0; display: grid; place-items: center; color: var(--foreground); }
+.page-loader svg { animation: page-loader 1.4s var(--ease-in-out, ease-in-out) infinite; }
+@keyframes page-loader { 0%, 100% { opacity: .35; transform: scale(.92); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .page-loader svg { animation: none; } }

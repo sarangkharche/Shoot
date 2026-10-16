@@ -1,0 +1,96 @@
+import { useMemo, useState } from 'react'
+import { Button } from '@/components/arc/button/button'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { LineChart } from '@/components/arc/line-chart/line-chart'
+import SegmentedControl from '@/components/arc/segmented-control/segmented-control'
+import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { Badge } from '@/components/arc/badge/badge'
+import { money, number, relative, sum } from '../format'
+import type { SectionProps } from '../types'
+import styles from './sections.module.css'
+
+const ranges = [{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }, { value: '90', label: '90 days' }]
+
+const dayLabel = (day: string, options: Intl.DateTimeFormatOptions) => new Date(`${day}T00:00:00`).toLocaleDateString('en-US', options)
+
+export default function Section({ data, go }: SectionProps) {
+  const { projects, metrics, activity, loading } = data
+  const [range, setRange] = useState('30')
+
+  const figures = useMemo(() => {
+    const days = metrics.days.slice(-Number(range))
+    const before = metrics.days.slice(-Number(range) * 2, -Number(range))
+    const visits = sum(days, (day) => day.visits)
+    const earlier = sum(before, (day) => day.visits)
+    return {
+      days,
+      visits,
+      revenue: sum(days, (day) => day.revenue),
+      change: earlier > 0 ? Math.round(((visits - earlier) / earlier) * 100) : null,
+      line: days.map((day) => ({
+        key: day.day,
+        label: dayLabel(day.day, { weekday: 'short', day: 'numeric', month: 'short' }),
+        axisLabel: dayLabel(day.day, Number(range) <= 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' }),
+        values: { visits: day.visits },
+      })),
+    }
+  }, [metrics, range])
+
+  const active = projects.filter((project) => project.status === 'active')
+  const top = [...projects].sort((a, b) => b.visits - a.visits).slice(0, 5)
+  const most = top[0]?.visits || 1
+
+  if (loading) return <div className="ad-grid"><div className="ad-c-12"><Skeleton label="Loading overview" lines={6} /></div></div>
+
+  return (
+    <div className="ad-grid">
+      <header className={`ad-c-12 ${styles.intro}`}>
+        <h1>Overview</h1>
+        <SegmentedControl label="Range" value={range} onValueChange={setRange} options={ranges} />
+      </header>
+
+      <section className={`ad-c-12 ${styles.stats}`} aria-label="Key figures">
+        <div className={styles.stat}><small>Visits</small><span className="ad-figure">{number(figures.visits)}</span>
+          <small className={styles.delta}>{figures.change === null ? 'No earlier period' : `${figures.change >= 0 ? '+' : ''}${figures.change}% on the period before`}</small></div>
+        <div className={styles.stat}><small>Revenue</small><span className="ad-figure">{money(figures.revenue)}</span><small>In the last {range} days</small></div>
+        <div className={styles.stat}><small>Active projects</small><span className="ad-figure">{active.length}</span><small>Of {projects.length} in total</small></div>
+        <div className={styles.stat}><small>Team</small><span className="ad-figure">{data.members.length}</span><small>People with access</small></div>
+      </section>
+
+      <section className={`ad-c-12 ${styles.card}`}>
+        <div className={styles.head}><h2>Visits</h2></div>
+        <LineChart data={figures.line} series={[{ key: 'visits', label: 'Visits' }]} label="Visits per day" categoryLabel="Day" height={240} />
+      </section>
+
+      <section className={`${styles.half} ${styles.card}`}>
+        <div className={styles.head}><h2>Top projects</h2><Button size="sm" variant="ghost" onClick={() => go('projects')}>All projects</Button></div>
+        {top.length === 0 ? (
+          <EmptyState title="No projects yet" description="Create a project to see it here." action={<Button size="sm" variant="ghost" onClick={() => go('projects', 'new')}>Create a project</Button>} />
+        ) : (
+          <ul className={styles.rows}>
+            {top.map((project) => (
+              <li key={project.id}>
+                <span className={styles.grow}><span>{project.name}</span><small>{project.owner}</small></span>
+                <span className={styles.bar} aria-hidden="true"><span style={{ width: `${Math.round((project.visits / most) * 100)}%` }} /></span>
+                <span className={styles.amount}>{number(project.visits)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className={`${styles.half} ${styles.card}`}>
+        <div className={styles.head}><h2>Recent activity</h2></div>
+        <ul className={styles.rows}>
+          {activity.slice(0, 5).map((entry) => (
+            <li key={entry.id}>
+              <span className={styles.grow}><span>{entry.title}</span><small>{entry.description}</small></span>
+              {entry.read ? null : <Badge tone="info" size="sm">New</Badge>}
+              <small className={styles.amount}>{relative(entry.at)}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+}

@@ -1,0 +1,293 @@
+/* Tokens for the whole dashboard, including menus and dialogs that render outside it. The look is Arc's own: Arc's rounded
+   surfaces and pill controls, softened a little for dense screens. Atlassian's foundations only set the structure underneath
+   (4px spacing, a body and a small size, 1px borders, shadow on overlays only, controls 32 and 40px). */
+html.arcdash-app {
+  --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-base: 0.9375rem; --text-lg: 1.0625rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
+  --leading-body: 1.45; --leading-display: 1.15;
+  --radius-control: 0.875rem; --radius-panel: 1.5rem; --radius-surface: 2rem;
+  --control-height-sm: 2rem; --control-height-md: 2.5rem; --control-height-lg: 3rem;
+  --shadow-resting: none;
+  /* Dashboard scale, also here because dialogs and menus render outside the dashboard container. */
+  --ad-1: 4px; --ad-2: 8px; --ad-3: 12px; --ad-4: 16px; --ad-5: 24px; --ad-6: 32px; --ad-7: 56px;
+  --ad-text: 13px; --ad-small: 12px; --ad-title: 20px; --ad-figure: 22px;
+  --ad-w-body: 400; --ad-w-ui: 500; --ad-w-strong: 600;
+  /* Depth from layered, transparent shadows; borders stay for dividers and for selected or focus states. */
+  --ad-ring: 0 0 0 1px rgb(0 0 0 / .08), 0 1px 2px rgb(0 0 0 / .05), 0 2px 6px rgb(0 0 0 / .03);
+  --ad-ring-strong: 0 0 0 1px rgb(0 0 0 / .16), 0 1px 2px rgb(0 0 0 / .06), 0 2px 6px rgb(0 0 0 / .04);
+  --ad-overlay: 0 0 0 1px rgb(0 0 0 / .08), 0 8px 24px rgb(0 0 0 / .12), 0 2px 6px rgb(0 0 0 / .06);
+}
+html[data-theme="dark"].arcdash-app {
+  --ad-ring: 0 0 0 1px rgb(255 255 255 / .09), 0 1px 2px rgb(0 0 0 / .4);
+  --ad-ring-strong: 0 0 0 1px rgb(255 255 255 / .18), 0 1px 2px rgb(0 0 0 / .4);
+  --ad-overlay: 0 0 0 1px rgb(255 255 255 / .1), 0 12px 32px rgb(0 0 0 / .5), 0 2px 6px rgb(0 0 0 / .4);
+}
+
+/* Shoot dashboard foundation. One 4px scale, one small type scale, one 12-column grid.
+   Principles: hierarchy and emphasis by weight and size (never colour alone), white space over borders,
+   one repeated card and row pattern, alignment on the grid, motion only to explain change. */
+
+.arcdash {
+  /* Spacing, 4px scale */
+  --ad-1: 4px; --ad-2: 8px; --ad-3: 12px; --ad-4: 16px; --ad-5: 24px; --ad-6: 32px; --ad-7: 56px;
+  /* Type: small and quiet. Size changes only for the page title and key figures. */
+  --ad-text: 13px; --ad-small: 12px; --ad-title: 20px; --ad-figure: 22px;
+  --ad-w-body: 400; --ad-w-ui: 500; --ad-w-strong: 600;
+  /* Grid: 2 columns on phones, 6 from 480px, 12 from 1024px.
+     The working frame is 1040px and centered. A list or a chart uses that.
+     A form or a directory sets a shorter width on its own root and stays centered. */
+  --ad-cols: 2; --ad-gutter: 12px; --ad-margin: 16px; --ad-frame: 1040px;
+
+  position: fixed; inset: 0; display: flex; flex-direction: column;
+  background: var(--background); color: var(--foreground);
+  font-family: 'Schibsted Grotesk Variable', var(--font-body, system-ui, sans-serif);
+  font-size: var(--ad-text); line-height: 20px; font-weight: var(--ad-w-body);
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 480px) { .arcdash { --ad-cols: 6; } }
+@media (min-width: 1024px) { .arcdash { --ad-cols: 12; --ad-gutter: 24px; --ad-margin: 40px; } }
+
+/* Type: one scale, after Atlassian's product scale (minor third, body 14/20, small 12/16, heading 14/20, 20/24, 24/28) and Carbon's productive scale.
+   Regular for reading, medium for controls and labels, bold only for headings and key figures. */
+.arcdash h1 { margin: 0; font-size: var(--ad-title); line-height: 28px; font-weight: var(--ad-w-strong); letter-spacing: -0.01em; }
+.arcdash h2 { margin: 0 0 var(--ad-3); font-size: var(--ad-text); line-height: 20px; font-weight: var(--ad-w-strong); letter-spacing: 0; }
+.arcdash h3 { margin: 0; font-size: var(--ad-text); line-height: 20px; font-weight: var(--ad-w-ui); }
+.arcdash p { margin: 0; }
+.arcdash small, .arcdash .ad-meta { font-size: var(--ad-small); line-height: 16px; color: var(--text-muted); }
+.arcdash th { font-size: var(--ad-small); font-weight: var(--ad-w-ui); color: var(--text-muted); }
+.arcdash strong, .arcdash b { font-weight: var(--ad-w-strong); }
+.arcdash .ad-figure { font-size: var(--ad-figure); line-height: 28px; font-weight: var(--ad-w-strong); letter-spacing: -0.01em; }
+.arcdash button, .arcdash input, .arcdash select, .arcdash textarea { font-family: inherit; font-size: var(--ad-text); line-height: 20px; }
+.arcdash button { font-weight: var(--ad-w-ui); }
+.arcdash input, .arcdash textarea { font-weight: var(--ad-w-body); }
+
+/* Grid: sections place their groups with these classes. Full, half, third and quarter widths. */
+.ad-grid { display: grid; grid-template-columns: repeat(var(--ad-cols), minmax(0, 1fr)); gap: var(--ad-6) var(--ad-gutter); align-items: start; }
+.ad-c-12 { grid-column: 1 / -1; }
+.ad-c-6 { grid-column: span calc(var(--ad-cols) / 2); }
+.ad-c-4 { grid-column: span 2; }
+.ad-c-3 { grid-column: span 2; }
+@media (min-width: 480px) { .ad-c-4 { grid-column: span 3; } .ad-c-3 { grid-column: span 3; } }
+@media (min-width: 1024px) { .ad-c-4 { grid-column: span 4; } .ad-c-3 { grid-column: span 3; } }
+.ad-c-5, .ad-c-7, .ad-c-8 { grid-column: 1 / -1; }
+@media (min-width: 1024px) { .ad-c-5 { grid-column: span 5; } .ad-c-7 { grid-column: span 7; } .ad-c-8 { grid-column: span 8; } }
+
+/* Layout shell */
+.arcdash__layout { flex: 1; min-height: 0; }
+.arcdash__nav { height: 100%; display: flex; flex-direction: column; gap: var(--ad-5); padding: var(--ad-5) var(--ad-3) var(--ad-4); background: var(--background); border-right: 1px solid var(--border); overflow: auto; }
+.arcdash__brand { display: flex; align-items: center; margin: var(--ad-1) var(--ad-3) var(--ad-1); }
+.arcdash__nav ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--ad-1); }
+.arcdash__new { width: 100%; justify-content: flex-start; gap: var(--ad-3); color: var(--foreground); font-weight: var(--ad-w-strong); }
+.ad-danger-text { color: var(--danger); }
+.arcdash__list { flex: 1; align-content: start; gap: var(--ad-1); }
+.arcdash__list ul { margin: 1px 0 var(--ad-2) 15px; padding-left: var(--ad-2); border-left: 1px solid var(--border); }
+.arcdash__foot { padding-top: var(--ad-3); }
+.arcdash__nav li > button, .arcdash__nav li > a {
+  display: flex; align-items: center; gap: var(--ad-3); width: 100%; box-sizing: border-box;
+  min-height: 40px; padding: 0 var(--ad-3); border: 0; border-radius: var(--radius-control);
+  background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--ad-text); font-weight: var(--ad-w-ui);
+  text-align: left; text-decoration: none; cursor: pointer;
+}
+.arcdash__nav li > button:hover, .arcdash__nav li > a:hover { background: var(--surface-muted); color: var(--foreground); }
+.arcdash__nav li > button[data-active] { background: var(--surface-muted); color: var(--foreground); font-weight: var(--ad-w-strong); }
+.arcdash__nav li > button[data-soon] { gap: var(--ad-2); }
+.arcdash__nav li > button[data-soon] span { white-space: nowrap; }
+.arcdash__nav li > button[data-soon] small { margin-left: auto; color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: var(--ad-w-ui); white-space: nowrap; }
+.arcdash__nav li > button[data-parent]:not([data-active]) { color: var(--foreground); }
+.arcdash__nav svg { flex: none; }
+.arcdash__sub > button { min-height: 36px !important; padding-left: var(--ad-3) !important; font-size: var(--ad-text) !important; font-weight: var(--ad-w-body) !important; }
+.arcdash__sub > button[data-active] { font-weight: var(--ad-w-ui) !important; }
+
+.arcdash__main { height: 100%; display: flex; flex-direction: column; min-width: 0; }
+.arcdash__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ad-3); min-height: 56px; padding: 0 var(--ad-margin); border-bottom: 1px solid var(--border); }
+.arcdash__tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--ad-2); }
+.arcdash__content { flex: 1; min-height: 0; overflow: auto; padding: var(--ad-4) var(--ad-margin) var(--ad-6); }
+.arcdash__content > * { max-width: var(--ad-frame); margin-inline: auto; }
+.arcdash__note { margin: 0 auto var(--ad-4); padding: var(--ad-2) var(--ad-3); border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--ad-small); }
+.arcdash__loading { max-width: var(--ad-frame); margin-inline: auto; padding-top: var(--ad-4); }
+
+/* Phone: its own shell. The sidebar is not squeezed into a sideways strip. */
+.arcdash--phone {
+  /* Clears the fixed tab bar. */
+  --ad-tab-clearance: calc(72px + env(safe-area-inset-bottom));
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+}
+.arcdash--phone .arcdash__nav { display: none; }
+.arcdash--phone .arcdash__layout--stack { height: 100%; min-height: 0; }
+.arcdash--phone .arcdash__main { height: 100%; min-height: 0; }
+.arcdash--phone .arcdash__bar { grid-template-columns: auto minmax(0, 1fr); min-height: 52px; padding-inline: 16px; }
+.arcdash--phone .arcdash__content { overflow-x: clip; overflow-y: auto; padding: 8px 16px var(--ad-tab-clearance); }
+.arcdash--phone .arcdash__content > * { min-width: 0; }
+.arcdash--phone.arcdash--sheet .arcdash__content { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.arcdash--phone h1 { text-align: start; }
+.arcdash__tabs {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  min-height: 56px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  background: var(--background);
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 var(--border);
+}
+.arcdash .arcdash__tab {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.arcdash .arcdash__tab[aria-current="page"] { color: var(--foreground); font-weight: 500; background: transparent; }
+.arcdash--phone .arcdash__tools button[aria-label^="Notifications"] [class*="_badge_"] { font-size: 12px; line-height: 16px; }
+.arcdash__more { list-style: none; margin: 0; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
+.arcdash__more button { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: inherit; font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.arcdash__more button[data-warn] { color: var(--danger); }
+.arcdash__more button[data-soon] { justify-content: space-between; gap: 8px; }
+.arcdash__more button[data-soon] small { color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: var(--ad-w-ui); }
+.arcdash__plus { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.arcdash__layout--stack { display: flex; flex-direction: column; min-height: 100dvh; }
+.arcdash--narrow .arcdash__nav { height: auto; flex-direction: row; align-items: center; gap: var(--ad-3); padding: var(--ad-2) var(--ad-3); border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; position: sticky; top: 0; z-index: 4; }
+.arcdash--narrow .arcdash__brand { margin: 0; flex: none; }
+.arcdash--narrow .arcdash__list { display: flex; gap: var(--ad-1); flex: none; }
+.arcdash--narrow .arcdash__list ul, .arcdash--narrow .arcdash__foot { display: none; }
+.arcdash--narrow .arcdash__nav li > button { white-space: nowrap; width: auto; }
+.arcdash--narrow .arcdash__nav li > button[data-soon] small { margin-left: 8px; }
+.arcdash--narrow .arcdash__new { width: auto; flex: none; }
+.arcdash--narrow .arcdash__main { height: auto; }
+.arcdash--narrow .arcdash__content { overflow: visible; }
+
+/* MetalFx draws the fill (dark in dark mode, white in light mode), so the label uses the page foreground to stay readable on both. */
+.arcdash .ad-publish { color: var(--foreground) !important; font-weight: var(--ad-w-strong); }
+
+/* Banner: a clear strip. Plain arrows move between notices, and a plain cross hides the reminder. */
+.ad-banner { display: flex; align-items: center; gap: var(--ad-3); padding: var(--ad-2) var(--ad-margin); background: transparent; color: var(--foreground); font-size: var(--ad-text); line-height: 20px; box-shadow: none; }
+.ad-banner p { margin: 0; min-width: 0; flex: 1; }
+.ad-banner__mark { flex: none; }
+.ad-banner--warning .ad-banner__mark { color: var(--warning); }
+.ad-banner--error .ad-banner__mark { color: var(--danger); }
+.ad-banner__pager { display: flex; align-items: center; flex: none; }
+.ad-banner__step { display: grid; width: 32px; height: 32px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text-secondary); cursor: pointer; transition: color 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ad-banner__step:hover, .ad-banner__step:focus-visible { background: none; box-shadow: none; color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .ad-banner__step { transition: none; } }
+
+/* Links: underlined in text, an icon and hidden text when they open a new window. */
+.ad-link { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ad-link:hover { color: var(--foreground); text-decoration-thickness: 2px; }
+.ad-link svg { display: inline-block; margin-left: 4px; vertical-align: -1px; }
+.ad-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Type stragglers inside Arc parts: small badges, avatar initials and countdown numerals follow the scale. */
+.arcdash [class*="_sm_"][class*="badge"], .arcdash [class*="badge"] { font-size: var(--ad-small); }
+
+/* Collapsible groups: the chevron turns and the list opens by height. */
+.arcdash__nav li > button .arcdash__chevron { margin-left: auto; color: var(--text-muted); transition: transform 200ms var(--ease-standard, ease); }
+.arcdash__nav li > button .arcdash__chevron[data-open] { transform: rotate(180deg); }
+.arcdash__kids { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 200ms var(--ease-standard, ease); }
+.arcdash__kids[data-open] { grid-template-rows: 1fr; }
+.arcdash__kids > ul { min-height: 0; overflow: hidden; margin: 0 0 0 15px; padding-left: var(--ad-2); border-left: 1px solid var(--border); }
+.arcdash__kids[data-open] > ul { margin-block: var(--ad-1) var(--ad-3); }
+@media (prefers-reduced-motion: reduce) { .arcdash__kids, .arcdash__chevron { transition: none !important; } }
+.arcdash--narrow .arcdash__kids, .arcdash--narrow .arcdash__chevron { display: none; }
+
+/* Tabular figures only where numbers line up (figures, tables, counters), so commas and colons keep normal spacing in prose. */
+.arcdash .ad-figure, .arcdash td, .arcdash th, .arcdash [class*="countdown"], .arcdash [class*="_digit_"] { font-variant-numeric: tabular-nums; }
+
+/* Borders divide or mark a state. Icon buttons in the top bar carry none; they show a fill on hover. */
+.arcdash__tools button, .arcdash__tools [class*="_trigger_"], .arcdash__tools [class*="themeSwitch"] { border-color: transparent !important; background: transparent; box-shadow: none; }
+.arcdash__tools button:hover, .arcdash__tools [class*="_trigger_"]:hover { background: var(--surface-muted); }
+.arcdash__tools button[data-state="open"] { background: var(--surface-muted); }
+.arcdash__bar { border-bottom-color: transparent; }
+.arcdash__kids > ul { border-left: 0; margin-left: 28px; padding-left: 0; }
+.arcdash__foot { border-top: 0; }
+
+/* Details: balanced headings and no orphans in prose; a faint outline keeps photos crisp against either surface. */
+.arcdash h1, .arcdash h2, .arcdash h3 { text-wrap: balance; }
+.arcdash p, .arcdash li { text-wrap: pretty; }
+.arcdash img:not([src*="/brand/"]) { outline: 1px solid rgb(0 0 0 / .1); outline-offset: -1px; }
+html[data-theme="dark"] .arcdash img:not([src*="/brand/"]) { outline-color: rgb(255 255 255 / .1); }
+
+/* Controls and chips sit on a quiet fill, not a ring or a border. Hover deepens the fill; keyboard focus and open states draw the accent. */
+html.arcdash-app :is([class*="_input_"], [class*="_trigger_"], [class*="_control_"], [class*="_shell_"], [class*="_listShell_"], [class*="_surface_"], [class*="_track_"], button[class*="_secondary_"], button[class*="_danger_"], [class*="_chip_"]) {
+  border-color: transparent !important; box-shadow: none !important; background-color: var(--surface-muted);
+}
+html.arcdash-app :is([class*="_input_"], [class*="_trigger_"], [class*="_control_"], [class*="_shell_"], [class*="_chip_"]):hover:not(:disabled) { background-color: color-mix(in oklab, var(--foreground) 5%, var(--surface-muted)); }
+html.arcdash-app :is([class*="_input_"], [class*="_trigger_"], [class*="_control_"], [class*="_shell_"]):is(:focus-visible, :focus-within, [aria-expanded="true"], [data-state="open"]) { box-shadow: 0 0 0 2px var(--accent) !important; }
+/* The chosen pill inside tabs and segmented controls sits on the page colour, so it reads as set into the track. */
+html.arcdash-app [class*="_selection_"] { border-color: transparent !important; box-shadow: none !important; background-color: var(--background); }
+/* Badges keep their tint and lose the outline. */
+html.arcdash-app [class*="_badge_"] { border-color: transparent !important; }
+/* Overlays: menus, popovers and dialogs sit on a shadow, not a border. */
+html.arcdash-app :is([class*="_menu_"], [class*="_popover_"], [role="dialog"], [role="menu"], [role="listbox"]) { border-color: transparent !important; box-shadow: var(--ad-overlay) !important; }
+/* Where a control only wraps a trigger (multi-select), the trigger takes the ring and the wrapper stays bare. */
+html.arcdash-app [class*="_control_"]:has(> [class*="_trigger_"]) { box-shadow: none !important; background-color: transparent; }
+html.arcdash-app [class*="_control_"] > [class*="_trigger_"]:is(:focus-visible, [aria-expanded="true"], [data-state="open"]) { box-shadow: 0 0 0 2px var(--accent) !important; }
+
+/* Premium surfaces. The greys carry a trace of cool ink (hue 270, chroma under .01) so they read as material, not as flat grey.
+   Depth comes from a faint accent glow at the top of the content and a soft fade down the navigation; nothing is saturated. */
+html.arcdash-on.arcdash-app {
+  --background: oklch(98.8% .003 270); --surface: oklch(100% 0 0); --surface-raised: oklch(100% 0 0);
+  --surface-muted: oklch(96.2% .006 270);
+  --border: oklch(92.4% .006 270); --border-subtle: oklch(95.4% .005 270); --border-strong: oklch(82% .008 270);
+  --text-secondary: oklch(46% .012 270); --text-muted: oklch(57% .012 270);
+}
+html.arcdash-on.arcdash-app[data-theme="dark"] {
+  --background: oklch(16.8% .007 270); --surface: oklch(19.8% .008 270); --surface-raised: oklch(23% .009 270);
+  --surface-muted: oklch(24% .009 270);
+  --border: oklch(27% .009 270); --border-subtle: oklch(22.5% .008 270); --border-strong: oklch(40% .01 270);
+  --text-secondary: oklch(77% .008 270); --text-muted: oklch(64% .008 270);
+}
+.arcdash__nav { background: linear-gradient(180deg, color-mix(in oklab, var(--foreground) 3%, var(--background)), var(--background) 70%); border-right-color: var(--border-subtle); }
+
+/* Notification bell: the design system's 32px circle icon button, with a small count that sits on its corner. */
+.arcdash__tools button[class*="_trigger_"][aria-label^="Notifications"] { width: 32px; height: 32px; border-radius: 50%; }
+.arcdash__tools button[aria-label^="Notifications"] svg { width: 16px; height: 16px; }
+.arcdash__tools button[aria-label^="Notifications"] [class*="_badge_"] { top: -3px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px; border-width: 2px; border-color: var(--background); font-size: 11px; font-weight: var(--ad-w-ui); }
+
+/* Top-bar icon buttons carry no ring at all, only a fill on hover. The control-ring rule above is !important, so this one is too. */
+html.arcdash-app .arcdash__tools :is(button, [class*="_trigger_"], [class*="themeSwitch"]) { box-shadow: none !important; border-color: transparent !important; background: transparent; }
+html.arcdash-app .arcdash__tools :is(button, [class*="_trigger_"]):hover:not(:disabled) { box-shadow: none !important; background: var(--surface-muted); }
+
+/* Row actions inside tables are quiet icon buttons: no ring, a fill on hover. */
+html.arcdash-app td :is(button[class*="_trigger_"], [class*="_trigger_"]) { box-shadow: none !important; background: transparent; border-radius: 50%; }
+html.arcdash-app td [class*="_trigger_"]:hover:not(:disabled) { background: var(--surface-muted); }
+
+/* Tables: the tinted band behind the sorted column is dropped; the arrow in the header says enough. */
+.arcdash [class*="_wrapper_"] [class*="_band_"] { display: none; }
+html.arcdash-app td [class*="_trigger_"] { border: 0 !important; }
+html.arcdash-app td [class*="_triggerIcon_"] { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+/* The wrapper around a row's actions button gets the overlay shadow from the menu rule; it is not a menu, so it stays bare. */
+html.arcdash-app td > [class*="_menu_"] { box-shadow: none !important; }
+/* Nothing in the top bar draws a ring or an outline except the bell's count, which keeps a page-coloured edge. */
+html.arcdash-app .arcdash__tools *:not([class*="_badge_"]) { box-shadow: none !important; }
+html.arcdash-app .arcdash__tools [class*="_avatar_"], html.arcdash-app .arcdash__tools [class*="_trigger_"] > * { border-color: transparent !important; }
+html.arcdash-app .arcdash__tools :is(span, div, button):not([class*="_badge_"]) { border: 0 !important; }
+/* Number fields paint their rolling digits under a transparent input, so the input must not carry the fill; the field around it does. */
+html.arcdash-app [class*="_number_"] [class*="_input_"] { background-color: transparent !important; }
+html.arcdash-app :is([class*="_group_"], [class*="_value_"]):has(> [class*="_number_"]) { background-color: var(--surface-muted); }
+/* Segmented controls: the root draws a hairline in the shared component; the track carries the fill instead. */
+html.arcdash-app [class*="_root_"][role="group"] { border-color: transparent !important; }
+/* One ring per control. When a field is built from nested parts (number field, search, select), only the outer one draws the focus ring. */
+html.arcdash-app :is([class*="_control_"], [class*="_trigger_"], [class*="_shell_"], [class*="_input_"], [class*="_listShell_"], [class*="_group_"], [class*="_number_"], [class*="_value_"]) :is(input, textarea, button, [class*="_control_"], [class*="_trigger_"], [class*="_shell_"], [class*="_input_"], [class*="_number_"]) { box-shadow: none !important; }
+/* Number fields (price, capacity): the rounded control around the digits draws the single focus ring, never the digits or their wrapper. */
+html.arcdash-app [class*="_control_"]:has([class*="_number_"]):focus-within { box-shadow: 0 0 0 2px var(--accent) !important; }
+html.arcdash-app [class*="_control_"] [class*="_amountWrap_"]:focus-within, html.arcdash-app [class*="_control_"] [class*="_valueWrap_"]:focus-within { box-shadow: none !important; }
+
+/* The lockup starts on the same left edge as the icons below it. */
+.arcdash .arcdash__brand { margin: 0 var(--ad-3); }

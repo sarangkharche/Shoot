@@ -1,0 +1,84 @@
+import { useState, type FormEvent } from 'react'
+import { UserPlus } from 'lucide-react'
+import { Alert } from '@/components/arc/alert/alert'
+import { Avatar } from '@/components/arc/avatar/avatar'
+import { Badge, type BadgeTone } from '@/components/arc/badge/badge'
+import { Button } from '@/components/arc/button/button'
+import { Dialog, DialogContent } from '@/components/arc/dialog/dialog'
+import { Input } from '@/components/arc/input/input'
+import { Select } from '@/components/arc/select/select'
+import { Skeleton } from '@/components/arc/skeleton/skeleton'
+import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table'
+import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
+import type { MemberRole } from '@/data/types'
+import { relative } from '../format'
+import type { SectionProps } from '../types'
+import styles from './sections.module.css'
+
+const roles = [{ value: 'admin', label: 'Admin' }, { value: 'member', label: 'Member' }]
+const tone: Record<MemberRole, BadgeTone> = { owner: 'info', admin: 'neutral', member: 'neutral' }
+
+type Row = { id: string; name: string; email: string; role: MemberRole; lastActive: string }
+
+export default function Section({ data }: SectionProps) {
+  const { members, adapter, loading, reload } = data
+  const { toast } = useToastStack()
+  const [open, setOpen] = useState(false)
+  const [email, setEmail] = useState('')
+  const [role, setRole] = useState<MemberRole>('member')
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState('')
+
+  const columns: DataColumn<Row>[] = [
+    { key: 'name', label: 'Person', render: (_value, row) => <span className={styles.who}><Avatar name={row.name} size="sm" /><span><span>{row.name}</span><small className={styles.muted}>{row.email}</small></span></span> },
+    { key: 'role', label: 'Role', render: (value) => <Badge tone={tone[value as MemberRole]} size="sm">{String(value).replace(/^./, (letter) => letter.toUpperCase())}</Badge> },
+    { key: 'lastActive', label: 'Last active', render: (value) => relative(String(value)) },
+  ]
+
+  async function invite(event: FormEvent) {
+    event.preventDefault()
+    if (busy) return
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setProblem('Enter a valid email address.')
+    setBusy(true)
+    setProblem('')
+    try {
+      await adapter.inviteMember(email.trim(), role)
+      toast({ type: 'success', title: 'Invitation sent', description: email.trim() })
+      setOpen(false)
+      setEmail('')
+      reload()
+    } catch (failure) {
+      setProblem(failure instanceof Error ? failure.message : 'The invitation could not be sent.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="ad-grid">
+      <header className={`ad-c-12 ${styles.intro}`}>
+        <h1>Team</h1>
+        <Button size="sm" variant="primary" onClick={() => { setProblem(''); setOpen(true) }}><UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />Invite</Button>
+      </header>
+      <div className={`ad-c-12 ${styles.panel}`}>
+        {loading && members.length === 0 ? <Skeleton label="Loading team" lines={5} /> : (
+          <div className={styles.tableWrap}><SortableDataTable<Row> rows={members} columns={columns} rowKey="id" caption="Team" defaultSort={{ key: 'name', direction: 'asc' }} itemName={{ one: 'person', other: 'people' }} /></div>
+        )}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent title="Invite someone" description="They get access once they accept. In demo mode this just adds them to the list.">
+          <form className={styles.form} onSubmit={invite}>
+            {problem ? <Alert tone="danger" title={problem} /> : null}
+            <Input label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoFocus />
+            <Select label="Role" value={role} onValueChange={(value) => setRole(value as MemberRole)} options={roles} />
+            <div className={styles.actions}>
+              <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button type="submit" variant="primary" loading={busy}>Send invitation</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
