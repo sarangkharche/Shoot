@@ -179,3 +179,17 @@ html.arcdash-on[data-theme="dark"] { --series-1: #55adff; --series-2: #9c37be; -
 /* Arc clears outlines. The reset stays on .arc-root, which this product does not use,
    so it does not strip outlines from the rest of the product. */
 html.arcdash-on :is(*:focus, *:focus-visible, *:focus-within) { outline: none !important; }
+
+/* The Shoot palette. One cool ink family (hue about 260, almost no chroma) so every grey belongs to the same set.
+   Steps, darkest to lightest in dark mode: ground, panel, raised, fill. The landing page, sign-in and the dashboard all read these.
+   Change the brand here. Nothing else in the app sets a grey. */
+html.arcdash-on {
+  --background: #fafafb; --surface: #ffffff; --surface-raised: #ffffff; --surface-muted: #f1f2f4;
+  --foreground: #101113; --text-secondary: #4a4f57; --text-muted: #6a7079;
+  --border: #e4e6ea; --border-subtle: #eceef1; --border-strong: #cdd1d7;
+}
+html.arcdash-on[data-theme="dark"] {
+  --background: #111113; --surface: #17191b; --surface-raised: #1e2023; --surface-muted: #212225;
+  --foreground: #f4f5f7; --text-secondary: #b8bdc5; --text-muted: #8b919a;
+  --border: #25282c; --border-subtle: #1d1f22; --border-strong: #3a3e44;
+}

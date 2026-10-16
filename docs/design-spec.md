@@ -24,6 +24,7 @@ Never write a colour in a component. Use a token from `src/theme/arc-scope.css`.
 | Status | `--success`, `--warning`, `--danger` |
 | Chart series | `--series-1` to `--series-4` |
 
+- Greys come from one cool ink family, set at the end of `arc-scope.css`. Dark: ground `#111113`, panel `#17191b`, raised `#1e2023`, fill `#212225`, hairline `#25282c`, text `#f4f5f7`, secondary `#b8bdc5`, muted `#8b919a`. Light: ground `#fafafb`, panel `#ffffff`, fill `#f1f2f4`, hairline `#e4e6ea`, text `#101113`. Navigation and page sit on the ground, content sits on the panel. Never introduce a grey that is not one of these.
 - The default accent is neutral. `data-accent` on `<html>` swaps it for violet, blue, green, amber, orange, coral or rose, in light and dark.
 - Colour is never the only signal. Pair it with a word, an icon or position.
 - Dark mode is a full theme, not an inversion. Both are defined in `arc-scope.css`.

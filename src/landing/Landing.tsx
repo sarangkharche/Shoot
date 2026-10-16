@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
-import { BarChart3, FolderKanban, KeyRound, LayoutDashboard, MoonStar, Settings as SettingsIcon, Smartphone, Sparkles, Users, Database, type LucideIcon } from 'lucide-react'
-import { Accordion } from '@/components/arc/accordion/accordion'
+import { BarChart3, FolderKanban, LayoutDashboard, Settings as SettingsIcon, Users, type LucideIcon } from 'lucide-react'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { CodeBlock } from '@/components/arc/code-block/code-block'
@@ -16,46 +15,14 @@ import { useTheme } from '@/theme/theme'
 import './landing.css'
 
 const repo = 'https://github.com/sarangkharche/Shoot'
-const cloneCommand = 'git clone https://github.com/sarangkharche/Shoot.git && cd Shoot && npm install && npm run dev'
-
-const features: Array<{ icon: LucideIcon; title: string; body: string }> = [
-  { icon: LayoutDashboard, title: 'A full dashboard', body: 'Five sections, a command palette and notifications.' },
-  { icon: KeyRound, title: 'Supabase auth', body: 'Sign in and sign up with your own project.' },
-  { icon: Sparkles, title: 'Runs with no setup', body: 'Demo data and a demo sign-in are built in.' },
-  { icon: Database, title: 'One data adapter', body: 'Swap in Supabase tables or your own API.' },
-  { icon: MoonStar, title: 'Light and dark', body: 'Every colour is a token in one file.' },
-  { icon: Smartphone, title: 'Phone ready', body: 'A tab bar and drawer on small screens.' },
-]
-
-const components = [
-  'Data table', 'Line chart', 'Bar chart', 'Donut chart', 'Dialog', 'Drawer', 'Command palette', 'Notifications', 'Tabs', 'Toasts',
-  'Select', 'Search field', 'Segmented control', 'Switch', 'Avatar', 'Badge', 'Alert', 'Skeleton', 'Empty state', 'Password field',
-]
-
-const faqs = [
-  { title: 'Do I need Supabase to try it?', content: 'No. It runs on demo data until you add your keys.' },
-  { title: 'Can I use a different backend?', content: 'Yes. Implement DataAdapter for your API.' },
-  { title: 'How do I change the brand?', content: 'Edit src/theme/arc-scope.css.' },
-  { title: 'Does it work on a phone?', content: 'Yes. Below 760px it switches to a tab bar and cards.' },
-  { title: 'Where do I add a page?', content: 'Add a file in src/dashboard/sections and register it.' },
-]
-
-const tree = `src/
-  components/arc/   Arc components
-  dashboard/        shell and sections
-  data/             adapters
-  auth/             sign-in and sign-up
-  landing/          this page
-  theme/            colour tokens
-supabase/migrations/
-docs/design-spec.md`
+const cloneCommand = `git clone ${repo}.git && cd Shoot && npm install && npm run dev`
 
 const nav: Array<{ icon: LucideIcon; label: string; active?: boolean }> = [
   { icon: LayoutDashboard, label: 'Overview', active: true }, { icon: FolderKanban, label: 'Projects' }, { icon: BarChart3, label: 'Analytics' },
   { icon: Users, label: 'Team' }, { icon: SettingsIcon, label: 'Settings' },
 ]
 
-/** A small, live picture of the dashboard, drawn with the same Arc components the real one uses. */
+/** A small, live picture of the dashboard. */
 function Preview() {
   const view = useMemo(() => {
     const days = sampleMetrics(30).days
@@ -103,11 +70,6 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
     <div className="landing">
       <header className="landing__bar">
         <Link to="/" go={go} className="landing__brand" aria-label="Shoot home"><Wordmark /></Link>
-        <nav className="landing__links" aria-label="Page">
-          <a href="#features">Features</a>
-          <a href="#quickstart">Quickstart</a>
-          <a href="#faq">FAQ</a>
-        </nav>
         <div className="landing__nav">
           <ThemeSwitch theme={theme} onThemeChange={setTheme} label="Theme" iconOnly />
           {signedIn ? (
@@ -127,7 +89,6 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
           <p>Clone it, run it, make it yours.</p>
           <div className="landing__cta">
             <Button size="lg" variant="primary" onClick={start}>{signedIn ? 'Open dashboard' : 'Open the demo'}</Button>
-            <Button size="lg" variant="ghost" onClick={() => document.getElementById('quickstart')?.scrollIntoView({ behavior: 'smooth' })}>Read the quickstart</Button>
           </div>
           <div className="landing__clone">
             <code>{cloneCommand}</code>
@@ -137,60 +98,22 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
 
         <section className="landing__preview" aria-label="Dashboard preview"><Preview /></section>
 
-        <section id="features" className="landing__section">
-          <h2>What is included</h2>
-          <ul className="landing__grid">
-            {features.map(({ icon: Icon, title, body }) => (
-              <li key={title}>
-                <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="landing__section landing__split">
-          <div><h2>Built with Arc components</h2></div>
-          <ul className="landing__chips" aria-label="Components included">
-            {components.map((name) => <li key={name}>{name}</li>)}
-          </ul>
-        </section>
-
         <section id="quickstart" className="landing__section">
-          <h2>Quickstart</h2>
+          <h2>Get going</h2>
           <ol className="landing__steps">
             <li>
               <div className="landing__step"><span>1</span><h3>Run it</h3></div>
-              <p>No keys needed.</p>
-              <CodeBlock language="bash" filename="terminal" code={'git clone https://github.com/sarangkharche/Shoot.git\ncd Shoot\nnpm install\nnpm run dev'} />
+              <CodeBlock language="bash" filename="terminal" code={`git clone ${repo}.git\ncd Shoot\nnpm install\nnpm run dev`} />
             </li>
             <li>
-              <div className="landing__step"><span>2</span><h3>Connect Supabase</h3></div>
-              <p>Add your URL and anon key to .env.</p>
+              <div className="landing__step"><span>2</span><h3>Add your keys</h3></div>
               <CodeBlock language="bash" filename=".env" code={'VITE_SUPABASE_URL=https://your-project.supabase.co\nVITE_SUPABASE_ANON_KEY=your-anon-key'} />
             </li>
             <li>
               <div className="landing__step"><span>3</span><h3>Apply the schema</h3></div>
-              <p>One migration, with row-level security.</p>
               <CodeBlock language="bash" filename="terminal" code={'npx supabase link\nnpx supabase db push'} />
             </li>
           </ol>
-        </section>
-
-        <section className="landing__section landing__split">
-          <div><h2>Where things live</h2></div>
-          <pre className="landing__tree" aria-label="Project structure">{tree}</pre>
-        </section>
-
-        <section id="faq" className="landing__section landing__split">
-          <div><h2>FAQ</h2></div>
-          <Accordion items={faqs} defaultOpen={0} />
-        </section>
-
-        <section className="landing__closing">
-          <h2>Try the demo.</h2>
-          <Button size="lg" variant="primary" onClick={start}>{signedIn ? 'Open dashboard' : 'Open the demo'}</Button>
         </section>
       </main>
 
@@ -203,9 +126,7 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
           <div>
             <h2>Product</h2>
             <ul>
-              <li><a href="#features">Features</a></li>
-              <li><a href="#quickstart">Quickstart</a></li>
-              <li><a href="#faq">FAQ</a></li>
+              <li><a href="#quickstart">Get going</a></li>
             </ul>
           </div>
           <div>
@@ -224,15 +145,13 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
           <div>
             <h2>Resources</h2>
             <ul>
-              <li><a href={`${repo}`}>Source</a></li>
-              <li><a href={`${repo}/blob/main/docs/design-spec.md`}>Design spec</a></li>
+              <li><a href={repo}>Source</a></li>
               <li><a href="https://supabase.com/docs">Supabase docs</a></li>
             </ul>
           </div>
         </nav>
         <div className="landing__footBase">
           <span>{new Date().getFullYear()} Shoot</span>
-          <span className="landing__footEnd">Built with Arc, React and Supabase.</span>
         </div>
       </footer>
     </div>

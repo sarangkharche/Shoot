@@ -239,21 +239,9 @@ html.arcdash-app :is([class*="_menu_"], [class*="_popover_"], [role="dialog"], [
 html.arcdash-app [class*="_control_"]:has(> [class*="_trigger_"]) { box-shadow: none !important; background-color: transparent; }
 html.arcdash-app [class*="_control_"] > [class*="_trigger_"]:is(:focus-visible, [aria-expanded="true"], [data-state="open"]) { box-shadow: 0 0 0 2px var(--accent) !important; }
 
-/* Premium surfaces. The greys carry a trace of cool ink (hue 270, chroma under .01) so they read as material, not as flat grey.
-   Depth comes from a faint accent glow at the top of the content and a soft fade down the navigation; nothing is saturated. */
-html.arcdash-on.arcdash-app {
-  --background: oklch(98.8% .003 270); --surface: oklch(100% 0 0); --surface-raised: oklch(100% 0 0);
-  --surface-muted: oklch(96.2% .006 270);
-  --border: oklch(92.4% .006 270); --border-subtle: oklch(95.4% .005 270); --border-strong: oklch(82% .008 270);
-  --text-secondary: oklch(46% .012 270); --text-muted: oklch(57% .012 270);
-}
-html.arcdash-on.arcdash-app[data-theme="dark"] {
-  --background: oklch(16.8% .007 270); --surface: oklch(19.8% .008 270); --surface-raised: oklch(23% .009 270);
-  --surface-muted: oklch(24% .009 270);
-  --border: oklch(27% .009 270); --border-subtle: oklch(22.5% .008 270); --border-strong: oklch(40% .01 270);
-  --text-secondary: oklch(77% .008 270); --text-muted: oklch(64% .008 270);
-}
-.arcdash__nav { background: linear-gradient(180deg, color-mix(in oklab, var(--foreground) 3%, var(--background)), var(--background) 70%); border-right-color: var(--border-subtle); }
+/* Two tones, as in the palette: the navigation sits on the ground, the content on the panel. */
+.arcdash__nav { background: var(--background); border-right-color: var(--border); }
+.arcdash__main { background: var(--surface); }
 
 /* Notification bell: the design system's 32px circle icon button, with a small count that sits on its corner. */
 .arcdash__tools button[class*="_trigger_"][aria-label^="Notifications"] { width: 32px; height: 32px; border-radius: 50%; }
