@@ -13,6 +13,9 @@ import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
 import type { MemberRole } from '@/data/types'
 import { relative } from '../format'
 import type { SectionProps } from '../types'
+import { EmptyState } from '@/components/arc/empty-state/empty-state'
+import { markStep } from '../checklist'
+import { LoadError } from './states'
 import styles from './sections.module.css'
 
 const roles = [{ value: 'admin', label: 'Admin' }, { value: 'member', label: 'Member' }]
@@ -23,7 +26,7 @@ type Row = { id: string; name: string; email: string; role: MemberRole; lastActi
 export default function Section({ data }: SectionProps) {
   const { members, adapter, loading, reload } = data
   const { toast } = useToastStack()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('view') === 'invite')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<MemberRole>('member')
   const [busy, setBusy] = useState(false)
@@ -43,6 +46,7 @@ export default function Section({ data }: SectionProps) {
     setProblem('')
     try {
       await adapter.inviteMember(email.trim(), role)
+      markStep('invited')
       toast({ type: 'success', title: 'Invitation sent', description: email.trim() })
       setOpen(false)
       setEmail('')
@@ -55,6 +59,15 @@ export default function Section({ data }: SectionProps) {
   }
 
   if (loading) return <TeamSkeleton />
+  if (data.error) {
+    return (
+      <div className="ad-grid arcdash__reveal">
+        <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Team</h1></header>
+        <div className="ad-c-12"><LoadError data={data} what="The team" /></div>
+      </div>
+    )
+  }
+
 
   return (
     <div className="ad-grid arcdash__reveal">
@@ -63,7 +76,9 @@ export default function Section({ data }: SectionProps) {
         <Button size="sm" variant="primary" onClick={() => { setProblem(''); setOpen(true) }}><UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />Invite</Button>
       </header>
       <div className={`ad-c-12 ${styles.panel}`}>
-        {(
+        {members.length === 0 ? (
+          <EmptyState title="No one here yet" description="Invite a teammate to share the dashboard." action={<Button size="sm" variant="ghost" onClick={() => setOpen(true)}>Invite someone</Button>} />
+        ) : (
           <div data-skel="table" className={styles.tableWrap}><SortableDataTable<Row> rows={members} columns={columns} rowKey="id" caption="Team" defaultSort={{ key: 'name', direction: 'asc' }} itemName={{ one: 'person', other: 'people' }} /></div>
         )}
       </div>

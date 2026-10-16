@@ -185,7 +185,7 @@ html.arcdash-on :is(*:focus, *:focus-visible, *:focus-within) { outline: none !i
    Change the brand here. Nothing else in the app sets a grey. */
 html.arcdash-on {
   --background: #fafafb; --surface: #ffffff; --surface-raised: #ffffff; --surface-muted: #f1f2f4;
-  --foreground: #101113; --text-secondary: #4a4f57; --text-muted: #6a7079;
+  --foreground: #101113; --text-secondary: #4a4f57; --text-muted: #636972;
   --border: #e4e6ea; --border-subtle: #eceef1; --border-strong: #cdd1d7;
 }
 html.arcdash-on[data-theme="dark"] {

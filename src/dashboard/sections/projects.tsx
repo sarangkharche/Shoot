@@ -15,6 +15,7 @@ import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
 import type { Project, ProjectStatus } from '@/data/types'
 import { dateLabel, money, number } from '../format'
 import type { SectionProps } from '../types'
+import { markStep } from '../checklist'
 import styles from './sections.module.css'
 
 const tone: Record<ProjectStatus, BadgeTone> = { active: 'success', paused: 'warning', archived: 'neutral' }
@@ -68,7 +69,7 @@ export default function Section({ data }: SectionProps) {
     try {
       const input = { name: draft.name.trim(), owner: draft.owner.trim() || 'Unassigned', status: draft.status }
       if (draft.id) await adapter.updateProject(draft.id, input)
-      else await adapter.createProject(input)
+      else { await adapter.createProject(input); markStep('created') }
       toast({ type: 'success', title: draft.id ? 'Project saved' : 'Project created', description: input.name })
       setDraft(null)
       reload()

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { SkeletonBlock, SkeletonRegion, SkeletonText } from '@/components/arc/skeleton/skeleton-shapes'
 import type { SectionId } from '../types'
+import { useChecklist } from '../checklist'
 import styles from './sections.module.css'
 
 /*
@@ -73,9 +74,20 @@ function ListRows({ count }: { count: number }) {
 }
 
 export function OverviewSkeleton() {
+  const { visible } = useChecklist()
   return (
     <SkeletonRegion label="Loading overview" className="ad-grid">
       <Title width={91} end={<SkeletonBlock width={218} height={40} radius={PILL} />} />
+      {visible ? (
+        <section data-skel="checklist" className={`ad-c-12 ${styles.checklist}`}>
+          <div className={styles.checklistHead}><SkeletonText lineHeight={20} width={90} /><SkeletonBlock width={72} height={32} radius={PILL} /></div>
+          <ul>
+            {[0, 1, 2].map((row) => (
+              <li key={row}><SkeletonBlock width={18} height={18} radius={PILL} index={row} /><span className={styles.grow}><SkeletonText lineHeight={20} width={`${46 - row * 6}%`} index={row} /></span><SkeletonBlock width={64} height={32} radius={PILL} index={row} /></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section data-skel="stats" className={`ad-c-12 ${styles.stats}`}>
         {[60, 90, 110, 50].map((width, index) => (
           <div key={index} className={styles.stat}>

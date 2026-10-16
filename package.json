@@ -9,7 +9,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "check:skeletons": "node scripts/check-skeletons.mjs"
+    "check:skeletons": "node scripts/check-skeletons.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "setup": "node scripts/setup.mjs"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.0",
@@ -34,5 +36,6 @@
     "@vitejs/plugin-react": "^6.1.1",
     "typescript": "~6.0.2",
     "vite": "^8.3.0"
-  }
+  },
+  "license": "MIT"
 }

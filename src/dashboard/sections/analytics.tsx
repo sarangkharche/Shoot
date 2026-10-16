@@ -7,6 +7,7 @@ import SegmentedControl from '@/components/arc/segmented-control/segmented-contr
 import { AnalyticsSkeleton } from './skeletons'
 import { money, number } from '../format'
 import type { SectionProps } from '../types'
+import { LoadError } from './states'
 import styles from './sections.module.css'
 
 const ranges = [{ value: '14', label: '14 days' }, { value: '30', label: '30 days' }, { value: '90', label: '90 days' }]
@@ -29,6 +30,15 @@ export default function Section({ data }: SectionProps) {
   }, [metrics, range])
 
   if (loading) return <AnalyticsSkeleton />
+  if (data.error) {
+    return (
+      <div className="ad-grid arcdash__reveal">
+        <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Analytics</h1></header>
+        <div className="ad-c-12"><LoadError data={data} what="Analytics" /></div>
+      </div>
+    )
+  }
+
 
   return (
     <div className="ad-grid arcdash__reveal">

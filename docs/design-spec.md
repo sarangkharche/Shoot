@@ -24,7 +24,7 @@ Never write a colour in a component. Use a token from `src/theme/arc-scope.css`.
 | Status | `--success`, `--warning`, `--danger` |
 | Chart series | `--series-1` to `--series-4` |
 
-- Greys come from one cool ink family, set at the end of `arc-scope.css`. Dark: ground `#111113`, panel `#17191b`, raised `#1e2023`, fill `#212225`, hairline `#25282c`, text `#f4f5f7`, secondary `#b8bdc5`, muted `#8b919a`. Light: ground `#fafafb`, panel `#ffffff`, fill `#f1f2f4`, hairline `#e4e6ea`, text `#101113`. Navigation and page sit on the ground, content sits on the panel. Never introduce a grey that is not one of these.
+- Greys come from one cool ink family, set at the end of `arc-scope.css`. Dark: ground `#111113`, panel `#17191b`, raised `#1e2023`, fill `#212225`, hairline `#25282c`, text `#f4f5f7`, secondary `#b8bdc5`, muted `#8b919a`. Light: ground `#fafafb`, panel `#ffffff`, fill `#f1f2f4`, hairline `#e4e6ea`, text `#101113`, muted `#636972`. Navigation and page sit on the ground, content sits on the panel. Never introduce a grey that is not one of these.
 - The default accent is neutral. `data-accent` on `<html>` swaps it for violet, blue, green, amber, orange, coral or rose, in light and dark.
 - Colour is never the only signal. Pair it with a word, an icon or position.
 - Dark mode is a full theme, not an inversion. Both are defined in `arc-scope.css`.
@@ -79,6 +79,27 @@ Motion explains a change. It is never decoration.
 - Animate `transform`, `opacity`, `color`, `background-color`, `border-color`, `box-shadow` and `grid-template-rows` for a disclosure. Do not animate width or height of controls.
 - Respect `prefers-reduced-motion`. Colour may still change. Movement stops.
 
+### Modals and pop-ups
+
+A modal or pop-up must answer the press at once and still read as movement, never as a flash. Timings, measured on the real components:
+
+| Surface | In | Out | How |
+| --- | --- | --- | --- |
+| Dialog | opacity 90ms, movement 220ms | 120ms | Grows out of the control that was pressed, from 94% scale and 4px low |
+| Dialog backdrop | 120ms | 100ms | Dims only. No backdrop blur |
+| Menu, select, popover | 150-170ms | 80-130ms | Grows from the trigger edge, opacity leads |
+| Notification panel | 160ms | 100ms | Rows arrive with the panel, never one after another |
+
+The rules behind the numbers:
+
+1. **Opacity leads.** It reaches full in about 90ms while the movement runs on underneath, so the content is readable on the first frames.
+2. **Start fast.** Use `--ease-enter`, which has a high initial velocity. A spring that settles over 500ms feels slow even when it is visible early.
+3. **Grow from the press.** A dialog sets its transform origin to where the last pointer press landed, measured before the first frame. With no press (a keyboard shortcut) it grows from the centre.
+4. **Never animate a blur.** Fading a backdrop blur re-blurs the whole page each frame, which shows as a blink. Dim with colour instead.
+5. **Leave faster than you arrive,** and quieter: a shorter fade with a smaller scale, so the next action is never held up.
+6. **No stagger on open.** Rows that arrive one by one add the wait they are meant to hide. A dialog inside another animated surface does not animate again.
+7. **Retarget, do not restart.** Closing mid-entrance leaves from wherever the panel is.
+
 ## Speed
 
 - Split by route. Each dashboard section is lazy-loaded from `Dashboard.tsx`, and the other sections' code is fetched in the background once the first screen is up, so moving between sections does not wait.
@@ -125,6 +146,26 @@ When you add or change a section, update its skeleton in the same change and run
 - Empty: `EmptyState` names the situation and the one next step. "No projects yet." is a complete line when it is true.
 - Loading: the section's shaped skeleton, then the content in the same place (see Skeletons). Buttons that save show Arc's `loading` state.
 - Failed: say what could not be done in plain words and offer the way back. Do not show a raw error code.
+
+## States
+
+Every section handles four states, and none is left to the browser default.
+
+- **Loading:** the shaped skeleton (see Skeletons).
+- **Empty:** an `EmptyState` that names the situation and offers the one next step, such as "Invite someone" on an empty team.
+- **Failed:** `LoadError` from `sections/states.tsx`. It says what could not be loaded, shows the reason, and offers Try again. A failed read is never drawn as an empty list. In the demo, Settings, Appearance, Demo data has "Simulate a failed load" so every section's error state can be seen.
+- **Done:** the content, fading in over the skeleton.
+
+The first-run checklist on Overview (`checklist.ts`) ticks Connect, Create a project and Invite a teammate from real actions, and can be dismissed. Its height is fixed so its skeleton matches.
+
+## Accessibility
+
+- Every control that does not draw its own ring gets a 2px accent ring on keyboard focus, from the rule at the end of `dashboard.css`. Arc clears the browser outline, so never rely on it.
+- The dashboard opens with a skip link to the content.
+- All text in the palette clears 4.5:1 on the ground, panel and fill, in light and dark. `npm run check:contrast` enforces it. Pick a new brand colour, then run it.
+- A dialog traps focus and returns it to the control that opened it. Escape closes it.
+- A loading region is one `role="status"` with a label. Blocks inside are `aria-hidden`.
+- Colour is never the only signal. Status badges carry a word.
 
 ## Voice
 

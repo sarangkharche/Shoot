@@ -9,7 +9,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/
 import { ThemeSwitch } from '@/components/arc/theme-switch/theme-switch'
 import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
 import { useAuth } from '@/auth/auth'
-import { resetDemoData } from '@/data/demo-adapter'
+import { demoFailing, resetDemoData, setDemoFailure } from '@/data/demo-adapter'
+import { resetChecklist } from '../checklist'
+import { LoadError } from './states'
 import { supabase } from '@/lib/supabase'
 import { accents, useTheme, type Accent } from '@/theme/theme'
 import type { SectionProps } from '../types'
@@ -29,6 +31,7 @@ function startingView(): View {
 const dot: Record<Accent, string> = { neutral: '#777', violet: '#7747ff', blue: '#0562ef', green: '#0db879', amber: '#f3ad20', orange: '#f48120', coral: '#f15f55', rose: '#ed4e9d' }
 
 function Settings({ data }: SectionProps) {
+  const [failing, setFailing] = useState(demoFailing)
   const { toast } = useToastStack()
   const { demo } = useAuth()
   const { theme, setTheme, accent, setAccent } = useTheme()
@@ -134,8 +137,11 @@ function Settings({ data }: SectionProps) {
             {demo ? (
               <div className={styles.form}>
                 <h2>Demo data</h2>
-                <p className={styles.muted}>Your edits are kept in this browser. Reset to start from the original sample data.</p>
-                <div><Button variant="ghost" onClick={() => { resetDemoData(); data.reload(); toast({ type: 'success', title: 'Demo data reset' }) }}>Reset demo data</Button></div>
+                <p className={styles.muted}>Your edits are kept in this browser.</p>
+                <div className={styles.actions} style={{ justifyContent: 'flex-start' }}>
+                  <Button variant="ghost" onClick={() => { resetDemoData(); resetChecklist(); setDemoFailure(false); setFailing(false); data.reload(); toast({ type: 'success', title: 'Demo data reset' }) }}>Reset demo data</Button>
+                  <Button variant="ghost" onClick={() => { const next = !failing; setDemoFailure(next); setFailing(next); data.reload() }}>{failing ? 'Stop the simulated outage' : 'Simulate a failed load'}</Button>
+                </div>
               </div>
             ) : null}
           </div>
@@ -166,5 +172,6 @@ function Settings({ data }: SectionProps) {
 /** Waits for the profile before the forms read it, so a direct visit to Settings never opens empty. */
 export default function Section(props: SectionProps) {
   if (props.data.loading) return <SettingsSkeleton />
+  if (props.data.error) return <div className="ad-grid arcdash__reveal"><h1 data-skel="title" className="ad-c-12">Settings</h1><div className="ad-c-12"><LoadError data={props.data} what="Settings" /></div></div>
   return <Settings {...props} />
 }

@@ -7,6 +7,8 @@ import { OverviewSkeleton } from './skeletons'
 import { Badge } from '@/components/arc/badge/badge'
 import { money, number, relative, sum } from '../format'
 import type { SectionProps } from '../types'
+import { Checklist } from './Checklist'
+import { LoadError } from './states'
 import styles from './sections.module.css'
 
 const ranges = [{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }, { value: '90', label: '90 days' }]
@@ -41,6 +43,15 @@ export default function Section({ data, go }: SectionProps) {
   const most = top[0]?.visits || 1
 
   if (loading) return <OverviewSkeleton />
+  if (data.error) {
+    return (
+      <div className="ad-grid arcdash__reveal">
+        <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Overview</h1></header>
+        <div className="ad-c-12"><LoadError data={data} what="Overview" /></div>
+      </div>
+    )
+  }
+
 
   return (
     <div className="ad-grid arcdash__reveal">
@@ -48,6 +59,8 @@ export default function Section({ data, go }: SectionProps) {
         <h1>Overview</h1>
         <SegmentedControl label="Range" value={range} onValueChange={setRange} options={ranges} />
       </header>
+
+      <Checklist go={go} />
 
       <section data-skel="stats" className={`ad-c-12 ${styles.stats}`} aria-label="Key figures">
         <div className={styles.stat}><small>Visits</small><span className="ad-figure">{number(figures.visits)}</span>

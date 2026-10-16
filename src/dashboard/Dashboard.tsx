@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { ReactNode } from 'react'
 import { BarChart3, ChevronDown, FolderKanban, KeyRound, LayoutDashboard, LifeBuoy, Palette as PaletteIcon, Plus, Settings as SettingsIcon, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { ResizablePanel, ResizablePanels } from '@/components/arc/resizable-panels/resizable-panels'
@@ -83,8 +84,11 @@ export default function Dashboard() {
   }, [])
 
   function go(next: SectionId, nextView = '') {
-    setSection(next)
-    setView(nextView)
+    // Between sections the page crossfades for 140ms where the browser can do it, so a move feels like one motion and not a swap.
+    const change = () => { setSection(next); setView(nextView) }
+    const transition = (document as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition
+    if (transition && next !== section && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) transition.call(document, () => flushSync(change))
+    else change()
     const url = new URL(window.location.href)
     url.searchParams.set('section', next)
     if (nextView) url.searchParams.set('view', nextView)
@@ -175,6 +179,7 @@ export default function Dashboard() {
   return (
     <ToastStackProvider>
       <div className={`arcdash${phone ? ' arcdash--phone' : ''}`}>
+        <a className="arcdash__skip" href="#shoot-content">Skip to content</a>
         {phone ? (
           <div className="arcdash__layout arcdash__layout--stack">{main}</div>
         ) : (

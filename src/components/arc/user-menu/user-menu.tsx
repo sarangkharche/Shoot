@@ -76,8 +76,8 @@ const exitEase = [0.4, 0, 1, 1] as [number, number, number, number];
 
 /** The panel grows out of the trigger on a critically damped spring; rows follow a beat later. Closing is a short fade. */
 const panelMotion: Variants = {
-  closed: { opacity: 0, scale: .94 },
-  open: { opacity: 1, scale: 1, transition: { type: "spring", visualDuration: .3, bounce: 0, opacity: { duration: motionTokens.duration.fast, ease: enter }, delayChildren: .03, staggerChildren: .016 } },
+  closed: { opacity: 0, scale: .96 },
+  open: { opacity: 1, scale: 1, transition: { type: "spring", visualDuration: .18, bounce: 0, opacity: { duration: .08, ease: enter }, delayChildren: 0, staggerChildren: .008 } },
   exit: { opacity: 0, scale: .97, transition: { duration: motionTokens.duration.instant, ease: exitEase } },
 };
 const sheetMotion: Variants = {

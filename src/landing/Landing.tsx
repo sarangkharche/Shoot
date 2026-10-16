@@ -131,12 +131,12 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
               <CodeBlock language="bash" filename="terminal" code={`git clone ${repo}.git\ncd Shoot\nnpm install\nnpm run dev`} />
             </li>
             <li>
-              <div className="landing__step"><span>2</span><h3>Add your keys</h3></div>
-              <CodeBlock language="bash" filename=".env" code={'VITE_SUPABASE_URL=https://your-project.supabase.co\nVITE_SUPABASE_ANON_KEY=your-anon-key'} />
+              <div className="landing__step"><span>2</span><h3>Connect Supabase</h3></div>
+              <CodeBlock language="bash" filename="terminal" code={'npm run setup'} />
             </li>
             <li>
-              <div className="landing__step"><span>3</span><h3>Apply the schema</h3></div>
-              <CodeBlock language="bash" filename="terminal" code={'npx supabase link\nnpx supabase db push'} />
+              <div className="landing__step"><span>3</span><h3>Make it yours</h3></div>
+              <CodeBlock language="bash" filename="files" code={'src/theme/arc-scope.css\nsrc/brand/brand.tsx'} />
             </li>
           </ol>
         </section>

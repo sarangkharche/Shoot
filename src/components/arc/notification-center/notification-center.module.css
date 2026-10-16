@@ -9,7 +9,7 @@
 .panel[data-side="top"] { --panel-y: 6px; }
 .panel[data-side="left"] { --panel-x: 6px; --panel-y: 0px; }
 .panel[data-side="right"] { --panel-x: -6px; --panel-y: 0px; }
-.panel[data-state="open"] { animation: panel-open var(--duration-standard) var(--ease-enter) both; }
+.panel[data-state="open"] { animation: panel-open 160ms var(--ease-enter) both; }
 .panel[data-state="closed"] { animation: panel-close var(--duration-instant) var(--ease-standard) both; }
 .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 23px 24px 18px; }
 .heading { display: flex; align-items: center; gap: var(--space-2); }
@@ -30,7 +30,7 @@
 .list::-webkit-scrollbar { display: none; }
 .row { overflow: hidden; }
 /* Rows settle in with a short cascade when the panel opens or a view adds them. */
-.item { position: relative; padding: 10px; border-radius: calc(var(--radius-panel) - 12px); transition: background var(--duration-fast) var(--ease-standard); animation: item-in var(--duration-standard) var(--ease-enter) calc(var(--index, 0) * 35ms) both; }
+.item { position: relative; padding: 10px; border-radius: calc(var(--radius-panel) - 12px); transition: background var(--duration-fast) var(--ease-standard); animation: item-in 160ms var(--ease-enter) both; }
 .itemExpanded { background: var(--surface-muted); }
 .itemRead .itemTitle strong { color: var(--text-secondary); }
 .itemMain { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
