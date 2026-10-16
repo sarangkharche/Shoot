@@ -18,12 +18,12 @@ import './landing.css'
 const cloneCommand = 'git clone https://github.com/sarangkharche/Shoot.git && cd Shoot && npm install && npm run dev'
 
 const features: Array<{ icon: LucideIcon; title: string; body: string }> = [
-  { icon: LayoutDashboard, title: 'A full dashboard', body: 'Overview, projects, analytics, team and settings, with a command palette and notifications.' },
-  { icon: KeyRound, title: 'Supabase auth', body: 'Sign in, sign up and a protected dashboard. Add two environment variables to use your own project.' },
-  { icon: Sparkles, title: 'Runs with no setup', body: 'Demo data and a demo sign-in are built in, so it works the moment you run it.' },
-  { icon: Database, title: 'One data adapter', body: 'The dashboard reads through a small interface. Point it at Supabase tables or your own API.' },
-  { icon: MoonStar, title: 'Light and dark', body: 'Every colour is a token in one file. Change the brand in a single place.' },
-  { icon: Smartphone, title: 'Phone ready', body: 'A bottom tab bar and a drawer take over on small screens, and loading states never jump.' },
+  { icon: LayoutDashboard, title: 'A full dashboard', body: 'Five sections, a command palette and notifications.' },
+  { icon: KeyRound, title: 'Supabase auth', body: 'Sign in and sign up with your own project.' },
+  { icon: Sparkles, title: 'Runs with no setup', body: 'Demo data and a demo sign-in are built in.' },
+  { icon: Database, title: 'One data adapter', body: 'Swap in Supabase tables or your own API.' },
+  { icon: MoonStar, title: 'Light and dark', body: 'Every colour is a token in one file.' },
+  { icon: Smartphone, title: 'Phone ready', body: 'A tab bar and drawer on small screens.' },
 ]
 
 const components = [
@@ -32,22 +32,22 @@ const components = [
 ]
 
 const faqs = [
-  { title: 'Do I need Supabase to try it?', content: 'No. With no keys set, Shoot runs on demo data and a local demo sign-in. Add your Supabase URL and anon key to .env when you want real accounts.' },
-  { title: 'Can I use a different backend?', content: 'Yes. The dashboard only talks to the DataAdapter interface in src/data/types.ts. Implement it for your API and return it from createAdapter.' },
-  { title: 'How do I change the look?', content: 'Edit src/theme/arc-scope.css. Every colour in the app resolves to a token there, for both light and dark. The mark and the name live in src/brand/brand.tsx.' },
-  { title: 'Does it work on a phone?', content: 'Yes. Below 760px the sidebar gives way to a bottom tab bar and a drawer, and tables turn into cards.' },
-  { title: 'Where do I add a page?', content: 'Add a file under src/dashboard/sections, register it in Dashboard.tsx and give it a skeleton. docs/design-spec.md has the layout rules, and AGENTS.md points an AI agent at them.' },
+  { title: 'Do I need Supabase to try it?', content: 'No. It runs on demo data until you add your keys.' },
+  { title: 'Can I use a different backend?', content: 'Yes. Implement DataAdapter for your API.' },
+  { title: 'How do I change the brand?', content: 'Edit src/theme/arc-scope.css.' },
+  { title: 'Does it work on a phone?', content: 'Yes. Below 760px it switches to a tab bar and cards.' },
+  { title: 'Where do I add a page?', content: 'Add a file in src/dashboard/sections and register it.' },
 ]
 
 const tree = `src/
-  components/arc/   the Arc components the dashboard uses
-  dashboard/        shell, phone tabs, command palette, sections
-  data/             DataAdapter, demo adapter, Supabase adapter
-  auth/             sign-in, sign-up, demo session
+  components/arc/   Arc components
+  dashboard/        shell and sections
+  data/             adapters
+  auth/             sign-in and sign-up
   landing/          this page
-  theme/            arc-scope.css holds every colour
-supabase/migrations/  profiles and projects, with row-level security
-docs/design-spec.md   the rules for extending the interface`
+  theme/            colour tokens
+supabase/migrations/
+docs/design-spec.md`
 
 const nav: Array<{ icon: LucideIcon; label: string; active?: boolean }> = [
   { icon: LayoutDashboard, label: 'Overview', active: true }, { icon: FolderKanban, label: 'Projects' }, { icon: BarChart3, label: 'Analytics' },
@@ -123,7 +123,7 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
       <main>
         <section className="landing__hero">
           <h1>The dashboard starter kit.</h1>
-          <p>Sign-in, a full dashboard, charts, tables and demo data. Clone it, run it, then make it yours.</p>
+          <p>Clone it, run it, make it yours.</p>
           <div className="landing__cta">
             <Button size="lg" variant="primary" onClick={start}>{signedIn ? 'Open dashboard' : 'Open the demo'}</Button>
             <Button size="lg" variant="ghost" onClick={() => document.getElementById('quickstart')?.scrollIntoView({ behavior: 'smooth' })}>Read the quickstart</Button>
@@ -137,7 +137,7 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
         <section className="landing__preview" aria-label="Dashboard preview"><Preview /></section>
 
         <section id="features" className="landing__section">
-          <h2>Everything a first release needs</h2>
+          <h2>What is included</h2>
           <ul className="landing__grid">
             {features.map(({ icon: Icon, title, body }) => (
               <li key={title}>
@@ -150,10 +150,7 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
         </section>
 
         <section className="landing__section landing__split">
-          <div>
-            <h2>Built from real components</h2>
-            <p>Shoot uses the Arc component library, copied into your repo so you own every file. Nothing is hidden behind a package.</p>
-          </div>
+          <div><h2>Built with Arc components</h2></div>
           <ul className="landing__chips" aria-label="Components included">
             {components.map((name) => <li key={name}>{name}</li>)}
           </ul>
@@ -164,44 +161,41 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
           <ol className="landing__steps">
             <li>
               <div className="landing__step"><span>1</span><h3>Run it</h3></div>
-              <p>No keys needed. Open the demo, sign in with any email and password, and explore.</p>
+              <p>No keys needed.</p>
               <CodeBlock language="bash" filename="terminal" code={'git clone https://github.com/sarangkharche/Shoot.git\ncd Shoot\nnpm install\nnpm run dev'} />
             </li>
             <li>
               <div className="landing__step"><span>2</span><h3>Connect Supabase</h3></div>
-              <p>Copy .env.example to .env and add your project URL and anon key. Sign-in switches to real accounts.</p>
+              <p>Add your URL and anon key to .env.</p>
               <CodeBlock language="bash" filename=".env" code={'VITE_SUPABASE_URL=https://your-project.supabase.co\nVITE_SUPABASE_ANON_KEY=your-anon-key'} />
             </li>
             <li>
               <div className="landing__step"><span>3</span><h3>Apply the schema</h3></div>
-              <p>One migration creates the profiles and projects tables, protected by row-level security.</p>
+              <p>One migration, with row-level security.</p>
               <CodeBlock language="bash" filename="terminal" code={'npx supabase link\nnpx supabase db push'} />
             </li>
           </ol>
         </section>
 
         <section className="landing__section landing__split">
-          <div>
-            <h2>Where things live</h2>
-            <p>A small, flat structure. Colours are tokens in one file, data goes through one interface, and each dashboard section is a single file.</p>
-          </div>
+          <div><h2>Where things live</h2></div>
           <pre className="landing__tree" aria-label="Project structure">{tree}</pre>
         </section>
 
         <section id="faq" className="landing__section landing__split">
-          <div><h2>Questions</h2></div>
+          <div><h2>FAQ</h2></div>
           <Accordion items={faqs} defaultOpen={0} />
         </section>
 
         <section className="landing__closing">
-          <h2>Start with the demo. Connect Supabase when you are ready.</h2>
+          <h2>Try the demo.</h2>
           <Button size="lg" variant="primary" onClick={start}>{signedIn ? 'Open dashboard' : 'Open the demo'}</Button>
         </section>
       </main>
 
       <footer className="landing__foot">
         <Wordmark size={15} />
-        <small>Built with Arc, React and Supabase.</small>
+        <small>Arc, React, Supabase.</small>
       </footer>
     </div>
   )
