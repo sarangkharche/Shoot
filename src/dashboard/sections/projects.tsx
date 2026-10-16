@@ -43,14 +43,14 @@ export default function Section({ data }: SectionProps) {
 
   const rows: Row[] = shown.map((project) => ({ ...project, open: '' }))
   const columns: DataColumn<Row>[] = [
-    { key: 'name', label: 'Project' },
-    { key: 'owner', label: 'Owner' },
-    { key: 'status', label: 'Status', render: (value) => <Badge tone={tone[value as ProjectStatus]} size="sm">{statusOptions.find((option) => option.value === value)?.label}</Badge> },
-    { key: 'visits', label: 'Visits', numeric: true, render: (value) => number(Number(value)) },
-    { key: 'revenue', label: 'Revenue', numeric: true, render: (value) => money(Number(value)) },
-    { key: 'createdAt', label: 'Created', render: (value) => dateLabel(String(value)) },
+    { key: 'name', label: 'Project', width: '22%' },
+    { key: 'owner', label: 'Owner', width: '13%' },
+    { key: 'status', label: 'Status', width: '12%', render: (value) => <Badge tone={tone[value as ProjectStatus]} size="sm">{statusOptions.find((option) => option.value === value)?.label}</Badge> },
+    { key: 'visits', label: 'Visits', numeric: true, width: '11%', render: (value) => number(Number(value)) },
+    { key: 'revenue', label: 'Revenue', numeric: true, width: '12%', render: (value) => money(Number(value)) },
+    { key: 'createdAt', label: 'Created', width: '15%', render: (value) => <span style={{ whiteSpace: 'nowrap' }}>{dateLabel(String(value))}</span> },
     {
-      key: 'open', label: 'Actions', sortable: false, render: (_value, row) => (
+      key: 'open', label: 'Actions', width: '15%', sortable: false, render: (_value, row) => (
         <span className={styles.row}>
           <Button variant="ghost" size="sm" onClick={() => { setProblem(''); setDraft({ id: row.id, name: row.name, owner: row.owner, status: row.status }) }} aria-label={`Edit ${row.name}`}>Edit</Button>
           <Button variant="ghost" size="sm" onClick={() => setRemoving(projects.find((project) => project.id === row.id) ?? null)} aria-label={`Delete ${row.name}`}>Delete</Button>

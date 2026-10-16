@@ -223,14 +223,28 @@ html[data-theme="dark"].arcdash-app {
 .arcdash img:not([src*="/brand/"]) { outline: 1px solid rgb(0 0 0 / .1); outline-offset: -1px; }
 html[data-theme="dark"] .arcdash img:not([src*="/brand/"]) { outline-color: rgb(255 255 255 / .1); }
 
-/* Controls and chips sit on a quiet fill, not a ring or a border. Hover deepens the fill; keyboard focus and open states draw the accent. */
-html.arcdash-app :is([class*="_input_"], [class*="_trigger_"], [class*="_control_"], [class*="_shell_"], [class*="_listShell_"], [class*="_surface_"], [class*="_track_"], button[class*="_secondary_"], button[class*="_danger_"], [class*="_chip_"]) {
+/* Controls and chips are outlined: a hairline and no fill. Hover tints lightly; keyboard focus and open states draw the accent.
+   Buttons keep their solid fill, and overlay surfaces keep theirs so menus and popovers stay readable. */
+html.arcdash-app :is([class*="_input_"], [class*="_trigger_"]:not([role="tab"], [aria-haspopup="menu"]), [class*="_control_"], [class*="_shell_"], [class*="_listShell_"], [class*="_track_"], [class*="_chip_"]) {
+  border: 1px solid var(--border) !important; box-shadow: none !important; background-color: transparent;
+}
+html.arcdash-app :is([class*="_surface_"], button[class*="_secondary_"], button[class*="_danger_"]) {
   border-color: transparent !important; box-shadow: none !important; background-color: var(--surface-muted);
 }
-html.arcdash-app :is([class*="_input_"], [class*="_trigger_"], [class*="_control_"], [class*="_shell_"], [class*="_chip_"]):hover:not(:disabled) { background-color: color-mix(in oklab, var(--foreground) 5%, var(--surface-muted)); }
+html.arcdash-app [class*="_trigger_"][role="tab"] { background-color: transparent; }
+/* Parts nested inside an outlined control do not draw a second line. */
+html.arcdash-app :is([class*="_input_"], [class*="_trigger_"]:not([role="tab"], [aria-haspopup="menu"]), [class*="_control_"], [class*="_shell_"], [class*="_listShell_"], [class*="_track_"], [class*="_chip_"]) :is([class*="_input_"], [class*="_trigger_"], [class*="_control_"], [class*="_shell_"], [class*="_track_"]) { border-color: transparent !important; background-color: transparent; }
+/* A chip carries its fill on an inner layer; outlined chips drop it. Overlay surfaces keep theirs. */
+html.arcdash-app [class*="_chip_"] [class*="_surface_"] { background-color: transparent; }
+/* A wrapper that draws the line takes the control radius, so a select built from nested parts is not square. */
+html.arcdash-app [class*="_control_"] { border-radius: var(--radius-control); }
+html.arcdash-app [class*="_root_"][role="group"] > [class*="_track_"] { border-color: transparent !important; }
+/* A segmented control is outlined as one piece. */
+html.arcdash-app [class*="_root_"][role="group"]:has(> [class*="_track_"]) { background-color: transparent !important; border: 1px solid var(--border) !important; border-radius: var(--radius-control); }
+html.arcdash-app :is([class*="_input_"], [class*="_trigger_"]:not([role="tab"], [aria-haspopup="menu"]), [class*="_control_"], [class*="_shell_"], [class*="_chip_"]):hover:not(:disabled) { background-color: color-mix(in oklab, var(--foreground) 5%, transparent); }
 html.arcdash-app :is([class*="_input_"], [class*="_trigger_"], [class*="_control_"], [class*="_shell_"]):is(:focus-visible, :focus-within, [aria-expanded="true"], [data-state="open"]) { box-shadow: 0 0 0 2px var(--accent) !important; }
-/* The chosen pill inside tabs and segmented controls sits on the page colour, so it reads as set into the track. */
-html.arcdash-app [class*="_selection_"] { border-color: transparent !important; box-shadow: none !important; background-color: var(--background); }
+/* The chosen pill inside tabs and segmented controls carries a hairline, so the set choice still reads without a fill. */
+html.arcdash-app [class*="_selection_"] { border-color: transparent !important; box-shadow: inset 0 0 0 1px var(--border) !important; background-color: transparent; }
 /* Badges keep their tint and lose the outline. */
 html.arcdash-app [class*="_badge_"] { border-color: transparent !important; }
 /* Overlays: menus, popovers and dialogs sit on a shadow, not a border. */

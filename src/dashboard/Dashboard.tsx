@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { BarChart3, ChevronDown, FolderKanban, KeyRound, LayoutDashboard, Palette as PaletteIcon, Plus, Settings as SettingsIcon, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { BarChart3, ChevronDown, FolderKanban, KeyRound, LayoutDashboard, LifeBuoy, Palette as PaletteIcon, Plus, Settings as SettingsIcon, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { ResizablePanel, ResizablePanels } from '@/components/arc/resizable-panels/resizable-panels'
 import { UserMenu } from '@/components/arc/user-menu/user-menu'
 import { ToastStack, ToastStackProvider } from '@/components/arc/toast-stack/toast-stack'
 import { Button } from '@/components/arc/button/button'
-import { Wordmark } from '@/brand/brand'
+import { Mark, Wordmark } from '@/brand/brand'
 import { useAuth } from '@/auth/auth'
 import { createAdapter } from '@/data/create-adapter'
 import { useShootData } from '@/data/use-shoot-data'
@@ -42,6 +42,7 @@ export const navItems: NavItem[] = [
       { id: 'settings', view: 'profile', label: 'Profile', icon: UserRound },
       { id: 'settings', view: 'password', label: 'Password', icon: KeyRound },
       { id: 'settings', view: 'appearance', label: 'Appearance', icon: PaletteIcon },
+      { id: 'settings', view: 'support', label: 'Support', icon: LifeBuoy },
     ],
   },
 ]
@@ -141,7 +142,7 @@ export default function Dashboard() {
   const name = user?.name ?? 'You'
   const nav = (
     <nav className="arcdash__nav" aria-label="Dashboard">
-      <p className="arcdash__brand"><Wordmark size={16} /></p>
+      <p className="arcdash__brand"><Mark size={22} /></p>
       <Button className="arcdash__new" variant="ghost" size="sm" onClick={() => go('projects', 'new')}><Plus size={16} strokeWidth={1.5} aria-hidden="true" />New project</Button>
       <ul className="arcdash__list">{navItems.map((item) => renderItem(item))}</ul>
     </nav>

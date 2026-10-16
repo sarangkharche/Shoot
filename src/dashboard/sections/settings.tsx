@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { BookOpen, MessageCircleQuestion } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
@@ -14,7 +15,9 @@ import { accents, useTheme, type Accent } from '@/theme/theme'
 import type { SectionProps } from '../types'
 import styles from './sections.module.css'
 
-const views = ['profile', 'password', 'appearance'] as const
+const repoUrl = 'https://github.com/sarangkharche/Shoot'
+
+const views = ['profile', 'password', 'appearance', 'support'] as const
 type View = (typeof views)[number]
 
 function startingView(): View {
@@ -83,11 +86,14 @@ function Settings({ data }: SectionProps) {
     <div className="ad-grid arcdash__reveal">
       <h1 data-skel="title" className="ad-c-12">Settings</h1>
       <Tabs className="ad-c-12" value={view} onValueChange={(next) => setView(next as View)}>
-        <TabsList data-skel="tabs" aria-label="Settings sections">
+        <div data-skel="tabs" className={styles.tabsScroll}>
+        <TabsList aria-label="Settings sections">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="password">Password</TabsTrigger>
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
+          <TabsTrigger value="support">Support</TabsTrigger>
         </TabsList>
+        </div>
 
         <TabsContent value="profile">
           <form data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`} onSubmit={saveProfile}>
@@ -132,6 +138,24 @@ function Settings({ data }: SectionProps) {
                 <div><Button variant="ghost" onClick={() => { resetDemoData(); data.reload(); toast({ type: 'success', title: 'Demo data reset' }) }}>Reset demo data</Button></div>
               </div>
             ) : null}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="support">
+          <div className={styles.panel}>
+            <p className={styles.muted}>Get help with anything you need.</p>
+            <div className={styles.help}>
+              <section className={styles.helpCard}>
+                <h2><BookOpen size={18} strokeWidth={1.6} aria-hidden="true" />Documentation</h2>
+                <p>Read how Shoot is put together.</p>
+                <Button onClick={() => window.open(repoUrl, '_blank', 'noopener')}>Open the docs</Button>
+              </section>
+              <section className={styles.helpCard}>
+                <h2><MessageCircleQuestion size={18} strokeWidth={1.6} aria-hidden="true" />Questions</h2>
+                <p>Ask a question or report a problem.</p>
+                <Button onClick={() => window.open(`${repoUrl}/issues`, '_blank', 'noopener')}>Open an issue</Button>
+              </section>
+            </div>
           </div>
         </TabsContent>
       </Tabs>

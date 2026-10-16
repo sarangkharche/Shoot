@@ -115,7 +115,7 @@ export function ProjectsSkeleton() {
             <SkeletonBlock height={40} radius={PILL} />
           </div>
         </div>
-        <TableSkeleton rows={10} columns={[21, 14, 11, 10, 12, 15, 17]} cardRow={102.9} />
+        <TableSkeleton rows={10} columns={[22, 13, 12, 11, 12, 15, 15]} cardRow={102.9} />
       </div>
     </SkeletonRegion>
   )
@@ -159,8 +159,8 @@ export function SettingsSkeleton() {
   return (
     <SkeletonRegion label="Loading settings" className="ad-grid">
       <div data-skel="title" className="ad-c-12"><SkeletonText lineHeight={28} width={91} bar={20} /></div>
-      <div className="ad-c-12" style={{ display: 'grid', gap: 16 }}>
-        <div data-skel="tabs" style={{ width: 291, margin: 1 }}><SkeletonBlock height={40} radius={PILL} /></div>
+      <div className="ad-c-12" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
+        <div data-skel="tabs" style={{ width: 383, maxWidth: '100%' }}><SkeletonBlock height={40} radius={PILL} /></div>
         <div data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`}>
           {[0, 1, 2].map((field) => (
             <div key={field}>
