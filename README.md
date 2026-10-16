@@ -98,6 +98,8 @@ Run `npm ci` then `npm run build`. Serve `dist/` using your selected static host
 
 Configure an SPA fallback for application paths so directly opening or refreshing `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard` serves `index.html`. Asset requests must retain real 404 responses. Dashboard section and Settings view query parameters must survive the rewrite.
 
+[vercel.json](vercel.json) supplies these five application rewrites on Vercel. Static assets keep their normal routing and missing assets return 404.
+
 `npm run preview` is for local verification. It is not a production server. After deployment, separately verify direct routes, confirmation and reset redirects, session restoration and the two user isolation checks in [backend verification](docs/backend-verification.md).
 
 ## Release checks
