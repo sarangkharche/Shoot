@@ -15,6 +15,7 @@ import { Link, type Route } from '@/lib/router'
 import { useTheme } from '@/theme/theme'
 import './landing.css'
 
+const repo = 'https://github.com/sarangkharche/Shoot'
 const cloneCommand = 'git clone https://github.com/sarangkharche/Shoot.git && cd Shoot && npm install && npm run dev'
 
 const features: Array<{ icon: LucideIcon; title: string; body: string }> = [
@@ -194,8 +195,45 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
       </main>
 
       <footer className="landing__foot">
-        <Wordmark size={15} />
-        <small>Arc, React, Supabase.</small>
+        <div className="landing__footLead">
+          <Link to="/" go={go} className="landing__brand" aria-label="Shoot home"><Wordmark size={16} /></Link>
+          <p>The dashboard starter kit.</p>
+        </div>
+        <nav className="landing__footCols" aria-label="Footer">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#quickstart">Quickstart</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Account</h2>
+            <ul>
+              {signedIn ? (
+                <li><Link to="/dashboard" go={go}>Open dashboard</Link></li>
+              ) : (
+                <>
+                  <li><Link to="/sign-in" go={go}>Sign in</Link></li>
+                  <li><Link to="/sign-up" go={go}>Open the demo</Link></li>
+                </>
+              )}
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href={`${repo}`}>Source</a></li>
+              <li><a href={`${repo}/blob/main/docs/design-spec.md`}>Design spec</a></li>
+              <li><a href="https://supabase.com/docs">Supabase docs</a></li>
+            </ul>
+          </div>
+        </nav>
+        <div className="landing__footBase">
+          <span>{new Date().getFullYear()} Shoot</span>
+          <span className="landing__footEnd">Built with Arc, React and Supabase.</span>
+        </div>
       </footer>
     </div>
   )
