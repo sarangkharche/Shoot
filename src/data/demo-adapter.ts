@@ -1,86 +1,84 @@
 import { sampleActivity, sampleMembers, sampleMetrics, sampleProjects } from './sample'
+import { readStored, writeStored } from './browser-storage'
 import type { Activity, DataAdapter, Member, MemberRole, Profile, Project, ProjectInput } from './types'
 
-const storageKey = 'shoot-demo-data'
-
 type Saved = { projects: Project[]; members: Member[]; profile: Profile | null }
+const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object'
+const strings = (value: Record<string, unknown>, names: string[]) => names.every((name) => typeof value[name] === 'string')
+const validDate = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value))
+const validProject = (value: unknown): value is Project => record(value)
+  && strings(value, ['id', 'name', 'owner']) && ['active', 'paused', 'archived'].includes(String(value.status))
+  && typeof value.revenue === 'number' && Number.isFinite(value.revenue)
+  && typeof value.visits === 'number' && Number.isFinite(value.visits) && validDate(value.createdAt)
+const validMember = (value: unknown): value is Member => record(value)
+  && strings(value, ['id', 'name', 'email']) && ['owner', 'admin', 'member'].includes(String(value.role)) && validDate(value.lastActive)
+const validProfile = (value: unknown): value is Profile => record(value) && strings(value, ['displayName', 'company', 'contactEmail'])
+const storageKey = (scope: string) => scope === 'demo' ? 'shoot-demo-data' : `shoot-sample-data:${scope}`
 
-function read(): Saved {
+function read(scope: string): Saved {
+  let saved: Record<string, unknown> = {}
   try {
-    const raw = window.localStorage.getItem(storageKey)
-    if (raw) return JSON.parse(raw) as Saved
-  } catch {
-    // Storage can be blocked. The demo then starts fresh on every load.
-  }
-  return { projects: sampleProjects, members: sampleMembers, profile: null }
-}
-
-function write(next: Saved) {
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(next))
-  } catch {
-    // The change still shows for this visit.
+    const raw = JSON.parse(readStored(storageKey(scope)) ?? 'null') as unknown
+    if (record(raw)) saved = raw
+  } catch { /* Invalid saved JSON starts with the samples again. */ }
+  return {
+    projects: Array.isArray(saved.projects) ? saved.projects.filter(validProject) : [...sampleProjects],
+    members: Array.isArray(saved.members) ? saved.members.filter(validMember) : [...sampleMembers],
+    profile: validProfile(saved.profile) ? saved.profile : null,
   }
 }
 
 const failKey = 'shoot-demo-fail'
 
-/** Turns on a pretend outage, so the error and retry states can be seen in the demo. Settings has the switch. */
+/** The control remains available in Settings even when every resource fails. */
 export function setDemoFailure(on: boolean) {
-  try {
-    if (on) window.localStorage.setItem(failKey, '1')
-    else window.localStorage.removeItem(failKey)
-  } catch {
-    // Without storage the switch does nothing.
-  }
+  writeStored(failKey, on ? '1' : null)
 }
 
 export function demoFailing(): boolean {
-  try { return window.localStorage.getItem(failKey) === '1' } catch { return false }
+  return readStored(failKey) === '1'
 }
 
-/** Lets a button spend a moment busy, so loading states are visible in the demo. Throws during a pretend outage. */
-const pause = async () => {
-  await new Promise<void>((resolve) => window.setTimeout(resolve, 180))
-  if (demoFailing()) throw new Error('The demo is simulating an outage. Switch it off in Settings, then try again.')
-}
-
-/** Sample data held in the browser. Edits survive a refresh and `Reset demo data` in Settings clears them. */
-export function createDemoAdapter(defaults: Profile): DataAdapter {
+export function createDemoAdapter(defaults: Profile, scope = 'demo'): DataAdapter {
+  const write = (next: Saved) => writeStored(storageKey(scope), JSON.stringify(next))
+  const pause = async () => {
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 180))
+    if (scope === 'demo' && demoFailing()) throw new Error('The demo is simulating an outage. Stop it in Settings, then try again.')
+  }
   return {
     mode: 'demo',
     async listProjects() {
       await pause()
-      return read().projects
+      return read(scope).projects
     },
     async createProject(input: ProjectInput) {
       await pause()
-      const saved = read()
+      const saved = read(scope)
       const project: Project = { id: crypto.randomUUID(), ...input, revenue: 0, visits: 0, createdAt: new Date().toISOString() }
       write({ ...saved, projects: [project, ...saved.projects] })
       return project
     },
     async updateProject(id, patch) {
       await pause()
-      const saved = read()
+      const saved = read(scope)
       const current = saved.projects.find((project) => project.id === id)
       if (!current) throw new Error('That project no longer exists.')
       const next = { ...current, ...patch }
-      write({ ...saved, projects: saved.projects.map((project) => (project.id === id ? next : project)) })
+      write({ ...saved, projects: saved.projects.map((project) => project.id === id ? next : project) })
       return next
     },
     async removeProject(id) {
       await pause()
-      const saved = read()
+      const saved = read(scope)
       write({ ...saved, projects: saved.projects.filter((project) => project.id !== id) })
     },
     async listMembers() {
       await pause()
-      return read().members
+      return read(scope).members
     },
     async inviteMember(email: string, role: MemberRole) {
       await pause()
-      const saved = read()
+      const saved = read(scope)
       const name = email.split('@')[0].replace(/[._-]+/g, ' ')
       const member: Member = { id: crypto.randomUUID(), name: name.replace(/\b\w/g, (letter) => letter.toUpperCase()), email, role, lastActive: new Date().toISOString() }
       write({ ...saved, members: [...saved.members, member] })
@@ -96,20 +94,16 @@ export function createDemoAdapter(defaults: Profile): DataAdapter {
     },
     async getProfile() {
       await pause()
-      return read().profile ?? defaults
+      return read(scope).profile ?? defaults
     },
     async saveProfile(profile) {
       await pause()
-      write({ ...read(), profile })
+      write({ ...read(scope), profile })
       return profile
     },
   }
 }
 
 export function resetDemoData() {
-  try {
-    window.localStorage.removeItem(storageKey)
-  } catch {
-    // Nothing was stored.
-  }
+  writeStored(storageKey('demo'), null)
 }

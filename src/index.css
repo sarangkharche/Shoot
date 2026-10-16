@@ -3,6 +3,14 @@ html { background: var(--background, #fafafb); }
 body { margin: 0; font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif; background: var(--background); color: var(--foreground); }
 #root { min-height: 100dvh; }
 button, input, select, textarea { font: inherit; }
+.load-error { display: grid; gap: var(--space-4); width: min(100%, 480px); margin-inline: auto; padding: var(--space-6); }
+.load-error > button { justify-self: start; }
+.startup { display: grid; place-items: center; min-height: 100dvh; padding: 24px 16px; }
+.startup__panel { width: min(100%, 480px); display: grid; gap: var(--space-4); }
+.startup__panel h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; }
+.startup__panel p { margin: 0; color: var(--text-secondary); line-height: 1.5; }
+::selection { color: var(--accent-on-solid); background: var(--accent-solid); }
+input, textarea { caret-color: var(--accent-text); }
 .page-loader { position: fixed; inset: 0; display: grid; place-items: center; color: var(--foreground); }
 .page-loader svg { animation: page-loader 1.4s var(--ease-in-out, ease-in-out) infinite; }
 @keyframes page-loader { 0%, 100% { opacity: .35; transform: scale(.92); } 50% { opacity: 1; transform: scale(1); } }

@@ -5,3 +5,6 @@ dist
 *.local
 .DS_Store
 node_modules/.tmp
+.playwright-cli/
+test-results/
+playwright-report/

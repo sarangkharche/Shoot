@@ -1,19 +1,18 @@
 import { Check } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
+import { brand } from '@/brand/config'
 import { dismissChecklist, useChecklist } from '../checklist'
 import type { SectionProps } from '../types'
 import styles from './sections.module.css'
 
-const repo = 'https://github.com/sarangkharche/Shoot'
-
 /** Three steps to a working setup. Hidden once dismissed or finished. Height is fixed so the skeleton can match it. */
-export function Checklist({ go }: { go: SectionProps['go'] }) {
-  const { steps, visible } = useChecklist()
+export function Checklist({ go, data }: { go: SectionProps['go']; data?: SectionProps['data'] }) {
+  const { steps, visible } = useChecklist(data)
   if (!visible) return null
   const actions: Record<string, { label: string; run: () => void }> = {
-    connect: { label: 'See how', run: () => window.open(`${repo}#connect-supabase`, '_blank', 'noopener') },
+    connect: { label: 'See how', run: () => window.open(new URL('#connect-supabase', brand.docsUrl).href, '_blank', 'noopener') },
     project: { label: 'Create', run: () => go('projects', 'new') },
-    invite: { label: 'Invite', run: () => go('team', 'invite') },
+    invite: { label: 'Add', run: () => go('team', 'invite') },
   }
   return (
     <section data-skel="checklist" className={`ad-c-12 ${styles.checklist}`} aria-label="Get started">

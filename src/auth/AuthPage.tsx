@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
@@ -8,69 +9,111 @@ import { Link, type Route } from '@/lib/router'
 import { useAuth } from './auth'
 import './auth.css'
 
-type Props = { mode: 'sign-in' | 'sign-up'; go: (to: Route, options?: { replace?: boolean }) => void }
+type Mode = 'sign-in' | 'sign-up' | 'forgot-password' | 'reset-password'
+type Props = { mode: Mode; go: (to: Route, options?: { replace?: boolean }) => void }
 
-/** One page for both forms, so the layout, errors and demo notice stay in step. */
+const headings: Record<Mode, string> = {
+  'sign-in': 'Welcome back',
+  'sign-up': 'Create your account',
+  'forgot-password': 'Reset your password',
+  'reset-password': 'Choose a new password',
+}
+
 export default function AuthPage({ mode, go }: Props) {
-  const { signIn, signUp, demo } = useAuth()
+  const { signIn, signUp, demo, recovery, status, error: sessionError, signOutWarning, retrySession, resetPassword, resendConfirmation, updatePassword } = useAuth()
   const signingUp = mode === 'sign-up'
+  const requestingReset = mode === 'forgot-password'
+  const resetting = mode === 'reset-password'
+  const validRecovery = recovery && status === 'signed-in'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
+  const [resending, setResending] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [needsConfirmation, setNeedsConfirmation] = useState(false)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
     setError('')
     setNotice('')
-    if (!demo && password.length < 6) return setError('Use a password of at least 6 characters.')
+    if (resetting && (!validRecovery || password !== confirm)) return setError(validRecovery ? 'Those passwords do not match.' : 'Open a new password reset link to continue.')
+    if (!requestingReset && (signingUp || resetting) && !demo && password.length < 6) return setError('Use a password of at least 6 characters.')
     setBusy(true)
     try {
-      if (signingUp) {
+      if (requestingReset) {
+        await resetPassword(email.trim())
+        setNotice('If an account uses that email, a password reset link is on its way. Check your inbox.')
+      } else if (resetting) {
+        await updatePassword(password)
+        go('/dashboard', { replace: true })
+      } else if (signingUp) {
         const result = await signUp(name.trim(), email.trim(), password)
         if (result.needsConfirmation) {
-          setNotice(`We sent a link to ${email.trim()}. Open it to confirm your account, then sign in.`)
-          setBusy(false)
-          return
-        }
+          setNeedsConfirmation(true)
+          setNotice('Check your inbox for a link to confirm your email. Then come back to sign in.')
+        } else go('/dashboard', { replace: true })
       } else {
         await signIn(email.trim(), password)
+        go('/dashboard', { replace: true })
       }
-      go('/dashboard', { replace: true })
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Something went wrong. Try again.')
-      setBusy(false)
-    }
+      const message = failure instanceof Error ? failure.message : 'Something went wrong. Try again.'
+      setError(message)
+      if (message.toLowerCase().includes('confirm your email')) setNeedsConfirmation(true)
+    } finally { setBusy(false) }
   }
+
+  async function resend() {
+    if (resending) return
+    setResending(true)
+    setError('')
+    try {
+      await resendConfirmation(email.trim())
+      setNotice('If your account needs confirmation, a new link is on its way. Check your inbox.')
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'The confirmation link could not be sent. Try again.') }
+    finally { setResending(false) }
+  }
+
+  const lede = signingUp ? 'Start with the dashboard and make it yours.' : requestingReset ? 'Enter your account email and we will send you a reset link.' : resetting ? 'Use a password you have not used before.' : 'Sign in to open your dashboard.'
+  const action = signingUp ? 'Create account' : requestingReset ? 'Send reset link' : resetting ? 'Save new password' : 'Sign in'
 
   return (
     <main className="auth">
       <div className="auth__panel">
-        <Link to="/" go={go} className="auth__brand" aria-label="Shoot home"><Wordmark /></Link>
-        <h1>{signingUp ? 'Create your account' : 'Welcome back'}</h1>
-        <p className="auth__lede">{signingUp ? 'Start with the demo dashboard and make it yours.' : 'Sign in to open your dashboard.'}</p>
-
-        {demo ? (
-          <Alert tone="info" title="Demo mode">
-            No Supabase keys are set, so any email and password opens the demo dashboard. Add your keys to <code>.env</code> to use real accounts.
-          </Alert>
-        ) : null}
+        <Link to="/" go={go} className="auth__brand" aria-label="Back to landing page">
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+          <Wordmark />
+        </Link>
+        <h1>{headings[mode]}</h1>
+        <p className="auth__lede">{lede}</p>
+        {demo ? <Alert tone="info" title="Demo mode">Account forms are examples. Open the demo from the home page to explore without an account.</Alert> : null}
+        {signOutWarning ? <Alert tone="warning" title="Sign out update">{signOutWarning}</Alert> : null}
+        {sessionError && !resetting ? <Alert tone="danger" title={sessionError}><Button variant="ghost" size="sm" onClick={retrySession}>Try again</Button></Alert> : null}
         {error ? <Alert tone="danger" title={error} /> : null}
         {notice ? <Alert tone="success" title="Check your email">{notice}</Alert> : null}
-
-        <form className="auth__form" onSubmit={submit} noValidate={false}>
-          {signingUp ? <Input label="Name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /> : null}
-          <Input label="Email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
-          <PasswordField label="Password" autoComplete={signingUp ? 'new-password' : 'current-password'} required={!demo} value={password} onChange={(event) => setPassword(event.target.value)} />
-          <Button type="submit" variant="primary" size="lg" loading={busy}>{signingUp ? 'Create account' : 'Sign in'}</Button>
-        </form>
-
+        {resetting && !validRecovery ? (
+          <>
+            <Alert tone="warning" title="A password reset link is needed">{sessionError || 'This link is missing, expired or has already been used. Request a new one to continue.'}</Alert>
+            <Link to="/forgot-password" go={go} className="ad-link">Request a new reset link</Link>
+          </>
+        ) : (
+          <form className="auth__form" onSubmit={submit}>
+            {signingUp ? <Input label="Name" autoComplete="name" value={name} onChange={event => setName(event.target.value)} /> : null}
+            {!resetting ? <Input label="Email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /> : null}
+            {!requestingReset ? <PasswordField label={resetting ? 'New password' : 'Password'} autoComplete={signingUp || resetting ? 'new-password' : 'current-password'} required={!demo} value={password} onChange={event => setPassword(event.target.value)} /> : null}
+            {resetting ? <PasswordField label="Confirm password" autoComplete="new-password" required value={confirm} onChange={event => setConfirm(event.target.value)} /> : null}
+            <Button type="submit" variant="primary" size="lg" loading={busy} disabled={demo && (requestingReset || resetting)}>{action}</Button>
+          </form>
+        )}
+        {needsConfirmation && !demo ? <Button variant="secondary" loading={resending} onClick={() => void resend()}>Resend confirmation email</Button> : null}
+        {mode === 'sign-in' && !demo ? <Link to="/forgot-password" go={go} className="ad-link">Forgot your password?</Link> : null}
         <p className="auth__switch">
-          {signingUp ? 'Already have an account? ' : 'New here? '}
-          <Link to={signingUp ? '/sign-in' : '/sign-up'} go={go} className="ad-link">{signingUp ? 'Sign in' : 'Create an account'}</Link>
+          {signingUp ? 'Already have an account? ' : requestingReset || resetting ? 'Remember your password? ' : 'New here? '}
+          <Link to={signingUp || requestingReset || resetting ? '/sign-in' : '/sign-up'} go={go} className="ad-link">{signingUp || requestingReset || resetting ? 'Sign in' : 'Create an account'}</Link>
         </p>
       </div>
     </main>

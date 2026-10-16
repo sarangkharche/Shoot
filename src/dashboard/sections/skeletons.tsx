@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { SkeletonBlock, SkeletonRegion, SkeletonText } from '@/components/arc/skeleton/skeleton-shapes'
-import type { SectionId } from '../types'
 import { useChecklist } from '../checklist'
 import styles from './sections.module.css'
 
@@ -40,9 +39,9 @@ function Head({ width }: { width: number }) {
 }
 
 /** A bordered table with a header row and `rows` body rows. `columns` are widths as a percentage of the table. */
-function TableSkeleton({ rows, columns, cardRow }: { rows: number; columns: number[]; cardRow: number }) {
+function TableSkeleton({ rows, columns, cardRow, wideCardRow = cardRow }: { rows: number; columns: number[]; cardRow: number; wideCardRow?: number }) {
   const template = columns.map((width) => `${width}fr`).join(' ')
-  const vars = { '--skel-head': `${TABLE_HEAD}px`, '--skel-row': `${TABLE_ROW}px`, '--skel-head-card': `${TABLE_HEAD_CARD}px`, '--skel-row-card': `${cardRow}px` } as CSSProperties
+  const vars = { '--skel-head': `${TABLE_HEAD}px`, '--skel-row': `${TABLE_ROW}px`, '--skel-head-card': `${TABLE_HEAD_CARD}px`, '--skel-row-card': `${cardRow}px`, '--skel-row-card-wide': `${wideCardRow}px` } as CSSProperties
   return (
     <div data-skel="table" className={styles.skelTable} style={vars}>
       <div className={`${styles.skelRow} ${styles.skelHead}`} style={{ gridTemplateColumns: template }}>
@@ -88,12 +87,12 @@ export function OverviewSkeleton() {
           </ul>
         </section>
       ) : null}
-      <section data-skel="stats" className={`ad-c-12 ${styles.stats}`}>
+      <section data-skel="stats" className={`ad-c-12 ${styles.stats}`} style={{ containerType: 'inline-size', containerName: 'skeleton-stats' }}>
         {[60, 90, 110, 50].map((width, index) => (
           <div key={index} className={styles.stat}>
             <SkeletonText lineHeight={16} width={width} index={index} />
             <SkeletonText lineHeight={28} width={110} bar={20} index={index} />
-            <SkeletonText lineHeight={16} width={140} index={index} />
+            <SkeletonText className={index === 0 ? styles.skelDelta : undefined} lineHeight={16} width={140} index={index} />
           </div>
         ))}
       </section>
@@ -127,7 +126,7 @@ export function ProjectsSkeleton() {
             <SkeletonBlock height={40} radius={PILL} />
           </div>
         </div>
-        <TableSkeleton rows={10} columns={[22, 13, 12, 11, 12, 15, 15]} cardRow={102.9} />
+        <TableSkeleton rows={10} columns={[22, 13, 12, 11, 12, 15, 15]} cardRow={102.9} wideCardRow={78.9} />
       </div>
     </SkeletonRegion>
   )
@@ -136,7 +135,7 @@ export function ProjectsSkeleton() {
 export function AnalyticsSkeleton() {
   return (
     <SkeletonRegion label="Loading analytics" className="ad-grid">
-      <Title width={88} end={<SkeletonBlock width={224} height={40} radius={PILL} />} />
+      <Title width={160.47} end={<SkeletonBlock width={225.86} height={40} radius={PILL} />} />
       <section data-skel="chart" className={`ad-c-12 ${styles.card}`}>
         <Head width={50} />
         <SkeletonBlock height={LINE_CHART} />
@@ -159,7 +158,7 @@ export function AnalyticsSkeleton() {
 export function TeamSkeleton() {
   return (
     <SkeletonRegion label="Loading team" className="ad-grid">
-      <Title width={52} end={<SkeletonBlock width={85} height={32} radius={PILL} />} />
+      <Title width={122.64} end={<SkeletonBlock width={177.33} height={32} radius={PILL} />} />
       <div className={`ad-c-12 ${styles.panel}`}>
         <TableSkeleton rows={5} columns={[47, 24, 29]} cardRow={84.8} />
       </div>
@@ -178,6 +177,10 @@ export function SettingsSkeleton() {
             <div key={field}>
               <SkeletonText lineHeight={22} width={80} index={field} />
               <SkeletonBlock height={40} style={{ marginTop: 8 }} index={field} />
+              {field === 2 ? <div className={styles.skelHint}>
+                <SkeletonText lineHeight={18.85} width="100%" />
+                <SkeletonText className={styles.skelHintExtra} lineHeight={18.85} width="65%" />
+              </div> : null}
             </div>
           ))}
           <div className={styles.actions}><SkeletonBlock width={106} height={40} radius={PILL} /></div>
@@ -185,13 +188,4 @@ export function SettingsSkeleton() {
       </div>
     </SkeletonRegion>
   )
-}
-
-/** The skeleton for each section. The dashboard shows it while a section's code loads, and the section shows the same one while its data loads. */
-export const sectionSkeletons: Record<SectionId, () => ReactNode> = {
-  overview: OverviewSkeleton,
-  projects: ProjectsSkeleton,
-  analytics: AnalyticsSkeleton,
-  team: TeamSkeleton,
-  settings: SettingsSkeleton,
 }

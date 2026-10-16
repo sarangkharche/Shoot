@@ -1,4 +1,6 @@
-/** The Shoot mark: a viewfinder ring around a dot. Replace this file when you rebrand. */
+import { brand } from './config'
+
+/** The product mark. Replace its geometry when you rebrand. */
 export function Mark({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -12,7 +14,7 @@ export function Wordmark({ size = 18 }: { size?: number }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: size, fontWeight: 500, letterSpacing: '-0.02em' }}>
       <Mark size={size + 2} />
-      Shoot
+      {brand.name}
     </span>
   )
 }

@@ -1,6 +1,6 @@
 // Fails when a skeleton does not occupy the same boxes as the content that replaces it.
 //
-// For every dashboard section, at desktop and phone width, it loads the section with the demo adapter slowed down,
+// For every dashboard section, at desktop, tablet and phone widths, it loads the section with the demo adapter slowed down,
 // measures every element marked `data-skel` while the skeleton is on screen, waits for the real content, measures again,
 // and compares position and size. A skeleton that drifts means the content will jump when it arrives.
 //
@@ -8,15 +8,27 @@
 import { createServer } from 'vite'
 import { chromium } from '@playwright/test'
 
-const sections = ['overview', 'projects', 'analytics', 'team', 'settings']
-const viewports = [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone', width: 390, height: 844 }]
+const viewports = [
+  { name: 'desktop', width: 1280, height: 900 },
+  { name: 'tablet', width: 768, height: 900 },
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'narrow phone', width: 320, height: 844 },
+]
 const TOLERANCE = 2 // px
 const SLOW = 1500 // ms the demo adapter is held, so the skeleton stays on screen long enough to measure
+
+// Geometry checks always use local sample data, independent of developer credentials.
+for (const key of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_ANON_KEY']) process.env[key] = ''
 
 const server = await createServer({ server: { port: 0, strictPort: false }, logLevel: 'error' })
 await server.listen()
 const origin = `http://localhost:${server.config.server.port ?? server.httpServer.address().port}`
 const browser = await chromium.launch()
+// Read the live registry through Vite so TypeScript, icons and CSS use the app's normal transforms.
+const registryPage = await browser.newPage()
+await registryPage.goto(origin)
+const sections = await registryPage.evaluate(async () => (await import('/src/dashboard/section-registry.tsx')).sectionIds)
+await registryPage.close()
 const failures = []
 
 // The demo adapter waits 180ms before answering. Hold that wait open so the skeleton can be measured.

@@ -1,60 +1,101 @@
-// npm run setup
-// Connects Shoot to your Supabase project: asks for the URL and the anon key, checks them, writes .env,
-// and can apply the database schema. Run it again any time to change the project.
+// npm run setup saves public configuration and can apply the fresh starter schema.
 import { createInterface } from 'node:readline/promises'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { stdin as input, stdout as output } from 'node:process'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parseEnv } from 'node:util'
+import { supabaseUrlError, validateSupabaseConfig } from '../src/lib/supabase-config.mjs'
 
-const envPath = new URL('../.env', import.meta.url)
-const current = existsSync(envPath) ? readFileSync(envPath, 'utf8') : ''
-const existing = (name) => current.match(new RegExp(`^${name}=(.*)$`, 'm'))?.[1]?.trim() ?? ''
+/** The injected prompt and command runner keep setup fixtures away from real projects. */
+export async function runSetup({ envPath = new URL('../.env', import.meta.url), ask, runCommand = spawnSync, log = console.log }) {
+  const current = existsSync(envPath) ? readFileSync(envPath, 'utf8') : ''
+  const existing = parseEnv(current)
+  const publishable = existing.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ?? ''
+  const legacy = existing.VITE_SUPABASE_ANON_KEY?.trim() ?? ''
+  const conflicting = publishable && legacy && publishable !== legacy
+  log('\nShoot setup. Find your project URL and public key in the Supabase Connect dialog or Project Settings, API Keys. Values are checked locally.\n')
+  if (conflicting) log('The existing public key settings conflict. Paste one public key to replace them.')
 
-const rl = createInterface({ input })
-const lines = rl[Symbol.asyncIterator]()
-/** Prints the question and reads the next line. Works typed in a terminal and piped in from a file. */
-const ask = async (question, fallback = '') => {
-  output.write(fallback ? `${question} (${fallback}) ` : `${question} `)
-  const next = await lines.next()
-  if (next.done) { output.write('\n'); throw new Error('Setup needs an answer, and the input ended.') }
-  return next.value.trim() || fallback
-}
-
-/** Reads the role out of a JWT key, so a service role key can be refused before it reaches the browser. */
-function jwtRole(key) {
-  try { return JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role } catch { return undefined }
-}
-
-console.log('\nShoot setup. Find both values in Supabase under Project Settings, API.\n')
-
-let url = await ask('Project URL', existing('VITE_SUPABASE_URL'))
-while (!/^https:\/\/[^\s/]+$/.test(url.replace(/\/$/, ''))) url = await ask('That is not a project URL. It looks like https://your-project.supabase.co:')
-url = url.replace(/\/$/, '')
-
-let key = await ask('Anon key', existing('VITE_SUPABASE_ANON_KEY') ? 'keep the current one' : '')
-if (key === 'keep the current one') key = existing('VITE_SUPABASE_ANON_KEY')
-for (;;) {
-  if (jwtRole(key) === 'service_role' || /service_role/i.test(key)) key = await ask('That is a service role key. It must never go in the browser. Paste the anon (public) key:')
-  else if (key.length < 20) key = await ask('That key looks too short. Paste the anon (public) key:')
-  else break
-}
-
-writeFileSync(envPath, `VITE_SUPABASE_URL=${url}\nVITE_SUPABASE_ANON_KEY=${key}\n`)
-console.log('\nWrote .env.')
-
-const ref = url.match(/^https:\/\/([a-z0-9]+)\.supabase\.co$/)?.[1]
-const apply = ref ? (await ask('Apply the database schema now? (y/N)')).toLowerCase().startsWith('y') : false
-rl.close()
-
-if (apply) {
-  console.log('\nLinking the project. Supabase may ask you to log in or for the database password.\n')
-  const link = spawnSync('npx', ['supabase', 'link', '--project-ref', ref], { stdio: 'inherit' })
-  const push = link.status === 0 ? spawnSync('npx', ['supabase', 'db', 'push'], { stdio: 'inherit' }) : link
-  if (push.status !== 0) {
-    console.log('\nThe schema was not applied. You can run it yourself:\n  npx supabase link --project-ref ' + ref + '\n  npx supabase db push\n')
-    process.exitCode = 1
+  let url = await ask('Project URL', existing.VITE_SUPABASE_URL?.trim() ?? '')
+  while (supabaseUrlError(url)) {
+    log(supabaseUrlError(url))
+    url = await ask('Project URL')
   }
-} else {
-  console.log('\nTo apply the schema later:\n  npx supabase link --project-ref ' + (ref ?? '<your-project-ref>') + '\n  npx supabase db push\n')
+
+  let key = await ask('Publishable key (legacy anon keys also work)', conflicting ? '' : publishable || legacy)
+  let config = validateSupabaseConfig({ VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key })
+  while (config.configurationError) {
+    log(config.configurationError)
+    key = await ask('Public key')
+    config = validateSupabaseConfig({ VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key })
+  }
+
+  writeFileSync(envPath, updateEnvironment(current, config.url, config.key), { mode: 0o600 })
+  log('\nSaved public Supabase settings in .env. No connection has been verified.')
+
+  const ref = new URL(config.url).hostname.match(/^([a-z0-9-]+)\.supabase\.co$/)?.[1]
+  const instructions = `npx supabase link --project-ref ${ref ?? '<your-project-ref>'}\n  npx supabase db push`
+  if (!ref) {
+    log(`Schema skipped. This URL needs its project reference supplied manually. For a fresh project:\n  ${instructions}`)
+    return { saved: true, schema: 'skipped' }
+  }
+
+  log('The starter migration needs unused profiles and projects table names and no custom signup hooks. Existing installations need a reviewed upgrade.')
+  const apply = /^y(?:es)?$/i.test(await ask('Apply the starter schema to this fresh project now? (y/N)'))
+  if (!apply) {
+    log(`Schema skipped. To apply it later to a fresh project:\n  ${instructions}`)
+    return { saved: true, schema: 'skipped' }
+  }
+
+  log('\nLinking the project. Supabase may ask you to log in or for the database password.\n')
+  const link = runCommand('npx', ['supabase', 'link', '--project-ref', ref], { stdio: 'inherit' })
+  const push = link.status === 0 ? runCommand('npx', ['supabase', 'db', 'push'], { stdio: 'inherit' }) : link
+  if (push.status !== 0) {
+    log(`\nSchema not applied. The public settings were saved. Check the CLI error before retrying:\n  ${instructions}`)
+    return { saved: true, schema: 'failed' }
+  }
+  log('\nSchema applied. Restart npm run dev then sign up to verify your project.')
+  return { saved: true, schema: 'applied' }
 }
-console.log('Restart `npm run dev` and sign up. Shoot now uses your project.')
+
+function updateEnvironment(current, url, key) {
+  const updates = { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key, VITE_SUPABASE_ANON_KEY: '' }
+  const seen = new Set()
+  // Match whole quoted values too so replacing an old multiline value leaves no fragments.
+  const entry = /^([ \t]*(?:export[ \t]+)?)([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*("(?:[^"\\]|\\.)*"|'[^']*'|`[^`]*`|[^\r\n#]*)([ \t]*(?:#[^\r\n]*)?)/gm
+  let next = current.replace(entry, (match, prefix, name, value, suffix) => {
+    if (!Object.hasOwn(updates, name)) return match
+    seen.add(name)
+    const comment = suffix ? (value.match(/[ \t]*$/)?.[0] ?? '') + suffix : ''
+    return `${prefix}${name}=${updates[name]}${comment}`
+  })
+  const eol = current.includes('\r\n') ? '\r\n' : '\n'
+  for (const name of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY']) {
+    if (seen.has(name)) continue
+    if (next && !next.endsWith('\n')) next += eol
+    next += `${name}=${updates[name]}${eol}`
+  }
+  return next
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const rl = createInterface({ input })
+  const lines = rl[Symbol.asyncIterator]()
+  const ask = async (question, fallback = '') => {
+    output.write(`${question}${fallback ? ' (press Enter to keep the current value)' : ''} `)
+    const next = await lines.next()
+    if (next.done) throw new Error('Setup needs an answer and the input ended.')
+    return next.value.trim() || fallback
+  }
+  try {
+    const result = await runSetup({ ask })
+    if (result.schema === 'failed') process.exitCode = 1
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : 'Setup failed.')
+    process.exitCode = 1
+  } finally {
+    rl.close()
+  }
+}

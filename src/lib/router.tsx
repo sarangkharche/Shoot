@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react'
 
-/** A small History API router. Four routes do not need a library; swap this for React Router when yours grow. */
-export type Route = '/' | '/sign-in' | '/sign-up' | '/dashboard'
+/** A small History API router for the starter's account and product pages. */
+export type Route = '/' | '/sign-in' | '/sign-up' | '/forgot-password' | '/reset-password' | '/dashboard'
 
-const routes: Route[] = ['/', '/sign-in', '/sign-up', '/dashboard']
+const routes: Route[] = ['/', '/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/dashboard']
 
 function current(): Route {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'

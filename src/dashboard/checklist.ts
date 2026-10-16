@@ -1,35 +1,51 @@
 import { useSyncExternalStore } from 'react'
-import { hasSupabase } from '@/lib/supabase'
+import type { ShootData } from '@/data/use-shoot-data'
 
 /**
- * The first-run checklist on Overview. Two steps tick themselves when someone does them (creates a project, invites a person),
- * and the third is true as soon as Supabase keys are set. The state lives in this browser only, and it can be dismissed.
+ * The first-run checklist remembers completed sample actions in this browser.
+ * A backend is connected only after its profile and project reads succeed.
  */
 type Saved = { created?: boolean; invited?: boolean; dismissed?: boolean }
 
 const key = 'shoot-checklist'
 const event = 'shoot-checklist'
+let fallback = '{}'
+let storageUnavailable = false
 
-function read(): Saved {
-  try { return JSON.parse(window.localStorage.getItem(key) ?? '{}') as Saved } catch { return {} }
+function parse(raw: string): Saved {
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+    const saved = value as Record<string, unknown>
+    return {
+      created: saved.created === true,
+      invited: saved.invited === true,
+      dismissed: saved.dismissed === true,
+    }
+  } catch { return {} }
 }
 
 function write(next: Saved) {
-  try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* The state lasts for this visit only. */ }
+  fallback = JSON.stringify(next)
+  try { window.localStorage.setItem(key, fallback); storageUnavailable = false }
+  catch { storageUnavailable = true }
   window.dispatchEvent(new Event(event))
 }
 
 /** Call when the person does the thing. It ticks the matching step. */
 export function markStep(step: 'created' | 'invited') {
-  if (!read()[step]) write({ ...read(), [step]: true })
+  const saved = parse(snapshot())
+  if (!saved[step]) write({ ...saved, [step]: true })
 }
 
 export function dismissChecklist() {
-  write({ ...read(), dismissed: true })
+  write({ ...parse(snapshot()), dismissed: true })
 }
 
 export function resetChecklist() {
-  try { window.localStorage.removeItem(key) } catch { /* Nothing was stored. */ }
+  fallback = '{}'
+  try { window.localStorage.removeItem(key); storageUnavailable = false }
+  catch { storageUnavailable = true }
   window.dispatchEvent(new Event(event))
 }
 
@@ -39,17 +55,23 @@ const subscribe = (notify: () => void) => {
   return () => { window.removeEventListener(event, notify); window.removeEventListener('storage', notify) }
 }
 
-// useSyncExternalStore needs a stable snapshot, so the raw string is the snapshot and it is parsed after.
-const snapshot = () => { try { return window.localStorage.getItem(key) ?? '{}' } catch { return '{}' } }
+// A string snapshot stays stable between reads, including malformed or unavailable storage.
+const snapshot = () => {
+  if (!storageUnavailable) {
+    try { fallback = JSON.stringify(parse(window.localStorage.getItem(key) ?? '{}')); return fallback } catch { /* Keep this visit's state. */ }
+  }
+  return fallback
+}
 
 export type ChecklistStep = { id: 'connect' | 'project' | 'invite'; label: string; done: boolean }
 
-export function useChecklist(): { steps: ChecklistStep[]; visible: boolean } {
-  const saved = JSON.parse(useSyncExternalStore(subscribe, snapshot, () => '{}')) as Saved
+export function useChecklist(data?: ShootData): { steps: ChecklistStep[]; visible: boolean } {
+  const saved = parse(useSyncExternalStore(subscribe, snapshot, () => '{}'))
+  const connected = data?.adapter.mode === 'supabase' && !data.loading && Boolean(data.profile) && !data.errors.profile && !data.errors.projects
   const steps: ChecklistStep[] = [
-    { id: 'connect', label: 'Connect your Supabase project', done: hasSupabase },
+    { id: 'connect', label: 'Connect your Supabase project', done: connected },
     { id: 'project', label: 'Create your first project', done: Boolean(saved.created) },
-    { id: 'invite', label: 'Invite a teammate', done: Boolean(saved.invited) },
+    { id: 'invite', label: 'Add a sample teammate', done: Boolean(saved.invited) },
   ]
   return { steps, visible: !saved.dismissed && !steps.every((step) => step.done) }
 }

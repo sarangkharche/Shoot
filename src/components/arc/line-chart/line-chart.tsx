@@ -10,9 +10,9 @@ export interface LineChartSeries {
   key: string;
   /** Name in the legend, the tooltip, and the data table. */
   label: string;
-  /** Any CSS color. Defaults to the accent for the first series, then quieter neutral steps. */
+  /** Any CSS color. Defaults to the quiet primary colour for one series or the shared categorical palette for multiple series. */
   color?: string;
-  /** Draws a dashed stroke, useful for a previous period or a target. */
+  /** Draws a dashed stroke, useful for a previous period or a target. When omitted, multiple series receive distinct default line patterns. */
   dashed?: boolean;
   /** Fills the area under the line with a faint tint of its color. Defaults to true for the first series. */
   area?: boolean;
@@ -77,11 +77,13 @@ const fadeFast = { duration: duration.instant, ease: [...ease.standard] } as con
 
 /** Room above the top gridline, and the gap between the crosshair and its tooltip. */
 const TOP = 12, GAP = 14;
-const PALETTE = ["var(--accent)", "color-mix(in oklab, var(--foreground) 46%, var(--surface))", "color-mix(in oklab, var(--foreground) 26%, var(--surface))"];
+const PALETTE = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+const DASHES = [undefined, "5 3", "1 3", "5 3 1 3", "8 3 1 3", "8 3 1 3 1 3"];
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
-const colorOf = (series: LineChartSeries, index: number) => series.color ?? PALETTE[Math.min(index, PALETTE.length - 1)];
+const colorOf = (series: LineChartSeries, index: number, count: number) => series.color ?? (count === 1 ? "var(--chart-primary)" : PALETTE[index] ?? "var(--chart-other)");
+const dashOf = (series: LineChartSeries, index: number, count: number) => series.dashed === true ? "4 5" : series.dashed === false || count === 1 ? undefined : DASHES[index % DASHES.length];
 const clean = (value: number) => Number(value.toPrecision(12));
 
 /** Clean gridlines: the smallest step of 1, 2, 2.5, or 5 that covers the data in four rows or fewer, from zero unless the data dips below it. */
@@ -377,8 +379,8 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
 
   return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label} aria-busy={loading || undefined}>
     {showLegend && <div className={styles.legend} role="group" aria-label={`${label} series`}>
-      {series.map((line, at) => <button key={line.key} type="button" className={styles.toggle} aria-pressed={!hidden.includes(line.key)} onClick={() => toggle(line.key)} style={{ "--series": colorOf(line, at) } as CSSProperties}>
-        <span className={styles.swatch} data-dashed={line.dashed || undefined} aria-hidden="true" />
+      {series.map((line, at) => <button key={line.key} type="button" className={styles.toggle} aria-pressed={!hidden.includes(line.key)} onClick={() => toggle(line.key)} style={{ "--series": colorOf(line, at, series.length) } as CSSProperties}>
+        <svg className={styles.swatch} viewBox="0 0 14 10" aria-hidden="true" focusable="false"><line x1="0" y1="5" x2="14" y2="5" strokeDasharray={dashOf(line, at, series.length)} /></svg>
         <span className={styles.toggleLabel}>{line.label}</span>
       </button>)}
     </div>}
@@ -392,17 +394,17 @@ export function LineChart({ data, series, label, unit = "", height = 220, format
           <line className={styles.baseline} x1={0} x2="100%" y1={height - .5} y2={height - .5} />
           <line ref={crosshair} className={styles.crosshair} y1={TOP - 4} y2={height} />
           <g className={styles.series} clipPath={`url(#${uid}-draw)`}>
-            {series.map((line, at) => <g key={line.key} ref={node => { if (node) groups.current.set(line.key, node); else groups.current.delete(line.key); }} style={{ "--series": colorOf(line, at) } as CSSProperties}>
+            {series.map((line, at) => <g key={line.key} ref={node => { if (node) groups.current.set(line.key, node); else groups.current.delete(line.key); }} style={{ "--series": colorOf(line, at, series.length) } as CSSProperties}>
               {(line.area ?? at === 0) && <path ref={node => { if (node) areas.current.set(line.key, node); else areas.current.delete(line.key); }} className={styles.area} />}
-              <path ref={node => { if (node) lines.current.set(line.key, node); else lines.current.delete(line.key); }} className={styles.line} data-dashed={line.dashed || undefined} />
+              <path ref={node => { if (node) lines.current.set(line.key, node); else lines.current.delete(line.key); }} className={styles.line} data-dashed={line.dashed || undefined} strokeDasharray={dashOf(line, at, series.length)} />
             </g>)}
           </g>
-          {series.map((line, at) => <circle key={line.key} ref={node => { if (node) dots.current.set(line.key, node); else dots.current.delete(line.key); }} className={styles.dot} r={4} data-hidden={hidden.includes(line.key) || undefined} style={{ "--series": colorOf(line, at) } as CSSProperties} />)}
+          {series.map((line, at) => <circle key={line.key} ref={node => { if (node) dots.current.set(line.key, node); else dots.current.delete(line.key); }} className={styles.dot} r={4} data-hidden={hidden.includes(line.key) || undefined} style={{ "--series": colorOf(line, at, series.length) } as CSSProperties} />)}
         </svg>
         <motion.div ref={tip} className={styles.tooltip} style={{ x: tipX, y: tipY }} aria-hidden="true">
           <p className={styles.tipTitle}>{(reading ?? data[last])?.label ?? ""}</p>
-          {visible.map(line => <p key={line.key} className={styles.tipRow} style={{ "--series": colorOf(line, series.indexOf(line)) } as CSSProperties}>
-            <span className={styles.tipSwatch} data-dashed={line.dashed || undefined} />
+          {visible.map(line => <p key={line.key} className={styles.tipRow} style={{ "--series": colorOf(line, series.indexOf(line), series.length) } as CSSProperties}>
+            <svg className={styles.tipSwatch} viewBox="0 0 14 10" focusable="false"><line x1="0" y1="5" x2="14" y2="5" strokeDasharray={dashOf(line, series.indexOf(line), series.length)} /></svg>
             <span className={styles.tipName}>{line.label}</span>
             <span className={styles.tipValue}>{format((reading ?? data[last])?.values[line.key] ?? 0, line)}</span>
           </p>)}

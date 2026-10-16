@@ -5,6 +5,10 @@ import AuthPage from '@/auth/AuthPage'
 import Landing from '@/landing/Landing'
 import { useRoute } from '@/lib/router'
 import { ThemeProvider } from '@/theme/theme'
+import { configurationError } from '@/lib/supabase'
+import { Alert } from '@/components/arc/alert/alert'
+import { LoadBoundary } from '@/components/LoadBoundary'
+import { brand } from '@/brand/config'
 
 const Dashboard = lazy(() => import('@/dashboard/Dashboard'))
 
@@ -21,18 +25,28 @@ function Screen() {
 
   if (status === 'loading' && route !== '/') return <PageLoader label="Loading" />
   if (route === '/dashboard') {
-    return status === 'signed-in' ? <Suspense fallback={<PageLoader label="Loading your dashboard" />}><Dashboard /></Suspense> : null
+    return status === 'signed-in' ? <LoadBoundary label="Your dashboard"><Suspense fallback={<PageLoader label="Loading your dashboard" />}><Dashboard /></Suspense></LoadBoundary> : null
   }
-  if (route === '/sign-in' || route === '/sign-up') return <AuthPage mode={route === '/sign-up' ? 'sign-up' : 'sign-in'} go={go} />
+  if (route === '/sign-in' || route === '/sign-up' || route === '/forgot-password' || route === '/reset-password') return <AuthPage key={route} mode={route.slice(1) as 'sign-in' | 'sign-up' | 'forgot-password' | 'reset-password'} go={go} />
   return <Landing go={go} />
 }
 
 export default function App() {
+  useEffect(() => {
+    document.title = brand.name
+    document.querySelector('meta[name="description"]')?.setAttribute('content', brand.description)
+  }, [])
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <Screen />
-      </AuthProvider>
+      <LoadBoundary label={brand.name}>
+        {configurationError ? (
+          <main className="startup"><div className="startup__panel">
+            <h1>Check your project setup</h1>
+            <Alert tone="danger" title={configurationError} />
+            <p>Update your environment configuration and restart the development server. To use the demo, leave the project URL and public key empty.</p>
+          </div></main>
+        ) : <AuthProvider><Screen /></AuthProvider>}
+      </LoadBoundary>
     </ThemeProvider>
   )
 }

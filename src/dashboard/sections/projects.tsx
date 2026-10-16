@@ -16,6 +16,7 @@ import type { Project, ProjectStatus } from '@/data/types'
 import { dateLabel, money, number } from '../format'
 import type { SectionProps } from '../types'
 import { markStep } from '../checklist'
+import { storageWarning } from '@/data/browser-storage'
 import styles from './sections.module.css'
 
 const tone: Record<ProjectStatus, BadgeTone> = { active: 'success', paused: 'warning', archived: 'neutral' }
@@ -27,8 +28,9 @@ type Draft = { id: string | null; name: string; owner: string; status: ProjectSt
 
 const blank = (owner: string): Draft => ({ id: null, name: '', owner, status: 'active' })
 
-export default function Section({ data }: SectionProps) {
-  const { projects, adapter, loading, error, reload } = data
+export default function Section({ data, go }: SectionProps) {
+  const { projects, adapter, loading, reload } = data
+  const error = data.errors.projects
   const { toast } = useToastStack()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('all')
@@ -60,6 +62,11 @@ export default function Section({ data }: SectionProps) {
     },
   ]
 
+  function closeDraft() {
+    setDraft(null)
+    if (new URLSearchParams(window.location.search).get('view') === 'new') go('projects')
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault()
     if (!draft || busy) return
@@ -70,8 +77,8 @@ export default function Section({ data }: SectionProps) {
       const input = { name: draft.name.trim(), owner: draft.owner.trim() || 'Unassigned', status: draft.status }
       if (draft.id) await adapter.updateProject(draft.id, input)
       else { await adapter.createProject(input); markStep('created') }
-      toast({ type: 'success', title: draft.id ? 'Project saved' : 'Project created', description: input.name })
-      setDraft(null)
+      toast({ type: 'success', title: draft.id ? 'Project saved' : 'Project created', description: adapter.mode === 'demo' ? storageWarning() || input.name : input.name })
+      closeDraft()
       reload()
     } catch (failure) {
       setProblem(failure instanceof Error ? failure.message : 'The project could not be saved.')
@@ -103,7 +110,7 @@ export default function Section({ data }: SectionProps) {
     <div className="ad-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Projects</h1>{create}</header>
       <div className={`ad-c-12 ${styles.panel}`}>
-        {error ? <Alert tone="danger" title="Projects could not be loaded"><Button size="sm" variant="ghost" onClick={reload}>Try again</Button></Alert> : null}
+        {error ? <Alert tone="danger" title="Projects could not be loaded"><span>{error}</span>{' '}<Button size="sm" variant="ghost" loading={data.refreshing} onClick={reload}>Try again</Button></Alert> : null}
         {projects.length === 0 ? (
           error ? null : <EmptyState title="No projects yet" description="Projects you create show up here." action={<Button size="sm" variant="ghost" onClick={() => setDraft(blank(''))}>Create a project</Button>} />
         ) : (
@@ -121,7 +128,7 @@ export default function Section({ data }: SectionProps) {
         )}
       </div>
 
-      <Dialog open={draft !== null} onOpenChange={(open) => { if (!open) setDraft(null) }}>
+      <Dialog open={draft !== null} onOpenChange={(open) => { if (!open) closeDraft() }}>
         <DialogContent title={draft?.id ? 'Edit project' : 'New project'} description="Name it, say who owns it and set its status.">
           {draft ? (
             <form className={styles.form} onSubmit={save}>
@@ -130,7 +137,7 @@ export default function Section({ data }: SectionProps) {
               <Input label="Owner" value={draft.owner} onChange={(event) => setDraft({ ...draft, owner: event.target.value })} />
               <Select label="Status" value={draft.status} onValueChange={(value) => setDraft({ ...draft, status: value as ProjectStatus })} options={statusOptions} />
               <div className={styles.actions}>
-                <Button type="button" variant="ghost" onClick={() => setDraft(null)}>Cancel</Button>
+                <Button type="button" variant="ghost" onClick={closeDraft}>Cancel</Button>
                 <Button type="submit" variant="primary" loading={busy}>{draft.id ? 'Save' : 'Create project'}</Button>
               </div>
             </form>

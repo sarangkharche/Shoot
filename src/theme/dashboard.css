@@ -223,10 +223,9 @@ html[data-theme="dark"].arcdash-app {
 .arcdash img:not([src*="/brand/"]) { outline: 1px solid rgb(0 0 0 / .1); outline-offset: -1px; }
 html[data-theme="dark"] .arcdash img:not([src*="/brand/"]) { outline-color: rgb(255 255 255 / .1); }
 
-/* Controls and chips are outlined: a hairline and no fill. Hover tints lightly; keyboard focus and open states draw the accent.
-   Buttons keep their solid fill, and overlay surfaces keep theirs so menus and popovers stay readable. */
-html.arcdash-app :is([class*="_input_"], [class*="_trigger_"]:not([role="tab"], [aria-haspopup="menu"]), [class*="_control_"], [class*="_shell_"], [class*="_listShell_"], [class*="_track_"], [class*="_chip_"]) {
-  border: 1px solid var(--border) !important; box-shadow: none !important; background-color: transparent;
+/* Essential field boundaries use the control role. Decorative separators stay quiet. */
+html.arcdash-app :is([class*="_input_"], [class*="_trigger_"]:not([role="tab"], [aria-haspopup="menu"]), [class*="_control_"], [class*="_shell_"], [class*="_listShell_"]) {
+  border: 1px solid var(--control-border) !important; box-shadow: none !important; background-color: transparent;
 }
 html.arcdash-app :is([class*="_surface_"], button[class*="_secondary_"], button[class*="_danger_"]) {
   border-color: transparent !important; box-shadow: none !important; background-color: var(--surface-muted);
@@ -242,16 +241,15 @@ html.arcdash-app [class*="_root_"][role="group"] > [class*="_track_"] { border-c
 /* A segmented control is outlined as one piece. */
 html.arcdash-app [class*="_root_"][role="group"]:has(> [class*="_track_"]) { background-color: transparent !important; border: 1px solid var(--border) !important; border-radius: var(--radius-control); }
 html.arcdash-app :is([class*="_input_"], [class*="_trigger_"]:not([role="tab"], [aria-haspopup="menu"]), [class*="_control_"], [class*="_shell_"], [class*="_chip_"]):hover:not(:disabled) { background-color: color-mix(in oklab, var(--foreground) 5%, transparent); }
-html.arcdash-app :is([class*="_input_"], [class*="_trigger_"], [class*="_control_"], [class*="_shell_"]):is(:focus-visible, :focus-within, [aria-expanded="true"], [data-state="open"]) { box-shadow: 0 0 0 2px var(--accent) !important; }
+html.arcdash-app :is(input, textarea, [role="combobox"])[aria-invalid="true"], html.arcdash-app [class*="_shell_"]:has([aria-invalid="true"]) { border-color: var(--danger) !important; }
 /* The chosen pill inside tabs and segmented controls carries a hairline, so the set choice still reads without a fill. */
-html.arcdash-app [class*="_selection_"] { border-color: transparent !important; box-shadow: inset 0 0 0 1px var(--border) !important; background-color: transparent; }
+html.arcdash-app [class*="_selection_"] { border-color: transparent !important; box-shadow: inset 0 0 0 1px var(--control-border-on) !important; background-color: transparent; }
 /* Badges keep their tint and lose the outline. */
 html.arcdash-app [class*="_badge_"] { border-color: transparent !important; }
 /* Overlays: menus, popovers and dialogs sit on a shadow, not a border. */
 html.arcdash-app :is([class*="_menu_"], [class*="_popover_"], [role="dialog"], [role="menu"], [role="listbox"]) { border-color: transparent !important; box-shadow: var(--ad-overlay) !important; }
 /* Where a control only wraps a trigger (multi-select), the trigger takes the ring and the wrapper stays bare. */
 html.arcdash-app [class*="_control_"]:has(> [class*="_trigger_"]) { box-shadow: none !important; background-color: transparent; }
-html.arcdash-app [class*="_control_"] > [class*="_trigger_"]:is(:focus-visible, [aria-expanded="true"], [data-state="open"]) { box-shadow: 0 0 0 2px var(--accent) !important; }
 
 /* Two tones, as in the palette: the navigation sits on the ground, the content on the panel. */
 .arcdash__nav { background: var(--background); border-right-color: var(--border); }
@@ -262,7 +260,7 @@ html.arcdash-app [class*="_control_"] > [class*="_trigger_"]:is(:focus-visible, 
 .arcdash__tools button[aria-label^="Notifications"] svg { width: 16px; height: 16px; }
 .arcdash__tools button[aria-label^="Notifications"] [class*="_badge_"] { top: -3px; right: -3px; min-width: 16px; height: 16px; padding: 0 4px; border-width: 2px; border-color: var(--background); font-size: 11px; font-weight: var(--ad-w-ui); }
 
-/* Top-bar icon buttons carry no ring at all, only a fill on hover. The control-ring rule above is !important, so this one is too. */
+/* Resting top bar controls stay quiet. Keyboard outlines come from the maintained theme. */
 html.arcdash-app .arcdash__tools :is(button, [class*="_trigger_"], [class*="themeSwitch"]) { box-shadow: none !important; border-color: transparent !important; background: transparent; }
 html.arcdash-app .arcdash__tools :is(button, [class*="_trigger_"]):hover:not(:disabled) { box-shadow: none !important; background: var(--surface-muted); }
 
@@ -276,7 +274,7 @@ html.arcdash-app td [class*="_trigger_"] { border: 0 !important; }
 html.arcdash-app td [class*="_triggerIcon_"] { border: 0 !important; box-shadow: none !important; background: transparent !important; }
 /* The wrapper around a row's actions button gets the overlay shadow from the menu rule; it is not a menu, so it stays bare. */
 html.arcdash-app td > [class*="_menu_"] { box-shadow: none !important; }
-/* Nothing in the top bar draws a ring or an outline except the bell's count, which keeps a page-coloured edge. */
+/* The bell count keeps a page coloured edge while controls retain their keyboard outline. */
 html.arcdash-app .arcdash__tools *:not([class*="_badge_"]) { box-shadow: none !important; }
 html.arcdash-app .arcdash__tools [class*="_avatar_"], html.arcdash-app .arcdash__tools [class*="_trigger_"] > * { border-color: transparent !important; }
 html.arcdash-app .arcdash__tools :is(span, div, button):not([class*="_badge_"]) { border: 0 !important; }
@@ -288,7 +286,6 @@ html.arcdash-app [class*="_root_"][role="group"] { border-color: transparent !im
 /* One ring per control. When a field is built from nested parts (number field, search, select), only the outer one draws the focus ring. */
 html.arcdash-app :is([class*="_control_"], [class*="_trigger_"], [class*="_shell_"], [class*="_input_"], [class*="_listShell_"], [class*="_group_"], [class*="_number_"], [class*="_value_"]) :is(input, textarea, button, [class*="_control_"], [class*="_trigger_"], [class*="_shell_"], [class*="_input_"], [class*="_number_"]) { box-shadow: none !important; }
 /* Number fields (price, capacity): the rounded control around the digits draws the single focus ring, never the digits or their wrapper. */
-html.arcdash-app [class*="_control_"]:has([class*="_number_"]):focus-within { box-shadow: 0 0 0 2px var(--accent) !important; }
 html.arcdash-app [class*="_control_"] [class*="_amountWrap_"]:focus-within, html.arcdash-app [class*="_control_"] [class*="_valueWrap_"]:focus-within { box-shadow: none !important; }
 
 /* The lockup starts on the same left edge as the icons below it. */
@@ -299,8 +296,7 @@ html.arcdash-app [class*="_control_"] [class*="_amountWrap_"]:focus-within, html
 @keyframes ad-reveal { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .arcdash__reveal { animation: none; } }
 
-/* Keyboard focus. Arc clears the browser outline, so every control that does not draw its own ring gets one here. */
-html.arcdash-on :is(a, button, summary, [role="tab"], [role="menuitem"], [role="option"], [tabindex]:not([tabindex="-1"])):focus-visible { box-shadow: 0 0 0 2px var(--accent) !important; }
+/* The maintained theme supplies the keyboard fallback before dashboard code is loaded. */
 .arcdash__skip { position: absolute; z-index: 50; top: 8px; left: 8px; padding: 8px 14px; border-radius: 999px; background: var(--foreground); color: var(--background); font-size: 13px; text-decoration: none; transform: translateY(-200%); }
 .arcdash__skip:focus-visible { transform: none; }
 
@@ -312,3 +308,8 @@ html.arcdash-on :is(a, button, summary, [role="tab"], [role="menuitem"], [role="
 @keyframes ad-rise { from { opacity: 0; transform: translateY(6px); } }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: var(--ease-standard, ease); }
 @media (prefers-reduced-motion: reduce) { .arcdash__reveal [class*="_stat_"] { animation: none; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; } }
+
+@media (forced-colors: active) {
+  html.arcdash-app :is([class*="_popover_"], [role="dialog"], [role="menu"], [role="listbox"]) { border: 1px solid CanvasText !important; box-shadow: none !important; }
+  html.arcdash-app [class*="_selection_"] { border: 1px solid Highlight !important; box-shadow: none !important; }
+}
