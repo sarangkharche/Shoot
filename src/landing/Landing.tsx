@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { BarChart3, FolderKanban, LayoutDashboard, Settings as SettingsIcon, Users, type LucideIcon } from 'lucide-react'
+import { BarChart3, FolderKanban, KeyRound, LayoutDashboard, Palette, Settings as SettingsIcon, Timer, Users, type LucideIcon } from 'lucide-react'
 import { Badge } from '@/components/arc/badge/badge'
 import { Button } from '@/components/arc/button/button'
 import { CodeBlock } from '@/components/arc/code-block/code-block'
@@ -21,6 +21,14 @@ const nav: Array<{ icon: LucideIcon; label: string; active?: boolean }> = [
   { icon: LayoutDashboard, label: 'Overview', active: true }, { icon: FolderKanban, label: 'Projects' }, { icon: BarChart3, label: 'Analytics' },
   { icon: Users, label: 'Team' }, { icon: SettingsIcon, label: 'Settings' },
 ]
+
+const benefits: Array<{ icon: LucideIcon; title: string; body: string }> = [
+  { icon: Timer, title: 'Runs in a minute', body: 'Clone, install, run. No keys needed.' },
+  { icon: KeyRound, title: 'Real sign-in', body: 'Connect your Supabase project with two keys.' },
+  { icon: Palette, title: 'Yours to change', body: 'One file for colours. One adapter for data.' },
+]
+
+const included = ['Overview', 'Projects', 'Analytics', 'Team', 'Settings', 'Sign-in and sign-up', 'Light and dark', 'Phone ready']
 
 /** A small, live picture of the dashboard. */
 function Preview() {
@@ -85,10 +93,11 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
 
       <main>
         <section className="landing__hero">
-          <h1>The dashboard starter kit.</h1>
-          <p>Clone it, run it, make it yours.</p>
+          <h1>Ship your dashboard this week.</h1>
+          <p>Sign-in, charts, tables and demo data, ready to run.</p>
           <div className="landing__cta">
             <Button size="lg" variant="primary" onClick={start}>{signedIn ? 'Open dashboard' : 'Open the demo'}</Button>
+            <Button size="lg" variant="ghost" onClick={() => document.getElementById('quickstart')?.scrollIntoView({ behavior: 'smooth' })}>Get the code</Button>
           </div>
           <div className="landing__clone">
             <code>{cloneCommand}</code>
@@ -97,6 +106,22 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
         </section>
 
         <section className="landing__preview" aria-label="Dashboard preview"><Preview /></section>
+
+        <section className="landing__section">
+          <h2>Start with everything done.</h2>
+          <ul className="landing__benefits">
+            {benefits.map(({ icon: Icon, title, body }) => (
+              <li key={title}>
+                <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ul>
+          <ul className="landing__chips" aria-label="What is included">
+            {included.map((name) => <li key={name}>{name}</li>)}
+          </ul>
+        </section>
 
         <section id="quickstart" className="landing__section">
           <h2>Get going</h2>
@@ -114,6 +139,11 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
               <CodeBlock language="bash" filename="terminal" code={'npx supabase link\nnpx supabase db push'} />
             </li>
           </ol>
+        </section>
+
+        <section className="landing__closing">
+          <h2>Start with the demo.</h2>
+          <Button size="lg" variant="primary" onClick={start}>{signedIn ? 'Open dashboard' : 'Open the demo'}</Button>
         </section>
       </main>
 

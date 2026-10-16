@@ -71,3 +71,15 @@ html { scroll-behavior: smooth; }
 .landing__footEnd { margin-left: auto; }
 @media (max-width: 639px) { .landing__footEnd { margin-left: 0; } }
 
+
+.landing__benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+.landing__benefits li { display: grid; gap: 6px; align-content: start; }
+.landing__benefits svg { margin-bottom: 6px; color: var(--text-secondary); }
+.landing__benefits h3 { font-size: 17px; font-weight: 500; }
+.landing__benefits p { font-size: 15px; }
+.landing__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.landing__chips li { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--surface-muted); color: var(--foreground); font-size: 13px; }
+
+/* The closing call to action: a panel on the page ground, one step lighter, like the dashboard's content panel. */
+.landing__closing { display: grid; justify-items: center; gap: 24px; width: min(100% - 32px, 1080px); margin: clamp(24px, 4vw, 48px) auto 0; padding: clamp(48px, 8vw, 88px) 24px; border-radius: 28px; background: var(--surface); box-shadow: 0 0 0 1px var(--border); text-align: center; }
+.landing__closing h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; }
