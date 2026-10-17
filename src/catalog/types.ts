@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 
-export type GalleryGroup = 'Foundations' | 'Actions' | 'Inputs' | 'Navigation' | 'Feedback' | 'Data display' | 'Overlays' | 'Layout'
+export type GalleryGroup = 'Foundations' | 'Actions' | 'Inputs' | 'Navigation' | 'Feedback' | 'AI Native' | 'Data display' | 'Overlays' | 'Layout'
 
 export interface GalleryEntry {
   id: string

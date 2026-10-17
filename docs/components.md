@@ -38,6 +38,12 @@ The caller owns task state and operations. The component never advances a task o
 
 Rows inherit Shoot's theme, type and motion tokens. Labels wrap and compact rows reorganise within their available container width. Closed details are removed from keyboard and accessibility navigation. Keep status words visible so colour is never the only signal.
 
+## AI Native
+
+`PromptComposer`, `Conversation` and `ToolActivity` are controlled interface components. They use the same Arc controls, type and theme as the rest of Shoot. Their [API and examples](ai-components.md) explain draft ownership, message states and progress callbacks.
+
+The gallery's AI Native tab groups all three components. It shows local sample interactions for sending, stopping, attachments, streaming and retry. Those examples never contact a model, upload a file or execute a tool. A consuming application owns requests, cancellation, persistence and confirmed results.
+
 ## Optional inventory
 
 Card, checkbox, multi select, number field, pagination, password strength, progress, scroll area and textarea components are included for extension. They are not all used by the default dashboard. Keeping their source does not mean the production app imports them.

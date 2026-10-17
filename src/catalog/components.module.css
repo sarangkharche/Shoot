@@ -18,7 +18,8 @@
 .currentRow { position: absolute; z-index: -1; inset: 0; border-radius: var(--radius-control); background: var(--surface-muted); pointer-events: none; }
 .content { min-width: 0; overflow: auto; overscroll-behavior-y: contain; scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; }
 .frame { max-width: 1104px; margin: auto; padding: 40px 32px 64px; }
-.intro { display: flex; align-items: start; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
+.intro { display: flex; flex-direction: column; align-items: start; gap: 16px; margin-bottom: 32px; }
+.frame > .panel { margin-top: 0; }
 .intro h1 { margin-bottom: 8px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
 .intro p { color: var(--text-secondary); max-width: 65ch; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 40px 24px; }

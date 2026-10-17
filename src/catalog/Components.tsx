@@ -4,6 +4,7 @@ import { Menu, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
 import { SearchField } from '@/components/arc/search-field/search-field'
 import { ThemeSwitch } from '@/components/arc/theme-switch/theme-switch'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/arc/tabs/tabs'
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/arc/drawer/drawer'
 import { motionTokens } from '@/components/arc/motion-tokens'
 import { Wordmark } from '@/brand/brand'
@@ -20,6 +21,7 @@ export default function Components({ go }: { go: (to: Route) => void }) {
   const { theme, setTheme } = useTheme()
   const reduced = useReducedMotionPreference()
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('all')
   const deferredQuery = useDeferredValue(query)
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
@@ -29,8 +31,8 @@ export default function Components({ go }: { go: (to: Route) => void }) {
   const contentFade = useRef<Animation | null>(null)
   const filtered = useMemo(() => {
     const search = deferredQuery.trim().toLowerCase()
-    return galleryEntries.filter(entry => `${entry.title} ${entry.group} ${entry.description}`.toLowerCase().includes(search))
-  }, [deferredQuery])
+    return galleryEntries.filter(entry => (category === 'all' || entry.group === 'AI Native') && `${entry.title} ${entry.group} ${entry.description}`.toLowerCase().includes(search))
+  }, [deferredQuery, category])
   const componentCount = galleryEntries.filter(entry => entry.group !== 'Foundations').length
 
   useEffect(() => {
@@ -64,7 +66,11 @@ export default function Components({ go }: { go: (to: Route) => void }) {
     const restore = (initial: boolean) => {
       let id = ''
       try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
-      if (galleryEntries.some(entry => entry.id === id)) { setQuery(''); setRestoreTarget({ id, initial }) }
+      const entry = galleryEntries.find(entry => entry.id === id)
+      if (entry) {
+        if (entry.group !== 'AI Native') setCategory('all')
+        setQuery(''); setRestoreTarget({ id, initial })
+      }
     }
     void document.fonts.ready.then(() => {
       // Initial anchor positioning must not interrupt someone already using a preview.
@@ -107,6 +113,13 @@ export default function Components({ go }: { go: (to: Route) => void }) {
     content.current?.scrollTo({ top: 0, behavior: 'instant' })
   }
 
+  function changeCategory(value: string) {
+    contentFade.current?.cancel()
+    setCategory(value)
+    setQuery('')
+    content.current?.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
   function select(event: MouseEvent<HTMLAnchorElement>, id: string, mobile: boolean) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -137,18 +150,21 @@ export default function Components({ go }: { go: (to: Route) => void }) {
         <ThemeSwitch theme={theme} onThemeChange={setTheme} iconOnly label="Theme" />
       </div>
     </header>
-    <div className={styles.workspace}>
+    <Tabs value={category} onValueChange={changeCategory} className={styles.workspace}>
       <motion.aside layoutScroll className={styles.sidebar}>{navigation(false)}</motion.aside>
       <main ref={content} id="gallery-main" tabIndex={-1} className={styles.content} aria-busy={query !== deferredQuery || undefined}>
         <div className={styles.frame}>
           <div className={styles.intro}>
             <div><h1>Components</h1><p>{componentCount} components and {galleryEntries.length - componentCount} foundations, in the current Shoot design.</p></div>
+            <TabsList aria-label="Component categories"><TabsTrigger value="all">All components</TabsTrigger><TabsTrigger value="ai">AI Native</TabsTrigger></TabsList>
           </div>
+          <TabsContent value={category} forceMount className={styles.panel}>
           {deferredQuery.trim() ? <p className={styles.results} role="status">{filtered.length} {filtered.length === 1 ? 'result' : 'results'} for “{deferredQuery.trim()}”</p> : null}
           {filtered.length ? <div className={styles.grid}>{filtered.map(entry => <ComponentExample key={entry.id} entry={entry} />)}</div> : <div className={styles.empty}><h2>No matching components</h2><p>Try a different name or clear the search.</p><Button size="sm" variant="secondary" onClick={() => search('')}>Clear search</Button></div>}
+          </TabsContent>
         </div>
       </main>
-    </div>
+    </Tabs>
   </motion.div>
 }
 

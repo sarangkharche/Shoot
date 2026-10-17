@@ -20,6 +20,8 @@ import { LineChart } from '../../src/components/arc/line-chart/line-chart'
 import { DonutChart } from '../../src/components/arc/donut-chart/donut-chart'
 import { SortableDataTable } from '../../src/components/arc/sortable-data-table/sortable-data-table'
 import { TaskRows, type TaskStatus } from '../../src/components/arc/task-rows/task-rows'
+import { PromptComposer } from '../../src/components/arc/prompt-composer/prompt-composer'
+import { Conversation } from '../../src/components/arc/conversation/conversation'
 import { composite, contrastRatio, passesContrast } from '../../scripts/lib/contrast.mjs'
 
 type Color = [number, number, number, number]
@@ -50,6 +52,21 @@ function TaskRowsExample() {
       },
     ]} />
     <Button size="sm" onClick={() => setStatus('completed')}>Complete example task</Button>
+  </section>
+}
+
+function AIExample() {
+  const [draft, setDraft] = useState('')
+  const [files, setFiles] = useState<File[]>([new File(['Sample'], 'sample-notes.txt', { type: 'text/plain' })])
+  return <section id="ai-components">
+    <PromptComposer label="Sample prompt" value={draft} onValueChange={setDraft} onSubmit={() => {}} attachments={files} onAttachmentsChange={setFiles} />
+    <Conversation label="Sample conversation" messages={[
+      { id: 'question', role: 'user', content: 'Summarise these sample notes.' },
+      { id: 'answer', role: 'assistant', content: 'The sample notes are ready to review.' },
+      { id: 'stream', role: 'assistant', content: 'Preparing a sample summary.', status: 'streaming' },
+      { id: 'stopped', role: 'assistant', content: 'The partial sample is retained.', status: 'stopped' },
+      { id: 'error', role: 'assistant', content: '', status: 'error', error: 'The sample response could not finish.' },
+    ]} onRetry={() => {}} />
   </section>
 }
 
@@ -94,6 +111,7 @@ function PaletteFixture() {
       <Progress id="progress" value={60} label="Sample progress" showValue />
       <Progress id="progress-complete" value={100} label="Sample complete" showValue />
       <TaskRowsExample />
+      <AIExample />
       <div id="selected-table"><SortableDataTable rows={[{ id: 'one', name: 'First project', status: 'Active' }, { id: 'two', name: 'Second project', status: 'Paused' }]} columns={[{ key: 'name', label: 'Name' }, { key: 'status', label: 'Status' }]} rowKey="id" selectable defaultSelectedKeys={['one']} caption="Selectable sample projects" /></div>
       <div id="bar-chart"><BarChart label="Sample visits" period="Four days" height={140} data={periods.map((label, index) => ({ key: label, label, axisLabel: label, value: [16, 24, 18, 32][index] }))} /></div>
       <div id="line-chart"><LineChart label="Sample trends" height={140} series={[{ key: 'a', label: 'Current' }, { key: 'b', label: 'Previous', dashed: true, color: 'var(--chart-other)' }, { key: 'c', label: 'Target' }]} data={periods.map((label, index) => ({ key: label, label, axisLabel: label, values: { a: [12, 22, 16, 30][index], b: [9, 15, 20, 24][index], c: [20, 20, 20, 20][index] } }))} /></div>
@@ -192,6 +210,17 @@ function collect(state = 'normal', scope = 'all'): Pair[] {
     }
   }
   const included = (id: string) => scope === 'all' || scope === id
+  if (included('ai-components')) {
+    const section = required('#ai-components')
+    const input = required('textarea', section)
+    add('ai-composer/text', input)
+    add('ai-composer/placeholder', input, 'color', 4.5, undefined, '::placeholder')
+    border('ai-composer/boundary', input)
+    focus('ai-composer', input)
+    const text = section.querySelectorAll('label, [class*="_hint_"], [class*="_filename_"], [class*="_name_"], [class*="_content_"], [class*="_state_"], [class*="_error_"]')
+    for (const [index, element] of [...text].entries()) add(`ai/text-${index + 1}`, element)
+    for (const [index, button] of [...section.querySelectorAll('button:not(:disabled)')].entries()) add(`ai/action-${index + 1}`, button)
+  }
   for (const id of ['primary', 'secondary', 'ghost', 'danger', 'normal-input', 'invalid-input', 'invalid-textarea', 'select', 'select-empty', 'tab-one', 'tab-two']) {
     if (!included(id)) continue
     const element = required(`#${id}`)
