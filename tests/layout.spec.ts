@@ -7,11 +7,11 @@ async function openDemo(page: Page) {
 }
 
 for (const width of [320, 390, 768, 1024, 1440]) {
-  test(`pages stay readable at ${width}px in both themes`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
-    const errors: string[] = []
-    page.on('pageerror', error => errors.push(error.message))
-    for (const theme of ['light', 'dark']) {
+  for (const theme of ['light', 'dark']) {
+    test(`pages stay readable at ${width}px in ${theme} theme`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
       await page.goto('/')
       await page.evaluate(value => { localStorage.setItem('shoot-theme', value); localStorage.removeItem('shoot-demo-user') }, theme)
       for (const route of ['/', '/sign-in', '/sign-up']) {
@@ -33,9 +33,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
           expect(await cells.first().evaluate(element => getComputedStyle(element).whiteSpace)).toBe('nowrap')
         }
       }
-    }
-    expect(errors).toEqual([])
-  })
+      expect(errors).toEqual([])
+    })
+  }
 }
 
 for (const width of [390, 1280]) {

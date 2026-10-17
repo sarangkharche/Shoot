@@ -164,11 +164,11 @@ test('desktop split and collapse state survive a trip through the phone shell', 
 })
 
 for (const width of [320, 390, 768, 1024, 1440]) {
-  test(`account recovery and all settings views fit ${width}px in both themes`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
-    const errors: string[] = []
-    page.on('pageerror', error => errors.push(error.message))
-    for (const theme of ['light', 'dark']) {
+  for (const theme of ['light', 'dark']) {
+    test(`account recovery and all settings views fit ${width}px in ${theme} theme`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      const errors: string[] = []
+      page.on('pageerror', error => errors.push(error.message))
       await page.goto('/')
       await page.evaluate(theme => { localStorage.removeItem('shoot-demo-user'); localStorage.setItem('shoot-theme', theme) }, theme)
       for (const path of ['/sign-in', '/sign-up', '/forgot-password', '/reset-password']) {
@@ -188,9 +188,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         expect(await page.locator('#shoot-content').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
         if ([390, 768, 1440].includes(width) && view === 'appearance') await page.screenshot({ path: `.playwright-cli/craft/appearance-${width}-${theme}.png`, animations: 'disabled' })
       }
-    }
-    expect(errors).toEqual([])
-  })
+      expect(errors).toEqual([])
+    })
+  }
 }
 
 test('key tasks remain available with text spacing overrides and 200 percent CSS enlargement', async ({ page }) => {
