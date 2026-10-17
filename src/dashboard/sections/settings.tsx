@@ -61,7 +61,8 @@ function Settings({ data, go }: SectionProps) {
       const profile = await data.adapter.saveProfile({ displayName: name.trim(), company: company.trim(), contactEmail: contact.trim() })
       data.setProfile(profile)
       setDirty(false)
-      toast({ type: 'success', title: 'Profile saved', description: demo ? storageWarning() || undefined : undefined })
+      const warning = demo ? storageWarning() : ''
+      toast({ id: 'profile-save', type: warning ? 'warning' : 'success', title: warning ? 'Profile saved for this visit' : 'Profile saved', description: warning || undefined })
     } catch (failure) {
       setProfileError(failure instanceof Error ? failure.message : 'The profile could not be saved.')
     } finally {
@@ -80,7 +81,7 @@ function Settings({ data, go }: SectionProps) {
       await updatePassword(password)
       setPassword('')
       setConfirm('')
-      toast({ type: 'success', title: 'Password changed' })
+      toast({ id: 'password-change', type: 'success', title: 'Password changed' })
     } catch (failure) {
       setPasswordError(failure instanceof Error ? failure.message : 'The password could not be changed.')
     } finally {
@@ -108,9 +109,9 @@ function Settings({ data, go }: SectionProps) {
         <TabsContent value="profile">
           {data.errors.profile ? <LoadError data={data} what="Your profile" error={data.errors.profile} /> : <form data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`} onSubmit={saveProfile}>
             {profileError ? <Alert tone="danger" title={profileError} /> : null}
-            <Input label="Name" value={name} onChange={(event) => { setName(event.target.value); setDirty(true) }} />
-            <Input label="Company" value={company} onChange={(event) => { setCompany(event.target.value); setDirty(true) }} />
-            <Input label="Contact email" type="email" value={contact} description="This is a profile contact address. Your sign in email stays the same." onChange={(event) => { setContact(event.target.value); setDirty(true) }} />
+            <Input label="Name" value={name} disabled={saving} onChange={(event) => { setName(event.target.value); setDirty(true) }} />
+            <Input label="Company" value={company} disabled={saving} onChange={(event) => { setCompany(event.target.value); setDirty(true) }} />
+            <Input label="Contact email" type="email" value={contact} disabled={saving} description="This is a profile contact address. Your sign in email stays the same." onChange={(event) => { setContact(event.target.value); setDirty(true) }} />
             <div className={styles.actions}><Button type="submit" variant="primary" loading={saving}>Save profile</Button></div>
           </form>}
         </TabsContent>
@@ -119,19 +120,19 @@ function Settings({ data, go }: SectionProps) {
           <form className={`${styles.panel} ${styles.form} ${styles.formNarrow}`} onSubmit={changePassword}>
             {demo ? <Alert tone="info" title="Demo mode">There is no password to change in the demo.</Alert> : null}
             {passwordError ? <Alert tone="danger" title={passwordError} /> : null}
-            <PasswordField label="New password" autoComplete="new-password" disabled={demo} value={password} onChange={(event) => setPassword(event.target.value)} />
-            <PasswordField label="Confirm password" autoComplete="new-password" disabled={demo} value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+            <PasswordField label="New password" autoComplete="new-password" disabled={demo || changing} value={password} onChange={(event) => setPassword(event.target.value)} />
+            <PasswordField label="Confirm password" autoComplete="new-password" disabled={demo || changing} value={confirm} onChange={(event) => setConfirm(event.target.value)} />
             <div className={styles.actions}><Button type="submit" variant="primary" loading={changing} disabled={demo}>Change password</Button></div>
           </form>
         </TabsContent>
 
         <TabsContent value="appearance">
           <div className={`${styles.panel} ${styles.formNarrow}`}>
-            <div className={styles.form}>
+            <div className={styles.preferenceGroup}>
               <h2>Theme</h2>
               <ThemeSwitch theme={theme} onThemeChange={setTheme} label="Theme" />
             </div>
-            <div className={styles.form}>
+            <div className={styles.preferenceGroup}>
               <h2>Accent</h2>
               <div className={styles.swatches} role="group" aria-label="Accent colour">
                 {accents.map((option) => (
@@ -142,9 +143,9 @@ function Settings({ data, go }: SectionProps) {
               </div>
             </div>
             {demo ? (
-              <div className={styles.form}>
+              <div className={styles.preferenceGroup}>
                 <h2>Demo data</h2>
-                <p className={styles.muted}>Demo edits stay in this browser when storage is available.</p>
+                <p className={`${styles.muted} ${styles.preferenceCopy}`}>Demo edits stay in this browser when storage is available.</p>
                 <div className={styles.actions} style={{ justifyContent: 'flex-start' }}>
                   <Button variant="ghost" loading={data.refreshing} onClick={() => { resetDemoData(); resetChecklist(); setDemoFailure(false); setFailing(false); data.reload(); toast({ type: 'success', title: 'Demo data reset' }) }}>Reset demo data</Button>
                   <Button variant="ghost" loading={data.refreshing} onClick={() => { const next = !failing; setDemoFailure(next); setFailing(next); data.reload() }}>{failing ? 'Stop the simulated outage' : 'Simulate a failed load'}</Button>
@@ -156,7 +157,7 @@ function Settings({ data, go }: SectionProps) {
 
         <TabsContent value="support">
           <div className={styles.panel}>
-            <p className={styles.muted}>Get help with anything you need.</p>
+            <p className={`${styles.muted} ${styles.preferenceCopy}`}>Get help with anything you need.</p>
             <div className={styles.help}>
               <section className={styles.helpCard}>
                 <h2><BookOpen size={18} strokeWidth={1.6} aria-hidden="true" />Documentation</h2>

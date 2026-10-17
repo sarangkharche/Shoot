@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { UserPlus } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Avatar } from '@/components/arc/avatar/avatar'
@@ -32,6 +32,11 @@ export default function Section({ data, go }: SectionProps) {
   const [role, setRole] = useState<MemberRole>('member')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
+  const requestedMember = new URLSearchParams(window.location.search).get('view') === 'invite'
+  useEffect(() => {
+    setOpen(requestedMember)
+    if (requestedMember) setProblem('')
+  }, [requestedMember])
 
   const columns: DataColumn<Row>[] = [
     { key: 'name', label: 'Person', render: (_value, row) => <span className={styles.who}><Avatar name={row.name} size="sm" /><span><span>{row.name}</span><small className={styles.muted}>{row.email}</small></span></span> },
@@ -53,7 +58,8 @@ export default function Section({ data, go }: SectionProps) {
     try {
       await adapter.inviteMember(email.trim(), role)
       markStep('invited')
-      toast({ type: 'success', title: 'Sample member added', description: storageWarning() || 'No email was sent. This only changes the sample list.' })
+      const warning = storageWarning()
+      toast({ id: 'sample-member-add', type: warning ? 'warning' : 'success', title: 'Sample member added', description: warning || 'No email was sent. This only changes the sample list.' })
       closeSampleMember()
       setEmail('')
       reload()

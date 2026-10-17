@@ -74,19 +74,18 @@ const enter = [...motionTokens.ease.enter] as [number, number, number, number];
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
 const exitEase = [0.4, 0, 1, 1] as [number, number, number, number];
 
-/** The panel grows out of the trigger on a critically damped spring; rows follow a beat later. Closing is a short fade. */
+/** Content arrives with the panel. Opacity leads the movement and closing releases the page at once. */
 const panelMotion: Variants = {
   closed: { opacity: 0, scale: .96 },
-  open: { opacity: 1, scale: 1, transition: { type: "spring", visualDuration: .18, bounce: 0, opacity: { duration: .08, ease: enter }, delayChildren: 0, staggerChildren: .008 } },
-  exit: { opacity: 0, scale: .97, transition: { duration: motionTokens.duration.instant, ease: exitEase } },
+  open: { opacity: 1, scale: 1, pointerEvents: "auto", transition: { duration: motionTokens.duration.fast, ease: enter, opacity: { duration: .09, ease: enter } } },
+  exit: { opacity: 0, scale: .97, pointerEvents: "none", transition: { duration: motionTokens.duration.instant, ease: exitEase } },
 };
 const sheetMotion: Variants = {
-  closed: { y: "100%" },
-  open: { y: 0, transition: { ...motionTokens.spring.smooth, visualDuration: .36, delayChildren: .06, staggerChildren: .02 } },
-  exit: { y: "100%", transition: { duration: .22, ease: exitEase } },
+  closed: { opacity: 0, y: "100%" },
+  open: { opacity: 1, y: 0, pointerEvents: "auto", transition: { duration: motionTokens.duration.standard, ease: enter, opacity: { duration: .09, ease: enter } } },
+  exit: { opacity: 0, y: "100%", pointerEvents: "none", transition: { duration: motionTokens.duration.fast, ease: exitEase, opacity: { duration: .1 } } },
 };
-const stillMotion: Variants = { closed: { opacity: 0 }, open: { opacity: 1, transition: { duration: motionTokens.duration.instant } }, exit: { opacity: 0, transition: { duration: motionTokens.duration.instant } } };
-const rowMotion: Variants = { closed: { opacity: 0, y: 3 }, open: { opacity: 1, y: 0, transition: { duration: .2, ease: enter } } };
+const stillMotion: Variants = { closed: { opacity: 0 }, open: { opacity: 1, pointerEvents: "auto", transition: { duration: motionTokens.duration.instant } }, exit: { opacity: 0, pointerEvents: "none", transition: { duration: .1 } } };
 
 /** A presence mark that morphs between statuses: the color crossfades while a hole opens for away and a bar slides in for busy. */
 export function PresenceDot({ status, className }: { status: UserStatus | "offline"; className?: string }) {
@@ -121,9 +120,9 @@ function Keys({ keys }: { keys: string[] }) {
 }
 
 /** A compact inline switch. It is one stop in the menu: up and down pass over it, left and right choose within it. */
-function Segmented<T extends string>({ label, icon, value, options, onChange, variants }: { label: string; icon: ReactNode; value: T; options: { value: T; label: string; icon: ReactNode }[]; onChange: (value: T) => void; variants?: Variants }) {
+function Segmented<T extends string>({ label, icon, value, options, onChange }: { label: string; icon: ReactNode; value: T; options: { value: T; label: string; icon: ReactNode }[]; onChange: (value: T) => void }) {
   const index = Math.max(0, options.findIndex(option => option.value === value));
-  return <motion.div className={styles.row} data-stop="group" data-label={label} variants={variants}>
+  return <div className={styles.row} data-stop="group" data-label={label}>
     <span className={styles.icon} aria-hidden="true">{icon}</span>
     <span className={styles.rowLabel} aria-hidden="true">{label}</span>
     <div className={styles.segments} role="group" aria-label={label} style={{ "--index": index, "--count": options.length } as CSSProperties}>
@@ -131,7 +130,7 @@ function Segmented<T extends string>({ label, icon, value, options, onChange, va
       {options.map(option => <button key={option.value} type="button" role="menuitemradio" tabIndex={-1} aria-checked={option.value === value} aria-label={option.label} title={option.label}
         className={styles.segment} onClick={() => onChange(option.value)}>{option.icon}</button>)}
     </div>
-  </motion.div>;
+  </div>;
 }
 
 const getStops = (root: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLElement>("[data-stop]") ?? []);
@@ -188,19 +187,16 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
     if (returnFocus) triggerRef.current?.focus({ preventScroll: true });
   }
 
-  // Focus moves in only when a person opened the menu, so a menu that starts open never steals focus or scrolls the page.
-  useEffect(() => {
+  // Focus is ready as soon as the menu opens. A menu that starts open never steals focus or scrolls the page.
+  useLayoutEffect(() => {
     if (!open) return;
     const why = reason.current;
     reason.current = null;
     if (!why) return;
-    const frame = requestAnimationFrame(() => {
-      const stops = getStops(listRef.current);
-      if (why === "first") focusStop(stops[0]);
-      else if (why === "last") focusStop(stops.at(-1));
-      else surfaceRef.current?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
+    const stops = getStops(listRef.current);
+    if (why === "first") focusStop(stops[0]);
+    else if (why === "last") focusStop(stops.at(-1));
+    else surfaceRef.current?.focus({ preventScroll: true });
   }, [open, sheet]);
 
   // The panel is placed against the trigger and scales from the avatar's center, flipping above when there is no room below.
@@ -349,43 +345,42 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
   }
 
   const glide: Transition = highlight?.glide && !reduced ? motionTokens.spring.snappy : { duration: 0 };
-  const row = reduced ? undefined : rowMotion;
   const menuProps = { id: menuId, role: "menu", "aria-labelledby": triggerId, tabIndex: -1, onKeyDown };
 
   const content = <>
-    <motion.div className={styles.header} variants={row}>
+    <div className={styles.header}>
       <Face user={user} status={showStatus ? status : undefined} size="md" />
       <div className={styles.identity}>
         <div className={styles.nameRow}><span className={styles.name}>{user.name}</span>{user.plan && <span className={styles.plan}>{user.plan}</span>}</div>
         <span className={styles.email} title={user.email}>{user.email}</span>
       </div>
-    </motion.div>
+    </div>
     <div ref={listRef} className={styles.list} onFocus={onListFocus} onPointerMove={onListPointerMove} onPointerLeave={onListPointerLeave}>
       <motion.span className={styles.highlight} data-tone={highlight?.tone} aria-hidden="true" initial={false}
         animate={highlight ? { y: highlight.top, height: highlight.height, opacity: 1 } : { opacity: 0 }}
         transition={{ default: glide, opacity: { duration: reduced ? 0 : motionTokens.duration.instant } }} />
       {items.length > 0 && <>
         <div className={styles.separator} role="separator" />
-        {items.map(item => <motion.button key={item.label} type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-label={item.label} variants={row}
+        {items.map(item => <button key={item.label} type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-label={item.label}
           onPointerMove={onItemPointerMove} onClick={() => { close(true); item.onSelect?.(); }}>
           <span className={styles.icon} aria-hidden="true">{item.icon}</span>
           <span className={styles.itemLabel}>{item.label}</span>
           {item.keys && <Keys keys={item.keys} />}
-        </motion.button>)}
+        </button>)}
       </>}
       {(showTheme || showStatus) && <>
         <div className={styles.separator} role="separator" />
         {showStatus && <Segmented label="Status" icon={<PresenceDot status={status} />} value={status} onChange={changeStatus}
-          options={userStatuses.map(option => ({ ...option, icon: <PresenceDot status={option.value} /> }))} variants={row} />}
-        {showTheme && <Segmented label="Theme" icon={<SunMoon size={16} strokeWidth={1.75} />} value={theme} onChange={changeTheme} options={themes} variants={row} />}
+          options={userStatuses.map(option => ({ ...option, icon: <PresenceDot status={option.value} /> }))} />}
+        {showTheme && <Segmented label="Theme" icon={<SunMoon size={16} strokeWidth={1.75} />} value={theme} onChange={changeTheme} options={themes} />}
       </>}
       <div className={styles.separator} role="separator" />
-      <motion.button type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-tone="danger" data-label="Sign out" variants={row}
+      <button type="button" role="menuitem" tabIndex={-1} className={styles.item} data-stop="item" data-tone="danger" data-label="Sign out"
         aria-busy={signingOut || undefined} onPointerMove={onItemPointerMove} onClick={signOut}>
         <span className={styles.icon} aria-hidden="true">{signingOut ? <LoaderCircle className={styles.spinner} size={16} strokeWidth={1.75} /> : <LogOut size={16} strokeWidth={1.75} />}</span>
         <span className={styles.itemLabel}><Rise text={signingOut ? "Signing out" : "Sign out"} reduced={reduced} /></span>
         {signOutKeys && <Keys keys={signOutKeys} />}
-      </motion.button>
+      </button>
     </div>
   </>;
 
@@ -397,8 +392,8 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
   </AnimatePresence>;
 
   const bottomSheet = <AnimatePresence>
-    {open && sheet && <motion.div key="scrim" className={styles.scrim} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      transition={{ duration: reduced ? .1 : .2, ease: standard }} onClick={() => close(true)} />}
+    {open && sheet && <motion.div key="scrim" className={styles.scrim} aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1, pointerEvents: "auto" }} exit={{ opacity: 0, pointerEvents: "none", transition: { duration: .1 } }}
+      transition={{ duration: motionTokens.duration.instant, ease: standard }} onClick={() => close(true)} />}
     {open && sheet && <motion.div key="sheet" ref={surfaceRef} {...menuProps} className={`${styles.panel} ${styles.sheet}`} aria-modal="true"
       variants={reduced ? stillMotion : sheetMotion} initial="closed" animate="open" exit="exit"
       drag={reduced ? false : "y"} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: .04, bottom: .9 }} dragMomentum={false} onDragEnd={onDragEnd}>

@@ -2,8 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FocusEvent, KeyboardEvent, MouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
-import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePresence, useReducedMotionConfig as useReducedMotion, useTransform } from "motion/react";
-import type { HTMLMotionProps, MotionProps, TargetAndTransition, Transition } from "motion/react";
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePresence, useReducedMotion, useTransform } from "motion/react";
+import type { HTMLMotionProps, MotionProps, Transition } from "motion/react";
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./toast-stack.module.css";
@@ -30,7 +30,7 @@ export interface ToastOptions {
 export interface ToastStackApi {
   /** Shows a toast and returns its id. */
   toast: (options: ToastOptions) => string;
-  /** Morphs a toast in place: icon, copy, and height animate to the new content and its timer restarts. Pass `action: undefined` to remove the action. */
+  /** Updates the icon, copy and height and restarts its timer. Loading completion moves the same id to the front. Pass `action: undefined` to remove the action. */
   update: (id: string, patch: Partial<Omit<ToastOptions, "id">>) => void;
   /** Dismisses one toast, or every toast when called without an id. */
   dismiss: (id?: string) => void;
@@ -40,7 +40,7 @@ export interface ToastStackProviderProps {
   children: ReactNode;
   /** Base lifetime in milliseconds. Warnings and errors stay 1.6 times longer. */
   duration?: number;
-  /** Oldest toasts beyond this count are dropped from the queue. */
+  /** Oldest completed toasts beyond this count are dropped. Active loading toasts are retained. */
   limit?: number;
 }
 
@@ -83,17 +83,9 @@ const icons = { success: CircleCheck, info: Info, warning: TriangleAlert, error:
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
 const enterEase = [...motionTokens.ease.enter] as [number, number, number, number];
 const fade: Transition = { duration: motionTokens.duration.fast, ease: standard };
-const enterFade: Transition = { duration: motionTokens.duration.standard, ease: enterEase };
+const enterFade: Transition = { duration: motionTokens.duration.fast, ease: enterEase };
 const reducedFade: Transition = { duration: motionTokens.duration.fast, ease: standard };
-const exitFast: Transition = { duration: motionTokens.duration.fast, ease: standard };
-const textIn: TargetAndTransition = { opacity: 0, y: "0.3em", filter: `blur(${motionTokens.blur.soft}px)` };
-const textOut: TargetAndTransition = { opacity: 0, y: "-0.3em", filter: `blur(${motionTokens.blur.subtle}px)`, transition: exitFast };
-const iconIn: TargetAndTransition = { opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)` };
-const shown: TargetAndTransition = { opacity: 1, y: "0em", scale: 1, filter: "blur(0px)" };
 const fadeOnly: MotionProps = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: reducedFade }, transition: reducedFade };
-const textSwap: MotionProps = { initial: textIn, animate: shown, exit: textOut, transition: { duration: motionTokens.duration.standard, ease: enterEase } };
-/** Scale rides the spring; opacity and blur tween so the blur never overshoots below zero. */
-const iconSwap: MotionProps = { initial: iconIn, animate: shown, exit: { ...iconIn, transition: exitFast }, transition: { ...motionTokens.spring.snappy, opacity: fade, filter: fade } };
 
 const durationFor = (type: ToastType, base: number) => type === "loading" ? Infinity : type === "warning" || type === "error" ? base * 1.6 : base;
 /** Where a release at this velocity would come to rest, using a fast scroll deceleration. */
@@ -127,19 +119,26 @@ function createToastStore(base: number, limit: number): ToastStore {
   let seq = 0;
   const listeners = new Set<() => void>();
   const commit = (next: ToastRecord[]) => { toasts = next; listeners.forEach(listener => listener()); };
+  const capCompleted = (items: ToastRecord[]) => {
+    let completed = 0;
+    return items.filter(item => item.type === "loading" || completed++ < limit);
+  };
   const update: ToastStackApi["update"] = (id, patch) => {
     const found = toasts.find(item => item.id === id);
     if (!found) return;
     const type = patch.type ?? found.type;
-    const record: ToastRecord = { ...found, ...patch, type, duration: patch.duration ?? durationFor(type, base), version: found.version + 1 };
-    commit(toasts.map(item => item.id === id ? record : item));
+    const completed = found.type === "loading" && type !== "loading";
+    if (completed) seq += 1;
+    const record: ToastRecord = { ...found, ...patch, type, duration: patch.duration ?? durationFor(type, base), seq: completed ? seq : found.seq, version: found.version + 1 };
+    const next = completed ? [record, ...toasts.filter(item => item.id !== id)] : toasts.map(item => item.id === id ? record : item);
+    commit(capCompleted(next));
   };
   const toast: ToastStackApi["toast"] = ({ id, ...options }) => {
     if (id && toasts.some(item => item.id === id)) { update(id, options); return id; }
     const type = options.type ?? "info";
     seq += 1;
     const record: ToastRecord = { ...options, id: id ?? `toast-${seq}`, type, duration: options.duration ?? durationFor(type, base), seq, version: 0 };
-    commit([record, ...toasts].slice(0, limit));
+    commit(capCompleted([record, ...toasts]));
     return record.id;
   };
   const dismiss: ToastStackApi["dismiss"] = id => {
@@ -209,7 +208,6 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
   const itemRef = useRef<HTMLLIElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const actionRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   // Stack geometry lives in motion values, so following the stack, a finger, or a timer never re-renders React per frame.
   const y = useMotionValue(0);
@@ -227,7 +225,7 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
   const suppressClick = useRef(false);
   const pointerType = useRef("mouse");
 
-  // Measure before the first paint, so the toast enters from exactly its own height below the edge.
+  // Measure before the first paint so content is readable as the card enters.
   useLayoutEffect(() => {
     const node = contentRef.current;
     if (!node) return;
@@ -250,7 +248,7 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
       animate(contentOpacity, target.content, reducedFade);
       return;
     }
-    if (entering) { y.jump(target.y + target.height); scale.jump(target.scale); height.jump(target.height); contentOpacity.jump(target.content); opacity.jump(0); }
+    if (entering) { y.jump(target.y + 8); scale.jump(target.scale); height.jump(target.height); contentOpacity.jump(target.content); opacity.jump(0); }
     const spring = morph ? motionTokens.spring.morph : motionTokens.spring.smooth;
     animate(y, target.y, spring);
     animate(scale, target.scale, spring);
@@ -262,11 +260,11 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
   // An update restarts the clock; pausing keeps whatever time is left.
   useEffect(() => { remaining.current = toast.duration; }, [toast.version, toast.duration]);
   useEffect(() => {
-    if (!isPresent || paused || !Number.isFinite(remaining.current) || toast.duration <= 0) return;
+    if (!isPresent || paused || !front || !Number.isFinite(remaining.current) || toast.duration <= 0) return;
     const started = performance.now();
     const timer = window.setTimeout(() => store.dismiss(id), Math.max(remaining.current, 0));
     return () => { window.clearTimeout(timer); remaining.current -= performance.now() - started; };
-  }, [id, isPresent, paused, store, toast.version, toast.duration]);
+  }, [front, id, isPresent, paused, store, toast.version, toast.duration]);
 
   // Leaving: hand focus on before the toast turns inert, then fade out quickly. A closed toast sinks toward its edge; a thrown one keeps flying.
   useEffect(() => {
@@ -359,27 +357,25 @@ function ToastItem({ toast, target, expanded, front, hidden, paused, reduce, sto
     store.dismiss(id);
   }
 
-  const markMoving = (moving: boolean) => { if (actionRef.current) actionRef.current.dataset.moving = moving ? "true" : "false"; };
   const Icon = toast.type === "loading" ? null : icons[toast.type];
-  const swap = reduce ? fadeOnly : textSwap;
 
   return <motion.li ref={itemRef} className={styles.item} style={{ y, scale, height, opacity, zIndex: toast.seq }} data-front={front} data-expanded={expanded} inert={hidden} onKeyDown={onKeyDown}>
     <motion.div ref={cardRef} className={styles.card} style={{ x, opacity: swipeFade }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => onPointerEnd(event, false)} onPointerCancel={event => onPointerEnd(event, true)} onClick={onCardClick}>
       <motion.div ref={contentRef} className={styles.content} style={{ opacity: contentOpacity }}>
-        {/* A new type morphs its icon in place: the old glyph shrinks into a blur while the new one grows out of it. */}
+        {/* Copy and icons fade in place so an update stays readable. */}
         <span className={styles.icon} data-type={toast.type} aria-hidden="true">
           <AnimatePresence mode="popLayout" initial={false}>
-            <Swap key={toast.type} className={styles.glyph} {...(reduce ? fadeOnly : iconSwap)}>{Icon ? <Icon width={18} height={18} strokeWidth={1.75} /> : <span className={styles.spinner} />}</Swap>
+            <Swap key={toast.type} className={styles.glyph} {...fadeOnly}>{Icon ? <Icon width={18} height={18} strokeWidth={1.75} /> : <span className={styles.spinner} />}</Swap>
           </AnimatePresence>
         </span>
         <div className={styles.copy}>
           <span className={styles.srOnly}>{typeLabels[toast.type]}: </span>
-          <span className={styles.title}><AnimatePresence mode="popLayout" initial={false}><Swap key={toast.title} className={styles.line} {...swap}>{toast.title}</Swap></AnimatePresence></span>
-          <AnimatePresence mode="popLayout" initial={false}>{toast.description ? <Swap key={toast.description} className={styles.description} {...swap}>{toast.description}</Swap> : null}</AnimatePresence>
+          <span className={styles.title}><AnimatePresence mode="popLayout" initial={false}><Swap key={toast.title} className={styles.line} {...fadeOnly}>{toast.title}</Swap></AnimatePresence></span>
+          <AnimatePresence mode="popLayout" initial={false}>{toast.description ? <Swap key={toast.description} className={styles.description} {...fadeOnly}>{toast.description}</Swap> : null}</AnimatePresence>
         </div>
-        {/* The action folds its width away when an update removes it, so the copy widens instead of snapping. */}
+        {/* An action fades in place so a wrapped label never squeezes through a folding width. */}
         <AnimatePresence initial={false}>
-          {toast.action ? <motion.div key="action" ref={actionRef} className={styles.actionSlot} initial={reduce ? { opacity: 0 } : { width: 0, opacity: 0 }} animate={{ width: "auto", opacity: 1 }} exit={reduce ? { opacity: 0 } : { width: 0, opacity: 0 }} transition={reduce ? reducedFade : { width: motionTokens.spring.smooth, opacity: fade }} onAnimationStart={() => markMoving(true)} onAnimationComplete={() => markMoving(false)}>
+          {toast.action ? <motion.div key="action" className={styles.actionSlot} {...fadeOnly}>
             <button type="button" className={styles.action} onClick={runAction}>{toast.action.label}</button>
           </motion.div> : null}
         </AnimatePresence>
@@ -398,15 +394,41 @@ export function ToastStack({ label = "Notifications", position = "bottom-right",
   const pageHidden = useSyncExternalStore(subscribeVisibility, () => document.visibilityState === "hidden", () => false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [windowBlurred, setWindowBlurred] = useState(() => typeof document !== "undefined" && !document.hasFocus());
   const [tapped, setTapped] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [heights, setHeights] = useState<Record<string, number>>({});
+  const [availableHeight, setAvailableHeight] = useState(Infinity);
   const regionRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   if (tapped && toasts.length === 0) setTapped(false);
   const expanded = toasts.length > 0 && (hovered || focused || tapped);
-  const paused = expanded || dragging || pageHidden;
+  const paused = expanded || focusWithin || dragging || pageHidden || windowBlurred;
+
+  useLayoutEffect(() => {
+    const region = regionRef.current;
+    if (!region) return;
+    const parent = contained ? region.offsetParent : null;
+    const measureSpace = () => {
+      const top = parent instanceof HTMLElement ? parent.getBoundingClientRect().top : 0;
+      setAvailableHeight(Math.max(44, region.getBoundingClientRect().bottom - top - 16));
+    };
+    measureSpace();
+    window.addEventListener("resize", measureSpace);
+    const observer = typeof ResizeObserver !== "undefined" && parent instanceof HTMLElement ? new ResizeObserver(measureSpace) : null;
+    if (observer && parent instanceof HTMLElement) observer.observe(parent);
+    return () => { window.removeEventListener("resize", measureSpace); observer?.disconnect(); };
+  }, [contained]);
+
+  useEffect(() => {
+    const onBlur = () => setWindowBlurred(true);
+    const onFocus = () => setWindowBlurred(false);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
+    return () => { window.removeEventListener("blur", onBlur); window.removeEventListener("focus", onFocus); };
+  }, []);
 
   const measure = useCallback((id: string, height: number) => setHeights(current => current[id] === height ? current : { ...current, [id]: height }), []);
   const prune = useCallback(() => setHeights(current => Object.fromEntries(store.getSnapshot().filter(item => item.id in current).map(item => [item.id, current[item.id]]))), [store]);
@@ -429,7 +451,10 @@ export function ToastStack({ label = "Notifications", position = "bottom-right",
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (!event.altKey || event.metaKey || event.ctrlKey || event.code !== "KeyT") return;
       const target = listRef.current?.querySelector<HTMLElement>(":scope > li:not([inert]) button");
-      if (!target) return;
+      if (!target || target.closest('[inert], [aria-hidden="true"]')) return;
+      // A toast shortcut must stay within the active modal's focus boundary.
+      const modal = Array.from(document.querySelectorAll<HTMLElement>('[aria-modal="true"], dialog[open]')).findLast(element => element.getClientRects().length > 0 && !element.closest('[inert], [aria-hidden="true"]'));
+      if (modal && !modal.contains(target)) return;
       event.preventDefault();
       // Browsers skip the focus ring after a modifier shortcut, so the hotkey asks for it and opens the stack itself.
       target.focus({ focusVisible: true } as FocusOptions);
@@ -446,23 +471,37 @@ export function ToastStack({ label = "Notifications", position = "bottom-right",
     return () => document.removeEventListener("pointerdown", onDown);
   }, [tapped]);
 
-  const { targets, listHeight } = layoutStack(toasts, heights, expanded, visibleToasts);
+  const cardHeight = expanded ? availableHeight : Math.max(44, availableHeight - PEEK * (Math.min(toasts.length, visibleToasts) - 1));
+  const fittedHeights = Object.fromEntries(Object.entries(heights).map(([id, height]) => [id, Math.min(height, cardHeight)]));
+  let fittedCount = visibleToasts;
+  if (expanded) {
+    let used = 0;
+    fittedCount = 0;
+    for (const item of toasts.slice(0, visibleToasts)) {
+      const height = fittedHeights[item.id] ?? 0;
+      if (fittedCount > 0 && used + GAP + height > availableHeight) break;
+      used += height + (fittedCount > 0 ? GAP : 0);
+      fittedCount += 1;
+    }
+  }
+  const { targets, listHeight } = layoutStack(toasts, fittedHeights, expanded, fittedCount);
 
   function onFocus(event: FocusEvent<HTMLElement>) {
     const from = event.relatedTarget;
     if (!(from instanceof Node) || !event.currentTarget.contains(from)) returnFocus.current = from instanceof HTMLElement ? from : null;
+    setFocusWithin(true);
     // Only keyboard focus opens the stack; a mouse click on a button should not pin it open.
     if (focusVisible(event.target)) setFocused(true);
   }
 
   function onBlur(event: FocusEvent<HTMLElement>) {
-    if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+    if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) { setFocused(false); setFocusWithin(false); }
   }
 
   return <section ref={regionRef} className={[styles.viewport, styles[position], contained && styles.contained, className].filter(Boolean).join(" ")} aria-label={hotkey ? `${label} (Alt+T)` : label} aria-live="polite" aria-relevant="additions text" aria-atomic="false" onFocus={onFocus} onBlur={onBlur}>
     <ol ref={listRef} className={styles.list} style={{ height: listHeight }} data-expanded={expanded} onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }} onPointerMove={event => { if (event.pointerType === "mouse" && !hovered) setHovered(true); }} onPointerLeave={event => { if (event.pointerType === "mouse") setHovered(false); }}>
       <AnimatePresence onExitComplete={prune}>
-        {toasts.map((item, index) => <ToastItem key={item.id} toast={item} target={targets[index]} expanded={expanded} front={index === 0} hidden={index >= visibleToasts} paused={paused} reduce={reduce} store={store} onMeasure={measure} onDragChange={setDragging} onTap={toggleTap} onHandOff={handOff} />)}
+        {toasts.map((item, index) => <ToastItem key={item.id} toast={item} target={targets[index]} expanded={expanded} front={index === 0} hidden={index >= fittedCount} paused={paused} reduce={reduce} store={store} onMeasure={measure} onDragChange={setDragging} onTap={toggleTap} onHandOff={handOff} />)}
       </AnimatePresence>
     </ol>
   </section>;

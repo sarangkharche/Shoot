@@ -31,6 +31,10 @@
 
 .form { display: grid; gap: var(--ad-4); min-width: 0; }
 .formNarrow { max-width: 440px; }
+.preferenceGroup { display: grid; gap: var(--ad-2); min-width: 0; }
+.preferenceGroup > button { justify-self: start; }
+:global(.arcdash) .preferenceGroup h2 { margin: 0; }
+.preferenceCopy { max-width: 65ch; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--ad-2); justify-content: flex-end; }
 .who { display: flex; align-items: center; gap: var(--ad-3); min-width: 0; }
 .who > span:last-child { display: grid; min-width: 0; }
@@ -40,6 +44,7 @@
 .swatch:hover { background: color-mix(in oklab, var(--foreground) 8%, var(--surface-muted)); }
 .swatch[aria-pressed='true'] { box-shadow: inset 0 0 0 1px var(--accent-text); background: var(--accent-subtle); color: var(--accent-text); font-weight: 600; }
 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--dot, var(--accent)); }
+@media (pointer: coarse) { .swatch { min-height: 44px; height: auto; padding-block: var(--ad-2); } }
 .charts { display: grid; gap: var(--ad-6); }
 .muted { color: var(--text-muted); }
 
@@ -62,10 +67,15 @@
 @container skeleton-table (max-width: 720px) {
   .skelHead { height: var(--skel-head-card); }
   .skelBody { height: var(--skel-row-card); }
+  /* Arc omits the last card row's bottom divider. */
+  .skelBody:last-child { height: calc(var(--skel-row-card) - 1px); }
   .skelRow { grid-template-columns: minmax(0, 1fr) !important; align-content: center; gap: var(--ad-2); }
   .skelHead > :nth-child(n + 2), .skelBody > :nth-child(n + 4) { display: none; }
 }
-@container skeleton-table (min-width: 469px) and (max-width: 720px) { .skelBody { height: var(--skel-row-card-wide); } }
+@container skeleton-table (min-width: 469px) and (max-width: 720px) {
+  .skelBody { height: var(--skel-row-card-wide); }
+  .skelBody:last-child { height: calc(var(--skel-row-card-wide) - 1px); }
+}
 /* The donut sits beside nothing on desktop. On the phone shell Arc stacks its legend under the ring, 440px in all. */
 .skelDonut { display: grid; place-items: center; height: 208px; }
 .skelLegend { display: none; }
@@ -86,13 +96,16 @@
 .tabsScroll { width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .tabsScroll::-webkit-scrollbar { display: none; }
 
-/* The first-run checklist: an outlined card, a title row and three rows of fixed height. */
+/* The setup panel shares its frame with the loading skeleton. TaskRows owns the rows. */
 .checklist { display: grid; gap: var(--ad-2); padding: var(--ad-4); border: 1px solid var(--border); border-radius: var(--radius-control); }
 .checklistHead { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
 .checklistHead h2 { margin: 0; }
-.checklist ul { margin: 0; padding: 0; list-style: none; }
-.checklist li { display: flex; align-items: center; gap: var(--ad-3); min-height: 40px; }
-.checklist li[data-done] { color: var(--text-muted); }
-.checklist li small { flex: none; }
-.tick { display: grid; flex: none; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border-strong); color: var(--accent-foreground); }
-.checklist li[data-done] .tick { border-color: transparent; background: var(--control-on); }
+.skelTasks { container: setup-skeleton / inline-size; margin: 0; padding: 0; list-style: none; }
+.skelTaskRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ad-2); min-height: 44px; padding-block: var(--ad-2); }
+.skelTaskRow + .skelTaskRow { border-top: 1px solid var(--border); }
+.skelTaskLabel { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; gap: var(--ad-2); min-width: 0; }
+.skelTaskEnd { display: flex; align-items: center; gap: var(--ad-2); }
+@container setup-skeleton (max-width: 480px) {
+  .skelTaskRow { grid-template-columns: minmax(0, 1fr); }
+  .skelTaskEnd { justify-content: space-between; padding-inline-start: calc(16px + var(--ad-2)); }
+}

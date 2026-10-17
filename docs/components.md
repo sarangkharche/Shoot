@@ -2,6 +2,18 @@
 
 Shoot owns the included Arc source. Use an existing component before adding a custom interface piece. Import the component and use its supported props. Shared styling changes belong in the component or theme.
 
+## Visual gallery
+
+Open `/components` from the landing page to browse every visual Arc component without signing in. The sidebar groups the library by purpose and filters previews by name or description. Component anchors support direct links and browser history. On a phone the same navigation opens in an Arc drawer.
+
+Keep the selected navigation item while its preview remains visible, including when two previews share a grid row. When it leaves the content viewport, scroll tracking selects a visible preview. Observer callbacks report changes rather than the full visible set, so determine visibility from all current previews before changing the highlight.
+
+Desktop navigation carries one shared selection surface between current rows. It never follows hover or changes `aria-current` on an animation timer. A pointer selection briefly fades the destination content after positioning it. Initial links, history and keyboard selection keep immediate positioning without that fade. The phone drawer keeps its own stationary selection surface. See [navigation continuity](design-spec.md#navigation-continuity) for motion and reduced motion rules.
+
+[The gallery registry](../src/catalog/catalog.ts) combines controls, display components, surfaces and foundations. Each entry renders the actual Arc source with isolated example state. Examples do not change dashboard records or call a backend. Colours, typography, dividers, surfaces and gradients demonstrate existing theme foundations rather than a separate visual system.
+
+When adding a visual component, add its live preview to the appropriate gallery module with its directory name as the entry id. [Gallery checks](../tests/catalog.spec.ts) compare the rendered inventory with visual component directories. Helpers in `arc/lib` are implementation support rather than standalone visual entries. Skeleton shapes are shown with the Skeleton component.
+
 ## Patterns used by the app
 
 | Pattern | Existing example |
@@ -16,6 +28,15 @@ Shoot owns the included Arc source. Use an existing component before adding a cu
 | Shaped loading regions | `src/dashboard/sections/skeletons.tsx` |
 | Phone navigation and drawer | `src/dashboard/PhoneTabs.tsx` |
 | Notifications and command navigation | `src/dashboard/shell-extras.tsx` |
+| Task status and setup milestones | `src/components/arc/task-rows/task-rows.tsx`, `src/dashboard/sections/Checklist.tsx` |
+
+## Task rows
+
+`TaskRows` takes a labelled list of rows with stable `id`, `label` and `status` values. Status is `pending`, `running`, `completed` or `failed`. Optional `meta`, `details` and `action` slots keep the summary small. Supply an existing Arc Button for an action. Details use a keyboard accessible disclosure while actions stay directly available beside the summary.
+
+The caller owns task state and operations. The component never advances a task on a timer or retries an operation. Overview uses the existing Get started milestones and confirmed completion flags. Its setup actions and dismissal keep their existing behaviour.
+
+Rows inherit Shoot's theme, type and motion tokens. Labels wrap and compact rows reorganise within their available container width. Closed details are removed from keyboard and accessibility navigation. Keep status words visible so colour is never the only signal.
 
 ## Optional inventory
 
@@ -28,3 +49,9 @@ Remove an optional component only after checking imports and its supporting styl
 Use the spacing and type roles in `docs/design-spec.md`. Show keyboard focus on every route. Keep compact controls visually consistent with adequate space around their hit areas. Each real operation needs pending feedback, a confirmed result and a useful failure path.
 
 Tables adapt to their own available width. Long text can wrap naturally while numeric values stay intact. Horizontal scrolling inside an intentional control is separate from accidental page overflow.
+
+## Feedback and overlays
+
+Use the [feedback guide](feedback-and-overlays.md) to choose a toast type, write a short message and handle recovery. The gallery includes all five toast types plus manual loading, failure and retry examples. They operate only on local preview state.
+
+Keep form failures inside the open dialog so they remain visible and reachable. Toasts describe confirmed results outside that task. Dialog titles and close controls stay visible while their body scrolls. Menus and popovers constrain their content to the available viewport and preserve keyboard access inside dialogs.

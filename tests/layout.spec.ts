@@ -61,7 +61,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: 'Clear filters', exact: true }).click()
     await page.getByRole('button', { name: 'Delete Updated review project', exact: true }).click()
     const confirmation = page.getByRole('dialog', { name: 'Delete this project?', exact: true })
-    await confirmation.getByRole('button', { name: 'Keep it', exact: true }).click()
+    await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Edit Updated review project', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Delete Updated review project', exact: true }).click()
     await confirmation.getByRole('button', { name: 'Delete project', exact: true }).click()

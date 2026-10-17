@@ -7,7 +7,7 @@
 .box[data-state="checked"] .visual, .box[data-state="indeterminate"] .visual { border-color: var(--control-border-on); }
 @media (hover: hover) and (pointer: fine) { .box[data-state="unchecked"]:hover:not(:disabled) .visual { border-color: var(--text-muted); } }
 .box:focus-visible { outline: none; }
-.box:focus-visible .visual { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+.box:focus-visible .visual { outline: var(--focus-width, 1px) solid var(--focus-color); outline-offset: var(--focus-outline-offset, 1px); }
 .box:active:not(:disabled) .visual { transform: scale(.95); transition: border-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
 .box:disabled { opacity: .5; cursor: not-allowed; }
 /* The label's first line centers on the square: (44px box - 19.6px line) / 2. */

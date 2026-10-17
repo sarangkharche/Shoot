@@ -88,8 +88,10 @@ export default function AuthPage({ mode, go }: Props) {
           <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
           <Wordmark />
         </Link>
-        <h1>{headings[mode]}</h1>
-        <p className="auth__lede">{lede}</p>
+        <header className="auth__heading">
+          <h1>{headings[mode]}</h1>
+          <p className="auth__lede">{lede}</p>
+        </header>
         {demo ? <Alert tone="info" title="Demo mode">Account forms are examples. Open the demo from the home page to explore without an account.</Alert> : null}
         {signOutWarning ? <Alert tone="warning" title="Sign out update">{signOutWarning}</Alert> : null}
         {sessionError && !resetting ? <Alert tone="danger" title={sessionError}><Button variant="ghost" size="sm" onClick={retrySession}>Try again</Button></Alert> : null}
@@ -102,10 +104,10 @@ export default function AuthPage({ mode, go }: Props) {
           </>
         ) : (
           <form className="auth__form" onSubmit={submit}>
-            {signingUp ? <Input label="Name" autoComplete="name" value={name} onChange={event => setName(event.target.value)} /> : null}
-            {!resetting ? <Input label="Email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /> : null}
-            {!requestingReset ? <PasswordField label={resetting ? 'New password' : 'Password'} autoComplete={signingUp || resetting ? 'new-password' : 'current-password'} required={!demo} value={password} onChange={event => setPassword(event.target.value)} /> : null}
-            {resetting ? <PasswordField label="Confirm password" autoComplete="new-password" required value={confirm} onChange={event => setConfirm(event.target.value)} /> : null}
+            {signingUp ? <Input label="Name" autoComplete="name" disabled={busy} value={name} onChange={event => setName(event.target.value)} /> : null}
+            {!resetting ? <Input label="Email" type="email" autoComplete="email" disabled={busy || resending} required value={email} onChange={event => setEmail(event.target.value)} /> : null}
+            {!requestingReset ? <PasswordField label={resetting ? 'New password' : 'Password'} autoComplete={signingUp || resetting ? 'new-password' : 'current-password'} disabled={busy} required={!demo} value={password} onChange={event => setPassword(event.target.value)} /> : null}
+            {resetting ? <PasswordField label="Confirm password" autoComplete="new-password" disabled={busy} required value={confirm} onChange={event => setConfirm(event.target.value)} /> : null}
             <Button type="submit" variant="primary" size="lg" loading={busy} disabled={demo && (requestingReset || resetting)}>{action}</Button>
           </form>
         )}

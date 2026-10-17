@@ -7,7 +7,7 @@
 .trigger[data-state="open"] { --presence-surface: var(--surface-muted); background: var(--surface-muted); }
 .trigger:active { --presence-surface: color-mix(in oklab, var(--surface-muted), var(--foreground) 8%); background: color-mix(in oklab, var(--surface-muted), var(--foreground) 8%); }
 .triggerName { max-width: 11rem; overflow: hidden; font-weight: 500; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
-.chevron { flex: none; margin-left: -2px; color: var(--text-muted); transition: transform var(--duration-spring) var(--ease-spring), color var(--duration-fast) var(--ease-standard); }
+.chevron { flex: none; margin-left: -2px; color: var(--text-muted); transition: transform var(--duration-standard) var(--ease-enter), color var(--duration-fast) var(--ease-standard); }
 .trigger:hover .chevron, .trigger[data-state="open"] .chevron { color: var(--foreground); }
 .trigger[data-state="open"] .chevron { transform: rotate(180deg); }
 @media (max-width: 639px) {
@@ -24,7 +24,7 @@
 
 /* One mark, three shapes: solid for available, a bar for busy, a ring for away. Color and shape change together, so status never rests on color alone. */
 .dot { --dot-color: var(--success); position: relative; display: inline-block; width: var(--dot-size, 10px); height: var(--dot-size, 10px); flex: none; border-radius: var(--radius-pill); background: var(--dot-color); transition: background-color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
-.dot::before, .dot::after { content: ""; position: absolute; inset: 0; margin: auto; background: var(--presence-surface, var(--surface)); transition: transform var(--duration-spring) var(--ease-spring), background-color var(--duration-fast) var(--ease-standard); }
+.dot::before, .dot::after { content: ""; position: absolute; inset: 0; margin: auto; background: var(--presence-surface, var(--surface)); transition: transform var(--duration-standard) var(--ease-enter), background-color var(--duration-fast) var(--ease-standard); }
 .dot::before { width: 46%; height: 46%; border-radius: var(--radius-pill); transform: scale(0); }
 .dot::after { width: 58%; height: 22%; min-height: 1.5px; border-radius: 1px; transform: scaleX(0); }
 .dot[data-status="busy"] { --dot-color: var(--danger); }
@@ -55,10 +55,10 @@
 /* One highlight follows the pointer and the keyboard. It is the only hover treatment in the menu. */
 .highlight { position: absolute; top: 0; right: 0; left: 0; border-radius: 6px; background: color-mix(in oklab, var(--foreground) 6%, transparent); opacity: 0; pointer-events: none; }
 
-.item { position: relative; display: flex; width: 100%; height: var(--row); box-sizing: border-box; align-items: center; gap: 10px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; text-align: left; cursor: pointer; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
+.item { position: relative; display: flex; width: 100%; min-height: var(--row); box-sizing: border-box; align-items: center; gap: 10px; margin: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: 6px; background: transparent; color: var(--foreground); font: inherit; font-size: 13px; text-align: left; cursor: pointer; outline: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
 .icon { display: inline-grid; width: 16px; flex: none; place-items: center; color: var(--text-secondary); transition: color var(--duration-fast) var(--ease-standard); }
 .item:focus .icon { color: var(--foreground); }
-.itemLabel { position: relative; display: inline-flex; min-width: 0; flex: 1; }
+.itemLabel { position: relative; display: inline-flex; min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .rise { display: inline-block; white-space: nowrap; }
 /* Sign out is not destructive, so it stays neutral like every other row. */
 @media (hover: none) { .item:active { background: var(--surface-muted); } }
@@ -71,7 +71,7 @@
 .row .icon .dot { --dot-size: 10px; }
 /* The thumb slides under the icons; the group owns the stacking context. */
 .segments { --segment: 28px; position: relative; isolation: isolate; display: inline-grid; height: 26px; flex: none; grid-auto-columns: var(--segment); grid-auto-flow: column; padding: 2px; border-radius: 7px; background: color-mix(in oklab, var(--foreground) 5%, transparent); }
-.thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: var(--segment); border-radius: 5px; background: var(--surface-raised); box-shadow: 0 1px 1.5px oklch(0% 0 0 / .08), 0 0 0 .5px var(--menu-line); transform: translateX(calc(var(--index) * 100%)); transition: transform var(--duration-spring) var(--ease-spring); }
+.thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; width: var(--segment); border-radius: 5px; background: var(--surface-raised); box-shadow: 0 1px 1.5px oklch(0% 0 0 / .08), 0 0 0 .5px var(--menu-line); transform: translateX(calc(var(--index) * 100%)); transition: transform var(--duration-standard) var(--ease-enter); }
 :global([data-theme="dark"]) .thumb { background: color-mix(in oklab, var(--foreground) 20%, var(--surface-raised)); box-shadow: none; }
 .segment { display: grid; place-items: center; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--text-muted); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard); }
 .segment .dot { --dot-size: 9px; --presence-surface: var(--surface-raised); }

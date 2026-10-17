@@ -16,7 +16,7 @@ const repo = brand.repositoryUrl
 const cloneCommand = `git clone ${repo}.git && cd Shoot && npm ci && npm run dev`
 
 const benefits: Array<{ icon: LucideIcon; title: string; body: string }> = [
-  { icon: Timer, title: 'Runs in a minute', body: 'Clone, install, run. No keys needed.' },
+  { icon: Timer, title: 'Start in demo mode', body: 'Clone, install and run. No keys needed.' },
   { icon: KeyRound, title: 'Real sign-in', body: 'Connect your Supabase project with its URL and public key.' },
   { icon: Palette, title: 'Yours to change', body: 'One file for colours. One adapter for data.' },
 ]
@@ -45,6 +45,7 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
     <div className="landing">
       <header className="landing__bar">
         <Link to="/" go={go} className="landing__brand" aria-label={`${brand.name} home`}><Wordmark /></Link>
+        <nav className="landing__tabs" aria-label="Product"><Link to="/components" go={go}>Components</Link></nav>
         <div className="landing__nav">
           <ThemeSwitch theme={theme} onThemeChange={setTheme} label="Theme" iconOnly />
           {signedIn ? (
@@ -82,7 +83,7 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
         </section>
 
         <section className="landing__section">
-          <h2>Start with everything done.</h2>
+          <h2>Start with the essentials.</h2>
           <ul className="landing__benefits">
             {benefits.map(({ icon: Icon, title, body }) => (
               <li key={title}>
@@ -131,6 +132,7 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
             <h2>Product</h2>
             <ul>
               <li><a href="#quickstart">Get going</a></li>
+              <li><Link to="/components" go={go}>Components</Link></li>
             </ul>
           </div>
           <div>

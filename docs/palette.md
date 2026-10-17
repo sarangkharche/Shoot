@@ -17,7 +17,7 @@ Shoot uses graphite and porcelain as its default foundation. Primary actions sta
 | Accent text | `--accent-text` | Use for links, info icons and selected text. Check on every surface the consumer uses |
 | Accent fill and label | `--accent-solid`, `--accent-on-solid` | Use as a pair. Never assume every fill takes white text |
 | Accent tint | `--accent-subtle` | A supported surface tint. Its text still needs an explicit readable role |
-| Keyboard focus | `--focus-color` | A visible outline on the actual focus target. A shell or inner visual may own that target |
+| Keyboard focus | `--focus-color`, `--focus-error-color` | A thin neutral edge, with an error variant. A shell or inner visual may own that target |
 | Selection | `--control-on`, `--control-glyph`, `--control-border-on` | Fill, glyph and identifying border are separate roles |
 | Switch | `--control-track`, `--control-track-hover`, `--control-thumb`, `--control-thumb-on` | Thumb and track stay distinguishable in both states. The perimeter identifies the control |
 | Status | `--success`, `--warning`, `--danger` | Foreground roles. Check the actual tint behind a badge or message. Include a word or icon |
@@ -33,7 +33,7 @@ Use the shared Arc component. Do not copy markup or add a page specific colour o
 
 Primary Button uses neutral foreground and background roles. Changing the product accent does not recolour its primary action. Label width morphing still works and labels can wrap when the available width requires it.
 
-Checkboxes, table selection and switches have an identifying boundary independent of a bright fill. A switch's thumb and its position remain visible. Fields have readable placeholders and a visible boundary before focus. Keyboard focus uses an outline so removing shadows does not erase it.
+Checkboxes, table selection and switches have an identifying boundary independent of a bright fill. A switch's thumb and its position remain visible. Fields have readable placeholders and a visible boundary before focus. Keyboard focus uses a single 1px neutral outline so removing shadows does not erase it. Fields place that stroke on their existing edge using `--focus-field-offset`. Borderless controls use the small `--focus-outline-offset`. The focus colour stays neutral when the product accent changes.
 
 The theme supplies a low specificity focus fallback on every route. A composed field can suppress its inner input outline when its shell owns the visible outline. Do not add a second competing ring in dashboard overrides.
 

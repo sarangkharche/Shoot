@@ -89,14 +89,14 @@ export function TabsTrigger({ className, children, value, ...props }: ComponentP
   const reduced = useReducedMotion();
   // The LayoutGroup in Tabs scopes the highlight to this instance, so it glides between triggers but never flies in from another tab set.
   return <TabsPrimitive.Trigger {...props} value={value} data-value={value} className={[styles.trigger, className].filter(Boolean).join(" ")}>
-    {active === value && <motion.span className={styles.selection} layoutId="selection" layoutDependency={active} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true"/>}
+    {active === value && <motion.span className={styles.selection} layoutId="selection" layoutDependency={active} transition={reduced ? { duration: 0 } : motionTokens.spring.snappy} aria-hidden="true"/>}
     <span className={styles.triggerLabel}>{children}</span>
   </TabsPrimitive.Trigger>;
 }
 
 const panelMotion: Variants = {
   enter: (direction: number) => ({ opacity: 0, x: direction * 8 }),
-  center: { opacity: 1, x: 0, transition: { opacity: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }, x: motionTokens.spring.smooth } },
+  center: { opacity: 1, x: 0, transition: { opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] }, x: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } } },
   exit: (direction: number) => ({ opacity: 0, x: direction * -6, transition: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] } }),
 };
 /** Reduced motion: a short crossfade in place. Keys match panelMotion so server and client render identical styles. */
@@ -125,7 +125,7 @@ export function TabsContent({ className, value, forceMount, children, ...props }
     const release = () => { node.style.height = ""; node.style.overflow = ""; };
     if (from !== null && Math.abs(from - to) > 1 && !reduced) {
       if (to > from) node.style.overflow = "clip";
-      controls = animate(node, { height: [from, to] }, { ...motionTokens.spring.smooth, onComplete: release });
+      controls = animate(node, { height: [from, to] }, { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter], onComplete: release });
     }
     panelHeightRef.current = controls && from !== null ? from : to;
     const observer = new ResizeObserver(() => { panelHeightRef.current = node.offsetHeight; });

@@ -27,7 +27,7 @@ test('the browser resolves modern colours and catches a real consumer regression
   await expect(page.evaluate(() => window.paletteAudit.collect())).rejects.toThrow(/Missing or unparseable colour/)
 })
 
-test('fresh account entry shows a real outline when reached by keyboard', async ({ page }) => {
+test('fresh account entry shows a subtle edge when reached by keyboard', async ({ page }) => {
   await page.goto('/sign-in')
   expect(await page.evaluate(() => localStorage.getItem('shoot-demo-user'))).toBeNull()
   const email = page.getByRole('textbox', { name: 'Email', exact: true })
@@ -35,10 +35,11 @@ test('fresh account entry shows a real outline when reached by keyboard', async 
   await expect(email).toBeFocused()
   const focus = await email.evaluate(element => {
     const style = getComputedStyle(element)
-    return { visible: element.matches(':focus-visible'), width: parseFloat(style.outlineWidth), style: style.outlineStyle, color: style.outlineColor }
+    return { visible: element.matches(':focus-visible'), width: parseFloat(style.outlineWidth), offset: parseFloat(style.outlineOffset), style: style.outlineStyle, color: style.outlineColor }
   })
   expect(focus.visible).toBe(true)
-  expect(focus.width).toBeGreaterThanOrEqual(2)
+  expect(focus.width).toBe(1)
+  expect(focus.offset).toBe(-1)
   expect(focus.style).not.toBe('none')
   expect(focus.color).not.toBe('rgba(0, 0, 0, 0)')
 })
