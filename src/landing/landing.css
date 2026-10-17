@@ -9,6 +9,15 @@ html { scroll-behavior: smooth; }
 .landing__section, .landing__preview, .landing__hero { width: min(100% - 32px, 1080px); margin-inline: auto; }
 
 .landing__bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding: 0 max(16px, calc((100% - 1080px) / 2)); background: color-mix(in srgb, var(--background) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.landing__tabs { flex: 1; margin-left: 16px; }
+.landing__tabs a { display: inline-flex; align-items: center; min-height: 40px; border-radius: var(--radius-control); color: var(--text-secondary); font-size: 14px; line-height: 20px; text-decoration: none; }
+.landing__tabs a:hover { color: var(--foreground); }
+@media (max-width: 539px) {
+  .landing__bar { display: grid; grid-template-columns: 1fr auto; height: auto; min-height: 64px; gap: 8px 16px; padding-block: 12px; }
+  .landing__tabs { margin-left: 0; }
+  .landing__nav { grid-column: 1 / -1; justify-content: flex-end; flex-wrap: wrap; }
+  .landing [id] { scroll-margin-top: 128px; }
+}
 .landing__brand { flex: none; color: inherit; text-decoration: none; }
 .landing__nav { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 479px) {
@@ -31,11 +40,11 @@ html { scroll-behavior: smooth; }
 
 .landing__section { display: grid; gap: 40px; padding-block: clamp(48px, 8vw, 88px); }
 .landing__section h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; }
-.landing__section p { color: var(--text-secondary); text-wrap: pretty; }
+.landing__section p { max-width: 65ch; color: var(--text-secondary); text-wrap: pretty; }
 
 
 
-.landing__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; }
+.landing__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 32px; }
 .landing__steps li { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .landing__step { display: flex; align-items: center; gap: 12px; }
 .landing__step span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-muted); color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -53,8 +62,8 @@ html { scroll-behavior: smooth; }
 .landing__footCols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; padding-top: 32px; }
 @media (max-width: 639px) { .landing__footCols { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 .landing__footCols h2 { margin-bottom: 4px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; }
-.landing__footCols ul { display: grid; gap: 14px; margin-top: 10px; }
-.landing__footCols a { color: var(--text-secondary); font-size: 14px; line-height: 20px; text-decoration: none; border-radius: 4px; }
+.landing__footCols ul { display: grid; gap: 4px; margin-top: 8px; }
+.landing__footCols a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-secondary); font-size: 14px; line-height: 20px; text-decoration: none; border-radius: 4px; }
 @media (max-width: 639px) { .landing__footCols a { display: inline-block; padding-block: 4px; } }
 @media (hover: hover) and (pointer: fine) { .landing__footCols a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 0.18em; } }
 .landing__footCols a:focus-visible { color: var(--foreground); }
@@ -74,3 +83,8 @@ html { scroll-behavior: smooth; }
 /* The closing call to action: a panel on the page ground, one step lighter, like the dashboard's content panel. */
 .landing__closing { display: grid; justify-items: center; gap: 24px; width: min(100% - 32px, 1080px); margin: clamp(24px, 4vw, 48px) auto 0; padding: clamp(48px, 8vw, 88px) 24px; border-radius: 28px; background: var(--surface); box-shadow: 0 0 0 1px var(--border); text-align: center; }
 .landing__closing h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; }
+@media (pointer: coarse) {
+  .landing { --control-height-sm: 44px; --control-height-md: 44px; }
+  .landing__tabs a, .landing__brand, .landing__footCols a { min-height: 44px; }
+  .landing__brand { display: inline-flex; align-items: center; }
+}

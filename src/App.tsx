@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { PageLoader } from '@/brand/brand'
 import { AuthProvider, useAuth } from '@/auth/auth'
-import AuthPage from '@/auth/AuthPage'
 import Landing from '@/landing/Landing'
 import { useRoute } from '@/lib/router'
 import { ThemeProvider } from '@/theme/theme'
@@ -11,6 +10,8 @@ import { LoadBoundary } from '@/components/LoadBoundary'
 import { brand } from '@/brand/config'
 
 const Dashboard = lazy(() => import('@/dashboard/Dashboard'))
+const Components = lazy(() => import('@/catalog/Components'))
+const AuthPage = lazy(() => import('@/auth/AuthPage'))
 
 function Screen() {
   const { status } = useAuth()
@@ -23,11 +24,12 @@ function Screen() {
     if ((route === '/sign-in' || route === '/sign-up') && status === 'signed-in') go('/dashboard', { replace: true })
   }, [route, status, go])
 
+  if (route === '/components') return <LoadBoundary label="Component library"><Suspense fallback={<PageLoader label="Loading components" />}><Components go={go} /></Suspense></LoadBoundary>
   if (status === 'loading' && route !== '/') return <PageLoader label="Loading" />
   if (route === '/dashboard') {
     return status === 'signed-in' ? <LoadBoundary label="Your dashboard"><Suspense fallback={<PageLoader label="Loading your dashboard" />}><Dashboard /></Suspense></LoadBoundary> : null
   }
-  if (route === '/sign-in' || route === '/sign-up' || route === '/forgot-password' || route === '/reset-password') return <AuthPage key={route} mode={route.slice(1) as 'sign-in' | 'sign-up' | 'forgot-password' | 'reset-password'} go={go} />
+  if (route === '/sign-in' || route === '/sign-up' || route === '/forgot-password' || route === '/reset-password') return <LoadBoundary label="Your account" resetKey={route}><Suspense fallback={<PageLoader label="Loading your account" />}><AuthPage key={route} mode={route.slice(1) as 'sign-in' | 'sign-up' | 'forgot-password' | 'reset-password'} go={go} /></Suspense></LoadBoundary>
   return <Landing go={go} />
 }
 

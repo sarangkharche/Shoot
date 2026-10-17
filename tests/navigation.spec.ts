@@ -90,8 +90,8 @@ for (const saved of ['{broken', 'null', '[]']) {
 test('valid checklist progress survives malformed sibling values', async ({ page }) => {
   await openDashboard(page, '', JSON.stringify({ created: true, invited: 'yes' }))
   const checklist = page.getByRole('region', { name: 'Get started', exact: true })
-  await expect(checklist.getByText('Create your first project', { exact: true }).locator('..').locator('..')).toHaveAttribute('data-done', 'true')
-  await expect(checklist.getByText('Add a sample teammate', { exact: true }).locator('..').locator('..')).not.toHaveAttribute('data-done')
+  await expect(checklist.getByRole('listitem').filter({ hasText: 'Create your first project' })).toHaveAttribute('data-done', 'true')
+  await expect(checklist.getByRole('listitem').filter({ hasText: 'Add a sample teammate' })).not.toHaveAttribute('data-done')
 })
 
 test('checklist dismissal survives blocked storage for this visit', async ({ page }) => {
@@ -115,7 +115,7 @@ test('checklist dismissal survives blocked storage for this visit', async ({ pag
 
 test('completed checklist steps stay visible when storage reads become blocked', async ({ page }) => {
   await openDashboard(page, '', JSON.stringify({ created: true }))
-  const completed = page.getByRole('region', { name: 'Get started', exact: true }).getByText('Create your first project', { exact: true }).locator('..').locator('..')
+  const completed = page.getByRole('region', { name: 'Get started', exact: true }).getByRole('listitem').filter({ hasText: 'Create your first project' })
   await expect(completed).toHaveAttribute('data-done', 'true')
   await page.evaluate(() => {
     const get = Storage.prototype.getItem

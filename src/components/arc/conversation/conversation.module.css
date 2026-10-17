@@ -1,0 +1,16 @@
+.conversation { min-width: 0; color: var(--foreground); font: inherit; font-size: var(--text-sm); line-height: var(--line-body, 20px); }
+.messages { display: grid; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.message { display: grid; min-width: 0; gap: var(--ad-2, 8px); padding-block: var(--ad-4, 16px); }
+.message:first-child { padding-top: 0; }
+.message:last-child { padding-bottom: 0; }
+.message + .message { border-top: 1px solid var(--border); }
+.heading { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: var(--ad-2, 8px); min-height: 32px; }
+.name { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.message[data-role="user"] .name { color: var(--text-secondary); }
+.content { max-width: 65ch; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback { display: grid; min-width: 0; justify-items: start; gap: var(--ad-2, 8px); color: var(--text-muted); }
+.state { display: inline-flex; align-items: center; gap: var(--ad-2, 8px); font-size: var(--text-xs); line-height: var(--line-meta, 16px); }
+.state > svg { flex: none; }
+.feedback[data-error] .state { color: var(--danger); }
+.error { margin: 0; max-width: 65ch; color: var(--text-secondary); overflow-wrap: anywhere; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

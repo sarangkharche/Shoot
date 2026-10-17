@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Variants } from "motion/react";
 import { ChevronDown, X } from "lucide-react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./multi-select.module.css";
@@ -62,7 +63,8 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
   const id = useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
-  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [internal, setInternal] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -78,24 +80,27 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
   const [countDirection, setCountDirection] = useState(1);
   if (previousRemaining !== remaining) { setPreviousRemaining(remaining); setCountDirection(remaining > previousRemaining ? 1 : -1); }
 
-  useEffect(() => {
-    const close = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false); };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, []);
+  useEffect(() => { if (open) menuRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: "nearest" }); }, [open, activeIndex]);
 
   const update = (next: string[]) => { if (value === undefined) setInternal(next); onValueChange?.(next); };
   const toggle = (option: MultiSelectOption) => {
     if (disabled || option.disabled) return;
     update(selectedSet.has(option.value) ? selected.filter((item) => item !== option.value) : [...selected, option.value]);
   };
-  const clear = () => { update([]); setOpen(false); };
+  const clear = () => { update([]); setOpen(false); triggerRef.current?.focus({ preventScroll: true }); };
   const enabled = options.map((option, index) => option.disabled ? -1 : index).filter((index) => index >= 0);
+  const activeId = open && enabled.includes(activeIndex) ? `${id}-option-${activeIndex}` : undefined;
   const onKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    if (event.key === "Enter" && open && activeIndex >= 0) { event.preventDefault(); toggle(options[activeIndex]!); return; }
-    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setOpen((current) => !current); return; }
-    if (event.key === "Escape") { setOpen(false); return; }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (open && activeId) toggle(options[activeIndex]!);
+      else { setOpen(true); setActiveIndex(enabled[0] ?? -1); }
+      return;
+    }
+    if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); return; }
+    if (event.key === "Tab") { setOpen(false); return; }
+    if (open && (event.key === "Home" || event.key === "End")) { event.preventDefault(); setActiveIndex((event.key === "Home" ? enabled[0] : enabled.at(-1)) ?? -1); return; }
     if ((event.key === "ArrowDown" || event.key === "ArrowUp") && enabled.length) {
       event.preventDefault(); setOpen(true);
       const current = enabled.indexOf(activeIndex);
@@ -105,9 +110,9 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
   };
   const reduce = useReducedMotion();
 
-  return <div ref={rootRef} className={[styles.field, className].filter(Boolean).join(" ")}>
+  return <PopoverPrimitive.Root open={open} onOpenChange={setOpen}><div className={[styles.field, className].filter(Boolean).join(" ")} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && !menuRef.current?.contains(event.relatedTarget)) setOpen(false); }}>
     <span id={labelId} className={styles.label}>{label}</span>
-    <div className={styles.control}><button type="button" className={`${styles.trigger} ${selected.length ? styles.hasClear : ""}`} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-listbox`} onClick={() => setOpen((current) => !current)} onKeyDown={onKeyDown}>
+    <div className={styles.control}><PopoverPrimitive.Trigger asChild><button ref={triggerRef} type="button" role="combobox" className={`${styles.trigger} ${selected.length ? styles.hasClear : ""}`} disabled={disabled} aria-labelledby={`${labelId} ${valueId}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-listbox` : undefined} aria-activedescendant={activeId} aria-describedby={description ? `${id}-description` : undefined} onClick={() => setActiveIndex(enabled[0] ?? -1)} onKeyDown={onKeyDown}>
       <span id={valueId} className={styles.srOnly}>{selected.length ? selected.map(labelFor).join(", ") : placeholder}</span>
       <span className={styles.value} aria-hidden="true">
         <AnimatePresence initial={false}>
@@ -117,23 +122,20 @@ export function MultiSelect({ label, options, value, defaultValue = [], onValueC
         </AnimatePresence>
       </span>
       <ChevronDown className={styles.chevron} size={16} aria-hidden="true" />
-    </button>
+    </button></PopoverPrimitive.Trigger>
     <AnimatePresence initial={false}>{selected.length > 0 && !disabled && <motion.button type="button" aria-label="Clear selections" className={styles.clear} onClick={clear}
       initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }}
       animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast } } }}
       exit={{ opacity: 0, ...(reduce ? {} : { scale: 0.6, filter: `blur(${motionTokens.blur.subtle}px)` }), transition: { duration: motionTokens.duration.instant, ease: standard } }}
       whileTap={{ scale: reduce ? 1 : 0.96, transition: { duration: motionTokens.duration.instant, ease: standard } }}><X size={14} aria-hidden="true" /></motion.button>}</AnimatePresence>
-    <AnimatePresence initial={false}>
-      {open && <motion.div id={`${id}-listbox`} className={styles.menu} role="listbox" aria-label={label} aria-multiselectable="true"
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: .97 }}
-        animate={{ opacity: 1, y: 0, scale: 1, transition: reduce ? { duration: motionTokens.duration.instant } : { ...motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.fast, ease: enter } } }}
-        exit={{ opacity: 0, ...(reduce ? {} : { y: -4, scale: .98 }), transition: { duration: motionTokens.duration.instant, ease: standard } }}>
-        {options.map((option, index) => <button type="button" role="option" aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={styles.option} data-active={activeIndex === index} disabled={option.disabled} onPointerMove={() => { if (activeIndex !== index) setActiveIndex(index); }} onClick={() => toggle(option)}>
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content ref={menuRef} id={`${id}-listbox`} className={styles.menu} role="listbox" aria-label={label} aria-multiselectable="true" align="start" sideOffset={8} collisionPadding={12} onOpenAutoFocus={event => event.preventDefault()}>
+        {options.map((option, index) => <button id={`${id}-option-${index}`} type="button" role="option" tabIndex={-1} aria-selected={selectedSet.has(option.value)} aria-disabled={option.disabled || undefined} key={option.value} className={styles.option} data-active={activeIndex === index} disabled={option.disabled} onMouseDown={event => event.preventDefault()} onPointerMove={() => { if (!option.disabled && activeIndex !== index) setActiveIndex(index); }} onClick={() => { toggle(option); triggerRef.current?.focus({ preventScroll: true }); }}>
           <span>{option.label}</span><AnimatePresence initial={false}>{selectedSet.has(option.value) && <CheckMark key="check" reduce={reduce} />}</AnimatePresence>
         </button>)}
-      </motion.div>}
-    </AnimatePresence>
+      </PopoverPrimitive.Content>
+    </PopoverPrimitive.Portal>
     </div>
-    {description && <span className={styles.description}>{description}</span>}
-  </div>;
+    {description && <span id={`${id}-description`} className={styles.description}>{description}</span>}
+  </div></PopoverPrimitive.Root>;
 }

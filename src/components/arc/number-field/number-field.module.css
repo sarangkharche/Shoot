@@ -4,9 +4,9 @@
 :root[data-theme="dark"] .field { --nf-limit: color-mix(in oklab, var(--warning) 88%, var(--foreground)); }
 /* The label row matches the control's width, so the limit note sits over the stepper it answers. */
 .head { display: flex; width: min(100%, var(--nf-width)); align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
-.label { min-width: 0; color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); }
+.label { min-width: 0; color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: var(--line-body, var(--leading-body)); letter-spacing: var(--tracking-body); }
 .field[data-size="sm"] .label { font-size: var(--text-xs); }
-.limit { flex: none; color: var(--nf-limit); font-size: var(--text-xs); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.limit { flex: none; color: var(--nf-limit); font-size: var(--text-xs); font-weight: 500; line-height: var(--line-meta, var(--leading-body)); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* A scrubbable label says so with its cursor. Vertical pans still scroll the page on touch. */
 .label[data-scrub] { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 /* A hairline shell. Focus darkens the border only (the library draws no rings); a typed value past a limit tints it with the warning
@@ -15,7 +15,7 @@
 @media (hover: hover) and (pointer: fine) { .control:hover, .field:has(.label[data-scrub]:hover) .control { border-color: var(--border-strong); } }
 .control[data-scrubbing] { border-color: var(--foreground); }
 .control:has(input:focus) { border-color: var(--focus-color); }
-.control:has(input:focus-visible) { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+.control:has(input:focus-visible) { outline: var(--focus-width, 1px) solid var(--focus-color); outline-offset: var(--focus-field-offset, -1px); }
 .control[data-warn], .control[data-warn]:hover { border-color: color-mix(in oklab, var(--warning) 55%, var(--border)); background: color-mix(in oklab, var(--warning) 5%, var(--surface)); }
 .control[data-warn]:has(input:focus) { border-color: color-mix(in oklab, var(--warning) 80%, var(--border)); }
 .control[data-disabled] { opacity: .5; background: var(--surface-muted); }
@@ -27,7 +27,7 @@
 /* Quick press, spring release: the fill deepens and the glyph sinks. A held button stays pressed for as long as it repeats. */
 .step:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) { background: color-mix(in oklab, var(--foreground) 10%, var(--surface)); color: var(--foreground); transition: background-color 60ms linear, color 60ms linear; }
 .step:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) svg { transform: scale(.82); transition: transform 90ms var(--ease-standard); }
-.step:focus-visible { outline: 2px solid var(--focus-color); outline-offset: -2px; background: var(--surface-muted); color: var(--foreground); }
+.step:focus-visible { outline: var(--focus-width, 1px) solid var(--focus-color); outline-offset: var(--focus-field-offset, -1px); background: var(--surface-muted); color: var(--foreground); }
 /* At a limit the button dims and refuses, but stays in the tab order; pressing it strains the value toward the limit and it shakes once. */
 .step[aria-disabled="true"] { opacity: .32; cursor: not-allowed; }
 .step:disabled { opacity: .35; cursor: not-allowed; }
@@ -35,7 +35,7 @@
 .valueWrap { position: relative; display: flex; min-width: 0; flex: 1; align-self: stretch; align-items: center; justify-content: center; cursor: text; }
 .control[data-disabled] .valueWrap { cursor: not-allowed; }
 /* The number, its prefix, and its suffix travel as one centered group. Tabular digits keep every column the same width. */
-.value { display: inline-flex; align-items: center; white-space: nowrap; color: var(--foreground); font-size: var(--nf-text); transition: color var(--duration-standard) var(--ease-standard); font-weight: 500; line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
+.value { display: inline-flex; align-items: center; white-space: nowrap; color: var(--foreground); font-size: var(--nf-text); transition: color var(--duration-standard) var(--ease-standard); font-weight: 500; line-height: var(--line-body, var(--leading-body)); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
 .affix { display: inline-flex; color: var(--text-secondary); font-weight: 400; }
 .char { display: inline-block; overflow-x: clip; white-space: pre; }
 /* The rolling digits and the real input share one cell. The input only draws the caret and selection; its text is always painted by a span
@@ -58,7 +58,7 @@
 .messageSlot { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration-fast, 160ms) var(--ease-enter, cubic-bezier(0.23, 1, 0.32, 1)); }
 .messageSlot[data-open] { grid-template-rows: 1fr; }
 .messageClip { min-height: 0; overflow: hidden; }
-.hint { display: block; padding-top: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
+.hint { display: block; padding-top: var(--space-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--line-meta, var(--leading-body)); letter-spacing: var(--tracking-body); font-variant-numeric: tabular-nums; }
 /* Words are measured against their slot when they pop out to leave, so the slot must be the positioned parent. */
 .words { position: relative; display: block; }
 .wordSlot { position: relative; display: inline-block; vertical-align: top; white-space: pre; }

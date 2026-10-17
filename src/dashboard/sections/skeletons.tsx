@@ -10,18 +10,19 @@ import styles from './sections.module.css'
  * The rules are in docs/design-spec.md, "Skeletons". Update a skeleton whenever its section's layout changes.
  *
  * Measured sizes (px) the numbers below come from:
- *   page title row 40 · key figure 16 + 28 + 16 · line chart 266 · bar chart 311 · donut 208
- *   list row 48 · table header 45 · table row 52 · field 22 + 8 + 40 · button 32 or 40
+ *   page title row 40 · key figure 16 + 28 + 16 · line chart 266 · bar chart 307.4 · donut 208
+ *   list row 48 · table header 45 · table row 52 · field 20 + 8 + 40 · button 32 or 40
  */
 
 const PILL = 9999
 const LINE_CHART = 266
-const BAR_CHART = 311
+// The readout is 85.4px, followed by a 20px gap, 176px plot and 26px date axis.
+const BAR_CHART = 307.4
 const DONUT = 208
 const TABLE_HEAD = 45
 const TABLE_ROW = 52
-// Under 620px Arc's table becomes a stack of cards. Their height is set by the section's columns, measured per section.
-const TABLE_HEAD_CARD = 39.5
+// Below 720px the sort strip is a 32px control, 8px padding and a 1px divider.
+const TABLE_HEAD_CARD = 41
 
 /** The title row: a heading on the left and, when the section has one, a control or button on the right. */
 function Title({ width, height = 28, bar, end }: { width: number; height?: number; bar?: number; end?: ReactNode }) {
@@ -73,16 +74,19 @@ function ListRows({ count }: { count: number }) {
 }
 
 export function OverviewSkeleton() {
-  const { visible } = useChecklist()
+  const { visible, steps } = useChecklist()
   return (
     <SkeletonRegion label="Loading overview" className="ad-grid">
       <Title width={91} end={<SkeletonBlock width={218} height={40} radius={PILL} />} />
       {visible ? (
         <section data-skel="checklist" className={`ad-c-12 ${styles.checklist}`}>
           <div className={styles.checklistHead}><SkeletonText lineHeight={20} width={90} /><SkeletonBlock width={72} height={32} radius={PILL} /></div>
-          <ul>
-            {[0, 1, 2].map((row) => (
-              <li key={row}><SkeletonBlock width={18} height={18} radius={PILL} index={row} /><span className={styles.grow}><SkeletonText lineHeight={20} width={`${46 - row * 6}%`} index={row} /></span><SkeletonBlock width={64} height={32} radius={PILL} index={row} /></li>
+          <ul className={styles.skelTasks}>
+            {steps.map((step, row) => (
+              <li key={step.id} className={styles.skelTaskRow}>
+                <span className={styles.skelTaskLabel}><SkeletonBlock width={16} height={16} radius={PILL} index={row} /><SkeletonText lineHeight={20} width={`${76 - row * 6}%`} index={row} /></span>
+                <span className={styles.skelTaskEnd}><SkeletonBlock width={step.done ? 44 : 84} height={22} radius={PILL} index={row} />{step.done ? null : <SkeletonBlock width={64} height={32} radius={PILL} index={row} />}</span>
+              </li>
             ))}
           </ul>
         </section>
@@ -119,14 +123,14 @@ export function ProjectsSkeleton() {
       <div className={`ad-c-12 ${styles.panel}`}>
         <div data-skel="filters" className={styles.filters}>
           <div style={{ flex: '1 1 200px', maxWidth: 260 }}>
-            <SkeletonText lineHeight={22} width={100} />
+            <SkeletonText lineHeight={20} width={100} />
             <SkeletonBlock height={40} style={{ marginTop: 8 }} />
           </div>
           <div style={{ flex: '0 0 auto', width: 265 }}>
             <SkeletonBlock height={40} radius={PILL} />
           </div>
         </div>
-        <TableSkeleton rows={10} columns={[22, 13, 12, 11, 12, 15, 15]} cardRow={102.9} wideCardRow={78.9} />
+        <TableSkeleton rows={10} columns={[22, 13, 12, 11, 12, 15, 15]} cardRow={101} wideCardRow={77} />
       </div>
     </SkeletonRegion>
   )
@@ -160,7 +164,7 @@ export function TeamSkeleton() {
     <SkeletonRegion label="Loading team" className="ad-grid">
       <Title width={122.64} end={<SkeletonBlock width={177.33} height={32} radius={PILL} />} />
       <div className={`ad-c-12 ${styles.panel}`}>
-        <TableSkeleton rows={5} columns={[47, 24, 29]} cardRow={84.8} />
+        <TableSkeleton rows={5} columns={[47, 24, 29]} cardRow={83} />
       </div>
     </SkeletonRegion>
   )
@@ -175,11 +179,11 @@ export function SettingsSkeleton() {
         <div data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`}>
           {[0, 1, 2].map((field) => (
             <div key={field}>
-              <SkeletonText lineHeight={22} width={80} index={field} />
+              <SkeletonText lineHeight={20} width={80} index={field} />
               <SkeletonBlock height={40} style={{ marginTop: 8 }} index={field} />
               {field === 2 ? <div className={styles.skelHint}>
-                <SkeletonText lineHeight={18.85} width="100%" />
-                <SkeletonText className={styles.skelHintExtra} lineHeight={18.85} width="65%" />
+                <SkeletonText lineHeight={16} width="100%" />
+                <SkeletonText className={styles.skelHintExtra} lineHeight={16} width="65%" />
               </div> : null}
             </div>
           ))}

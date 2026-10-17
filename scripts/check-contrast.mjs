@@ -42,13 +42,22 @@ export async function collectRenderedPairs(page) {
       pairs.push(...await collect('hover', id))
     }
     await page.mouse.move(0, 0)
-    for (const id of ['primary', 'normal-input', 'invalid-input', 'select', 'tab-one', 'checkbox-off', 'switch-off']) {
+    for (const id of ['primary', 'normal-input', 'invalid-input', 'invalid-textarea', 'select', 'tab-one', 'checkbox-off', 'switch-off', 'task-rows button[aria-expanded]']) {
       await page.locator(`#${id}`).focus()
       await page.keyboard.press('Tab')
       await page.keyboard.press('Shift+Tab')
       await settle(page)
-      pairs.push(...await collect('focus', id))
+      pairs.push(...await collect('focus', id.startsWith('task-rows ') ? 'task-rows' : id))
     }
+    await page.locator('#task-rows button[aria-expanded]').click()
+    await settle(page)
+    pairs.push(...await collect('expanded', 'task-rows'))
+    await page.locator('#task-rows button[aria-expanded]').click()
+    await page.locator('#ai-components textarea').focus()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    await settle(page)
+    pairs.push(...await collect('focus', 'ai-components'))
     await page.locator('#select').click()
     await page.getByRole('option', { name: 'Paused', exact: true }).hover()
     await settle(page)

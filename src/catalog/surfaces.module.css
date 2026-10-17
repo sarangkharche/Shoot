@@ -1,0 +1,17 @@
+.copy { margin: 0; }
+
+.dialogActions { display: flex; justify-content: flex-end; }
+.toastStage { position: relative; width: 100%; height: 360px; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-muted); }
+.toastHint { padding: var(--ad-4); }
+@media (max-width: 480px) { .toastStage { height: 440px; } }
+
+.panels { height: 220px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }
+.pane { display: grid; align-content: start; gap: var(--ad-3); min-width: 0; padding: var(--ad-4); }
+.paneTitle { margin: 0; font-size: 13px; font-weight: 500; line-height: 20px; }
+.paneCopy { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+
+.scrollList { margin: 0; padding: 0; list-style: none; }
+.scrollItem { display: grid; gap: var(--ad-1); min-height: 56px; padding: var(--ad-3) var(--ad-4); }
+.scrollItem + .scrollItem { border-top: 1px solid var(--border); }
+.scrollTitle { font-weight: 500; }
+.scrollFrame { border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }

@@ -63,6 +63,8 @@ Reset demo data and the simulated outage controls are in Settings, Appearance. R
 4. Follow [the extension guide](docs/extending.md) to add or remove sections and connect your own data.
 5. Read [the design contract](docs/design-spec.md) for placement, responsive behaviour and interaction states.
 
+The [craft research](docs/craft-research.md) explains the perception, spacing, typography and motion principles behind those rules. The [craft audit](docs/craft-audit.md) records the changes, measured checks and practical limits.
+
 ## Work with a coding agent
 
 Start at [AGENTS.md](AGENTS.md) and run `npm run context`. The root rules route an agent to the relevant source and scoped instructions. [The architecture map](docs/architecture.md) explains ownership. [The agent workflow](docs/ai-workflow.md) contains a ready to use startup prompt, task recipes, verification limits and handoff guidance.
@@ -96,7 +98,10 @@ The palette check covers supported roles and isolated real Arc states. Read [the
 
 Run `npm ci` then `npm run build`. Serve `dist/` using your selected static host. Set the public backend values in that host's build environment. Vite embeds them at build time.
 
-Configure an SPA fallback for application paths so directly opening or refreshing `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard` serves `index.html`. Asset requests must retain real 404 responses. Dashboard section and Settings view query parameters must survive the rewrite.
+Configure an SPA fallback for application paths so directly opening or refreshing `/components`, `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard` serves `index.html`. Asset requests must retain real 404 responses. Component anchors, dashboard section and Settings view query parameters must survive the rewrite.
+
+[vercel.json](vercel.json) supplies these six application rewrites on Vercel. Static assets keep their normal routing and missing assets return 404.
+[.vercelignore](.vercelignore) keeps local environment files, build output and browser test artifacts out of CLI uploads.
 
 `npm run preview` is for local verification. It is not a production server. After deployment, separately verify direct routes, confirmation and reset redirects, session restoration and the two user isolation checks in [backend verification](docs/backend-verification.md).
 

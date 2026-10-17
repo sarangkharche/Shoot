@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { isSectionId, sectionEntries, type SectionId } from './section-registry'
 
 export function readDashboardLocation(search: string): { section: SectionId; view: string } {
@@ -31,10 +30,7 @@ export function useDashboardLocation() {
     const current = readDashboardLocation(window.location.search)
     if (next.section === current.section && next.view === current.view) return
     window.history.pushState(null, '', url)
-    const change = () => setLocation(readDashboardLocation(window.location.search))
-    const transition = (document as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition
-    if (transition && next.section !== current.section && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) transition.call(document, () => flushSync(change))
-    else change()
+    setLocation(next)
   }, [])
 
   return { ...location, go }

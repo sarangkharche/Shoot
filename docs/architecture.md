@@ -13,7 +13,7 @@ Demo mode works without keys. The connected adapter uses Supabase for profiles a
 | Concern | Source and responsibility |
 | --- | --- |
 | Browser entry | [main.tsx](../src/main.tsx) loads the font, scoped theme and application |
-| Page composition | [App.tsx](../src/App.tsx) composes providers, configuration errors, account routing and the lazy dashboard |
+| Page composition | [App.tsx](../src/App.tsx) composes providers, configuration errors and lazy account, gallery and dashboard routes |
 | Page URLs | [router.tsx](../src/lib/router.tsx) owns supported paths and History API links |
 | Account state | [auth.tsx](../src/auth/auth.tsx) owns demo entry, sessions, recovery intent and account operations |
 | Account interface | [AuthPage.tsx](../src/auth/AuthPage.tsx) owns forms and visible results |
@@ -32,6 +32,7 @@ Demo mode works without keys. The connected adapter uses Supabase for profiles a
 | Controls | [Arc source](../src/components/arc/) owns control APIs and CSS modules; [motion-tokens.ts](../src/components/arc/motion-tokens.ts) owns shared JavaScript motion values |
 | Identity | [config.ts](../src/brand/config.ts), [brand.tsx](../src/brand/brand.tsx), [favicon](../public/favicon.svg) and [initial HTML](../index.html) hold brand values and assets |
 | Landing preview | [Landing.tsx](../src/landing/Landing.tsx) selects actual saved images from [public/images](../public/images/) by theme and device width |
+| Public component gallery | [Components.tsx](../src/catalog/Components.tsx) browses live examples from [the catalog registry](../src/catalog/catalog.ts) without dashboard data or an account |
 | Failure recovery | [LoadBoundary](../src/components/LoadBoundary.tsx) handles render and lazy loading failures; [section states](../src/dashboard/sections/states.tsx) provides resource recovery |
 
 ## Follow a request
@@ -46,11 +47,13 @@ The adapter is a data boundary. Authentication belongs to the auth provider. Sec
 
 ## URLs and navigation
 
-Page routes are `/`, `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard`. An unknown path is interpreted as the landing view. The current router is browser only.
+Page routes are `/`, `/components`, `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard`. An unknown path is interpreted as the landing view. The current router is browser only.
 
 Dashboard uses `?section=` and optional `?view=`. Registry views cover Settings tabs and example create actions. Invalid query values are interpreted using valid defaults. Do not assume the address is rewritten merely because a fallback view appears.
 
 Use the page router for page changes and dashboard `go(section, view)` for section changes. Back and Forward must restore meaningful destinations. When a query opened a dialog, close, cancel and success must clear that action through navigation so resizing or revisiting does not reopen it unexpectedly.
+
+The dashboard keeps one split panel tree across desktop and phone widths. Responsive CSS controls pane visibility without replacing the active section. Section identity changes only with `section`, so Settings view navigation retains keyboard continuity. Project and member sections react to their supported action queries directly. Preserve these boundaries when adding a view so resizing and history do not discard unsaved work.
 
 ## Data truth and units
 

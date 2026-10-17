@@ -26,7 +26,11 @@ html.arcdash-on {
   --accent-strong: var(--accent-text);
   --accent-subtle: color-mix(in srgb, var(--accent-solid) 9%, var(--surface));
   --accent-foreground: var(--accent-on-solid);
-  --focus-color: var(--accent-text);
+  --focus-color: var(--text-secondary);
+  --focus-error-color: color-mix(in srgb, var(--danger) 65%, var(--foreground));
+  --focus-width: 1px;
+  --focus-outline-offset: 1px;
+  --focus-field-offset: -1px;
   --focus-ring: var(--focus-color);
   --control-on: var(--accent-solid); --control-glyph: var(--accent-on-solid);
   --control-border-on: var(--accent-text);
@@ -114,16 +118,15 @@ html.arcdash-on[data-theme="dark"][data-accent="orange"] { --accent-text: #f5b27
 html.arcdash-on[data-theme="dark"][data-accent="coral"] { --accent-text: #f6a49b; --accent-solid: #ee978c; --accent-on-solid: #2a1614; }
 html.arcdash-on[data-theme="dark"][data-accent="rose"] { --accent-text: #f3a1ca; --accent-solid: #e88bbb; --accent-on-solid: #2b1421; }
 
-/* Component shells may own focus on an inner visual. This fallback also works before the dashboard loads. */
+/* One quiet neutral stroke. Fields place it on their existing edge; borderless controls keep a small separation. */
 :where(html.arcdash-on) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-outline-offset);
 }
 html.arcdash-on { scrollbar-color: var(--control-border) var(--background); }
 @media (prefers-contrast: more) {
-  html.arcdash-on[data-theme] { --border: var(--control-border); --border-subtle: var(--control-border); --text-muted: var(--text-secondary); --focus-color: var(--foreground); }
+  html.arcdash-on[data-theme] { --border: var(--control-border); --border-subtle: var(--control-border); --text-muted: var(--text-secondary); --focus-color: var(--foreground); --focus-width: 2px; --focus-field-offset: 1px; }
 }
 @media (forced-colors: active) {
-  html.arcdash-on { --focus-color: Highlight; scrollbar-color: auto; }
-  :where(html.arcdash-on) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+  html.arcdash-on { --focus-color: Highlight; --focus-error-color: Highlight; --focus-width: 2px; --focus-field-offset: 1px; scrollbar-color: auto; }
 }

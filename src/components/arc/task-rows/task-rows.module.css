@@ -1,0 +1,116 @@
+.taskRows {
+  container: task-rows / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--ad-2, 8px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.row + .row { border-top: 1px solid var(--border); }
+
+.rowMain {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--ad-2, 8px);
+  padding-block: var(--ad-2, 8px);
+}
+
+.labelGroup {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  min-width: 0;
+  align-items: start;
+  gap: var(--ad-2, 8px);
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--ad-1, 4px);
+  overflow-wrap: anywhere;
+}
+
+.label { color: var(--foreground); font-weight: 400; }
+.meta { color: var(--text-muted); font-size: 12px; font-weight: 400; line-height: 16px; }
+
+.icon {
+  flex: none;
+  align-self: center;
+  color: var(--text-muted);
+}
+
+.row[data-status="running"] .icon { color: var(--accent-text); }
+.row[data-status="completed"] .icon { color: var(--success); }
+.row[data-status="failed"] .icon { color: var(--danger); }
+
+.disclosure {
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  min-height: 44px;
+  align-items: center;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disclosure:focus-visible { outline: var(--focus-width, 1px) solid var(--focus-color); outline-offset: var(--focus-outline-offset, 1px); }
+.chevron { color: var(--text-secondary); transition: transform var(--duration-standard) var(--ease-standard); }
+.disclosure[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+.trailing {
+  display: contents;
+}
+
+.status { justify-self: end; }
+
+.action {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ad-2, 8px);
+  overflow-wrap: anywhere;
+}
+
+.details {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 0 0 var(--ad-3, 12px) calc(16px + var(--ad-2, 8px));
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@container task-rows (max-width: 480px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .rowMain { grid-template-columns: minmax(0, 1fr); }
+  .trailing { display: flex; min-width: 0; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ad-2, 8px); padding-inline-start: calc(16px + var(--ad-2, 8px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
+}

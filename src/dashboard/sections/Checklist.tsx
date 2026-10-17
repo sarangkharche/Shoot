@@ -1,11 +1,11 @@
-import { Check } from 'lucide-react'
 import { Button } from '@/components/arc/button/button'
+import { TaskRows } from '@/components/arc/task-rows/task-rows'
 import { brand } from '@/brand/config'
 import { dismissChecklist, useChecklist } from '../checklist'
 import type { SectionProps } from '../types'
 import styles from './sections.module.css'
 
-/** Three steps to a working setup. Hidden once dismissed or finished. Height is fixed so the skeleton can match it. */
+/** Three setup milestones, updated only by confirmed actions. */
 export function Checklist({ go, data }: { go: SectionProps['go']; data?: SectionProps['data'] }) {
   const { steps, visible } = useChecklist(data)
   if (!visible) return null
@@ -20,15 +20,12 @@ export function Checklist({ go, data }: { go: SectionProps['go']; data?: Section
         <h2>Get started</h2>
         <Button size="sm" variant="ghost" onClick={dismissChecklist}>Dismiss</Button>
       </div>
-      <ul>
-        {steps.map((step) => (
-          <li key={step.id} data-done={step.done || undefined}>
-            <span className={styles.tick} aria-hidden="true">{step.done ? <Check size={12} strokeWidth={2} /> : null}</span>
-            <span className={styles.grow}><span>{step.label}</span></span>
-            {step.done ? <small>Done</small> : <Button size="sm" variant="ghost" onClick={actions[step.id].run}>{actions[step.id].label}</Button>}
-          </li>
-        ))}
-      </ul>
+      <TaskRows label="Setup tasks" rows={steps.map((step) => ({
+        id: step.id,
+        label: step.label,
+        status: step.done ? 'completed' : 'pending',
+        action: step.done ? undefined : <Button size="sm" variant="ghost" onClick={actions[step.id].run}>{actions[step.id].label}</Button>,
+      }))} />
     </section>
   )
 }

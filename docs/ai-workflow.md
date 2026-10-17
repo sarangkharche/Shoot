@@ -115,6 +115,8 @@ Use scripts from [package.json](../package.json). `npm run context` prints curre
 | `npm run check:skeletons` | Marked loading and content boxes at representative widths | Every possible text length or dataset |
 | `npm run check` | The composed local quality gate | Hosted delivery, schema compatibility or publication |
 
+GitHub Actions runs once per pull request and on pushes to `main`. New commits cancel obsolete runs for the same pull request or branch. Core checks and three browser groups run independently. The final `quality` check requires every group to succeed, including the full behaviour, contrast and skeleton coverage. This reduces elapsed waiting without removing tests. Parallel runners can increase runner minutes per run. `npm run check` remains the complete sequential local gate. The workflow can also be started manually.
+
 Documentation only needs its documentation check. Guidance tooling needs fixtures and both new checks. Runtime work needs the full gate. Visible work also needs rendered review at relevant desktop, tablet and phone sizes in both themes. Read [test guidance](../tests/AGENTS.md) for server and artifact isolation.
 
 If browser tests time out on a busy machine, inspect the failure and host load before changing code. Reproduce with `npm run test:browser -- --workers=1 --output=.playwright-cli/serial-results` to reduce concurrency while preserving assertions and timeouts. Record both outcomes. A passing serial run does not turn a failed parallel gate into a passing one.

@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Badge, type BadgeTone } from '@/components/arc/badge/badge'
@@ -38,6 +38,12 @@ export default function Section({ data, go }: SectionProps) {
   const [removing, setRemoving] = useState<Project | null>(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
+  const [removeProblem, setRemoveProblem] = useState('')
+  const requestedDraft = new URLSearchParams(window.location.search).get('view') === 'new'
+  useEffect(() => {
+    setDraft(requestedDraft ? blank('') : null)
+    if (requestedDraft) setProblem('')
+  }, [requestedDraft])
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -56,7 +62,7 @@ export default function Section({ data, go }: SectionProps) {
       key: 'open', label: 'Actions', width: '15%', sortable: false, render: (_value, row) => (
         <span className={styles.row}>
           <Button variant="ghost" size="sm" onClick={() => { setProblem(''); setDraft({ id: row.id, name: row.name, owner: row.owner, status: row.status }) }} aria-label={`Edit ${row.name}`}>Edit</Button>
-          <Button variant="ghost" size="sm" onClick={() => setRemoving(projects.find((project) => project.id === row.id) ?? null)} aria-label={`Delete ${row.name}`}>Delete</Button>
+          <Button variant="ghost" size="sm" onClick={() => { setRemoveProblem(''); setRemoving(projects.find((project) => project.id === row.id) ?? null) }} aria-label={`Delete ${row.name}`}>Delete</Button>
         </span>
       ),
     },
@@ -77,7 +83,8 @@ export default function Section({ data, go }: SectionProps) {
       const input = { name: draft.name.trim(), owner: draft.owner.trim() || 'Unassigned', status: draft.status }
       if (draft.id) await adapter.updateProject(draft.id, input)
       else { await adapter.createProject(input); markStep('created') }
-      toast({ type: 'success', title: draft.id ? 'Project saved' : 'Project created', description: adapter.mode === 'demo' ? storageWarning() || input.name : input.name })
+      const warning = adapter.mode === 'demo' ? storageWarning() : ''
+      toast({ id: 'project-save', type: warning ? 'warning' : 'success', title: warning ? (draft.id ? 'Project saved for this visit' : 'Project created for this visit') : (draft.id ? 'Project saved' : 'Project created'), description: warning || input.name })
       closeDraft()
       reload()
     } catch (failure) {
@@ -90,13 +97,15 @@ export default function Section({ data, go }: SectionProps) {
   async function remove() {
     if (!removing || busy) return
     setBusy(true)
+    setRemoveProblem('')
     try {
       await adapter.removeProject(removing.id)
-      toast({ type: 'success', title: 'Project deleted', description: removing.name })
+      const warning = adapter.mode === 'demo' ? storageWarning() : ''
+      toast({ id: 'project-delete', type: warning ? 'warning' : 'success', title: warning ? 'Project removed for this visit' : 'Project deleted', description: warning || removing.name })
       setRemoving(null)
       reload()
     } catch (failure) {
-      toast({ type: 'error', title: 'Could not delete the project', description: failure instanceof Error ? failure.message : undefined })
+      setRemoveProblem(failure instanceof Error ? failure.message : 'The project could not be deleted. Try again.')
     } finally {
       setBusy(false)
     }
@@ -147,9 +156,12 @@ export default function Section({ data, go }: SectionProps) {
 
       <Dialog open={removing !== null} onOpenChange={(open) => { if (!open) setRemoving(null) }}>
         <DialogContent title="Delete this project?" description={removing ? `${removing.name} will be removed. This cannot be undone.` : undefined}>
-          <div className={styles.actions}>
-            <Button variant="ghost" onClick={() => setRemoving(null)}>Keep it</Button>
-            <Button variant="danger" loading={busy} onClick={remove}>Delete project</Button>
+          <div className={styles.form}>
+            {removeProblem ? <Alert tone="danger" title="Project could not be deleted">{removeProblem}</Alert> : null}
+            <div className={styles.actions}>
+              <Button variant="ghost" onClick={() => setRemoving(null)}>Cancel</Button>
+              <Button variant="danger" loading={busy} onClick={remove}>Delete project</Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

@@ -2,6 +2,8 @@
 
 This is the rulebook for extending Shoot so new screens feel like the ones that ship. Read the relevant sections before changing an interface. Source establishes current behaviour while this guide states design requirements. Report disagreements and resolve them against the requested outcome. Do not loosen a requirement to match a regression. The CSS that loads is `src/theme/arc-scope.css` (tokens) and `src/theme/dashboard.css` (the dashboard).
 
+The [craft research](craft-research.md) explains the perception, typography and motion principles behind these choices. The [craft audit](craft-audit.md) records implemented corrections and the limits of local verification.
+
 ## Look for a component first
 
 1. Use an Arc component from `src/components/arc` before writing a piece of interface. Buttons, inputs, selects, tabs, dialogs, tables, charts, toasts, menus, skeletons and empty states are all there.
@@ -51,6 +53,8 @@ One face: Schibsted Grotesk Variable, loaded in `src/main.tsx`.
 - Regular for reading, medium for controls, semibold only for titles and figures.
 - Sentence case everywhere. Figures use tabular numerals.
 - Landing and sign-in pages use a larger scale in their own stylesheets. The dashboard scale stays small and quiet.
+- Shared compact roles apply to the dashboard, its portalled content and the public gallery. At the default root size `--line-body` is 20px and `--line-meta` is 16px. Shared `--text-*` and `--line-*` roles use relative units so control text follows enlarged text settings. Do not create a separate gallery scale or let a field label inherit a different size from its input.
+- Account input text uses 16px / 24px. Its heading and supporting sentence form an explicit group with an 8px gap. Keep the 400px form frame and allow vertical scrolling when content grows.
 
 ## Space and the grid
 
@@ -61,11 +65,20 @@ One face: Schibsted Grotesk Variable, loaded in `src/main.tsx`.
 - Key figures are two columns on a phone and four from 1024px, with a hairline between them.
 - Breakpoints: 480, 760 (phone shell) and 1024.
 
+### Grouping and readable space
+
+1. Related items sit closer together than separate tasks. A preference heading and control use an 8px gap. Ordinary form fields use 16px. Preference groups use 24px and section groups use 32px.
+2. Remove an inherited heading margin when a parent gap already defines that relationship. Do not accidentally add the two values together.
+3. Explanatory prose generally stays within 65ch. A short label, a data table and marketing display text have different measure needs.
+4. On coarse pointers give small adjacent navigation and action targets more room. A compact icon can stay 16px inside a 44px target. Desktop density should not change just because touch targets need more room.
+5. Responsive layout must preserve task state. Keep the main content mounted when switching between the desktop and phone shell so a draft or pending operation survives a resize.
+
 ## Shape
 
 - Radii: control `0.875rem`, panel `1.5rem`, surface `2rem`, pill `9999px`. Use the tokens.
 - Control heights: small 32px, medium 40px, large 48px. Use Arc's `size` prop.
-- Resting actions can use a quiet fill. Essential field boundaries use `--control-border`. Hover deepens the fill. Keyboard focus uses a 2px `--focus-color` outline on the control or its owned inner visual.
+- Resting actions can use a quiet fill. Essential field boundaries use `--control-border`. Hover deepens the fill. Focus uses one neutral 1px stroke from the shared focus tokens. Fields place it on the existing edge with a negative 1px offset. Other controls use a 1px separation. Do not add an accent halo, a second ring or a shadow to focus.
+- Invalid fields keep their error border. Their focused edge uses `--focus-error-color` so focus remains distinguishable without an extra ring. Increased contrast and forced colours keep the stronger system focus treatment.
 - Top bar icon buttons carry no ring, only a fill on hover.
 
 ## Motion
@@ -83,6 +96,18 @@ Motion explains a change. It is never decoration.
 - Easing tokens: `--ease-enter`, `--ease-standard`, `--ease-exit`, `--ease-in-out`, `--ease-spring`. Never `transition: all`. Name the properties.
 - Prefer `transform`, `opacity`, `color`, `background-color`, `border-color`, `box-shadow` and `grid-template-rows` for a disclosure. Do not add page specific width or height animations to controls. The existing Arc Button deliberately morphs its label slot when the label changes. Reuse that component behaviour and preserve its reduced motion handling.
 - Respect `prefers-reduced-motion`. Colour may still change. Movement stops.
+- Frequent selection, copy and command feedback uses brief local motion, generally 160ms to 260ms. Update the state immediately. Do not wait for an exit animation, delay menu rows or impose a minimum loading duration.
+- Preserve useful chart and layout springs independently. Shortening every shared spring to make one small control faster changes unrelated behavior.
+
+### Navigation continuity
+
+The page frame stays steady while the current row highlight moves. This follows [Arc's motion principles](https://uiarc.dev/docs/motion) within Shoot's existing visual design.
+
+1. Dashboard and desktop gallery sidebars share a highlight within each navigation instance. Use the existing responsive spring with no entry travel. Its surface and radius match the current row. Hover changes only the hovered row's colour, never the selected destination.
+2. Selected state, URLs and keyboard focus update immediately. Do not capture the whole dashboard in a View Transition or wait for an animation before accepting another action. Section content uses its existing 160ms fade without a second stagger on figures.
+3. A changed gallery destination selected with a pointer gets a cancellable 160ms opacity transition from 0.65 to 1. Anchor positioning remains immediate so browsing does not sweep through distant previews. Initial links, history, scroll tracking, keyboard selection and repeated selection do not replay the fade.
+4. Measure shared highlights within their real scrolling ancestor using `layoutScroll`. Keep each navigation's layout identity isolated. The phone gallery retains a stationary current row inside its moving drawer.
+5. Reduced motion shows the destination immediately. A preference change during navigation cancels the running highlight and content fade. Content stays fully opaque and the current row remains selected.
 
 ### Modals and pop-ups
 
@@ -108,6 +133,7 @@ The rules behind the numbers:
 ## Speed
 
 - Split by route. Dashboard section loaders are registered in `section-registry.tsx`. The other sections are prefetched after the first screen loads. Prefetch failures stay recoverable when the person visits the section.
+- Account forms and the component gallery load through their own recoverable route boundaries. Gallery search keeps input immediate while filtering proceeds without an arbitrary debounce delay. Stable previews should not render again merely because the navigation highlight changes.
 - A failed read is not an empty list. Show Arc `Alert` with a recovery action such as Try again.
 - Loading states follow the Skeletons rules below.
 
@@ -142,6 +168,7 @@ When you add or change a section, update its skeleton in the same change and run
 - The nav is a column: brand, one primary action, then the list. Groups open by height with a turning chevron. The current item takes `--surface-muted` and a heavier weight.
 - The top bar is 56px, with notifications and the user menu at the end. The bar has no border.
 - A phone gets its own shell below 760px: a bottom tab bar for the three main sections and a drawer for everything else. Do not squeeze the sidebar into a strip.
+- The responsive shells share one mounted content tree. On phones hide the navigation pane and its resize separator, leaving the main pane at full width. Returning to desktop preserves the split and collapsed state.
 - Sections load from `?section=` and `?view=`. The address is the product. Do not invent a second set of routes inside the dashboard.
 - Overlays: menus, popovers and dialogs lose their border and take `--ad-overlay`. A dialog holds one task and ends with a primary action on the right.
 - Press Cmd+K or Ctrl+K for the command palette. It reads section destinations from `section-registry.tsx`.
@@ -165,7 +192,7 @@ The first run checklist on Overview (`checklist.ts`) tracks successful backend r
 
 ## Accessibility
 
-- Shared keyboard focus is defined in `arc-scope.css` and works before a dashboard visit. Dashboard controls keep their scoped accent rings from `dashboard.css`.
+- Shared keyboard focus is defined in `arc-scope.css` and works before a dashboard visit. Dashboard controls use the same quiet neutral focus tokens. A composed field owns one visible edge on its outer shell.
 - The dashboard opens with a skip link to the content.
 - `npm run check:contrast` checks supported text pairs at 4.5:1 and essential control, focus and chart cues at 3:1 across both themes and all eight accents. Read [the coverage limits](palette.md#what-the-checks-establish) before extending a pairing.
 - A dialog traps focus and returns it to the control that opened it. Escape closes it.

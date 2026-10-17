@@ -60,8 +60,8 @@ export default function Section({ data }: SectionProps) {
             <BarChart data={view.revenue} label="Revenue per day" period={view.period} averageLabel="Daily average" formatValue={(value) => money(value)} />
           </section>
           <section data-skel="right" className={`${styles.half} ${styles.card}`}>
-            <div className={styles.head}><h2>Where visits come from</h2></div>
-            <DonutChart data={metrics.sources} label="Visits by source" unit="visits" totalLabel="Visits" />
+            <div className={styles.head}><h2>Visits by source</h2><span className="ad-meta">All {metrics.days.length} sample days</span></div>
+            <DonutChart data={metrics.sources} label={`Visits by source, all ${metrics.days.length} sample days`} unit="visits" totalLabel="Visits" />
           </section>
         </>
       )}

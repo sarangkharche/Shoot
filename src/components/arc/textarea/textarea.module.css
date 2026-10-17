@@ -1,17 +1,17 @@
 .field { display: grid; min-width: 0; }
-.field label { margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 500; }
+.field label { margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 500; line-height: var(--line-body, inherit); }
 /* Same focus language as Input without changing the control size. */
-.control { width: 100%; min-height: 110px; resize: vertical; border: 1px solid var(--border-strong); border-radius: var(--radius-control); padding: var(--space-3); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); outline: none; box-shadow: none; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.control { width: 100%; min-height: 110px; resize: vertical; border: 1px solid var(--border-strong); border-radius: var(--radius-control); padding: var(--space-3); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); line-height: var(--line-body, var(--leading-body)); outline: none; box-shadow: none; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .control::placeholder { color: var(--text-muted); }
 @media (hover: hover) and (pointer: fine) { .control:hover:not(:disabled, [aria-invalid="true"]) { border-color: var(--foreground); } }
-.control:focus-visible { border-color: var(--focus-color); outline: 2px solid var(--focus-color); outline-offset: 2px; }
-.control[aria-invalid="true"] { border-color: var(--danger); }
+.control:focus-visible { border-color: var(--focus-color); outline: var(--focus-width, 1px) solid var(--focus-color); outline-offset: var(--focus-field-offset, -1px); }
+.control[aria-invalid="true"] { border-color: var(--danger); outline-color: var(--focus-error-color, var(--danger)); }
 .control:disabled { cursor: not-allowed; background: var(--surface-muted); opacity: .6; }
 /* Padding lives inside the clip, so a closed track is a true zero. The browser interpolates the row. */
 .messageSlot { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration-fast, 160ms) var(--ease-enter, cubic-bezier(0.23, 1, 0.32, 1)); }
 .messageSlot[data-open] { grid-template-rows: 1fr; }
 .messageClip { min-height: 0; overflow: hidden; }
-.hint, .error { display: block; padding-top: var(--space-2); font-size: var(--text-xs); line-height: var(--leading-body); }
+.hint, .error { display: block; padding-top: var(--space-2); font-size: var(--text-xs); line-height: var(--line-meta, var(--leading-body)); }
 .hint { color: var(--text-muted); } .error { color: var(--danger); }
 /* Words are measured against this box when they pop out to leave, so it must be the positioned parent. */
 .words { position: relative; display: block; }
