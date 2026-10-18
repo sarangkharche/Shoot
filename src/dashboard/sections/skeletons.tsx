@@ -78,7 +78,7 @@ function ListRows({ count }: { count: number }) {
 export function OverviewSkeleton({ embedded = false }: { embedded?: boolean } = {}) {
   const { visible, steps } = useChecklist()
   return (
-    <SkeletonRegion label="Loading overview" className="ad-grid">
+    <SkeletonRegion label="Loading overview" className="arcdash-grid">
       <Title width={91} end={<SkeletonBlock className={styles.skelRange} width="calc(8.375rem + 84px)" height={40} radius={PILL} />} />
       {visible && !embedded ? (
         <section data-skel="checklist" className={`ad-c-12 ${styles.checklist}`}>
@@ -120,7 +120,7 @@ export function OverviewSkeleton({ embedded = false }: { embedded?: boolean } = 
 
 export function ProjectsSkeleton() {
   return (
-    <SkeletonRegion label="Loading projects" className="ad-grid">
+    <SkeletonRegion label="Loading projects" className="arcdash-grid">
       <Title width={78} end={<SkeletonBlock width={124} height={32} radius={PILL} />} />
       <div className={`ad-c-12 ${styles.panel}`}>
         <div data-skel="filters" className={styles.filters}>
@@ -140,7 +140,7 @@ export function ProjectsSkeleton() {
 
 export function AnalyticsSkeleton() {
   return (
-    <SkeletonRegion label="Loading analytics" className="ad-grid">
+    <SkeletonRegion label="Loading analytics" className="arcdash-grid">
       <Title width={160.47} end={<SkeletonBlock width={225.86} height={40} radius={PILL} />} />
       <section data-skel="chart" className={`ad-c-12 ${styles.card}`}>
         <Head width={50} />
@@ -163,7 +163,7 @@ export function AnalyticsSkeleton() {
 
 export function TeamSkeleton() {
   return (
-    <SkeletonRegion label="Loading team" className="ad-grid">
+    <SkeletonRegion label="Loading team" className="arcdash-grid">
       <Title width={122.64} end={<SkeletonBlock width={177.33} height={32} radius={PILL} />} />
       <div className={`ad-c-12 ${styles.panel}`}>
         <TableSkeleton rows={5} columns={[47, 24, 29]} cardRow={83} />
@@ -174,7 +174,7 @@ export function TeamSkeleton() {
 
 export function SettingsSkeleton() {
   return (
-    <SkeletonRegion label="Loading settings" className="ad-grid">
+    <SkeletonRegion label="Loading settings" className="arcdash-grid">
       <Title width={91} />
       <div className="ad-c-12" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
         <div data-skel="tabs" className={`${styles.tabsScroll} ${styles.skelSettingsTabs}`}>

@@ -1,5 +1,25 @@
 import { expect, test } from '@playwright/test'
 
+for (const width of [390, 1440]) test(`ad blocking keeps the preview and dashboard visible at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 })
+  // EasyList hides .ad-grid. Layout containers must not share advertising selectors.
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    const style = document.createElement('style')
+    style.textContent = '.ad-grid { display: none !important; }'
+    document.head.append(style)
+  }, { once: true }))
+  await page.goto('/')
+  const preview = page.getByRole('region', { name: 'Dashboard preview', exact: true })
+  await expect(preview.getByRole('heading', { name: 'Overview', level: 2, exact: true })).toBeVisible()
+  await preview.getByRole('button', { name: '7 days', exact: true }).click()
+  await expect(preview).toContainText('In the last 7 days')
+  await preview.getByRole('button', { name: 'Open dashboard', exact: true }).click()
+  for (const section of ['overview', 'projects', 'analytics', 'team', 'settings']) {
+    await page.goto(`/dashboard?section=${section}`)
+    await expect(page.locator('#shoot-content').getByRole('heading', { level: 1 })).toBeVisible()
+  }
+})
+
 for (const width of [320, 390, 768, 1024, 1440]) {
   for (const theme of ['light', 'dark']) {
     test(`public dashboard preview works at ${width}px in ${theme}`, async ({ page }) => {

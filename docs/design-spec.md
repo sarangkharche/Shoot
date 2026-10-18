@@ -60,7 +60,7 @@ Visual style is shared across the landing, accounts, gallery and dashboard. Refe
 
 - One 4px scale: `--ad-1` 4, `--ad-2` 8, `--ad-3` 12, `--ad-4` 16, `--ad-5` 24, `--ad-6` 32, `--ad-7` 56. Do not invent a gap that is not on it.
 - The working frame is 1040px and centred. Settings forms use a narrower width within the section and share its left edge. The account page has its own centred form layout.
-- The grid has 2 columns on phones, 6 from 480px and 12 from 1024px. Place groups with `ad-grid` and `ad-c-12`, `ad-c-8`, `ad-c-7`, `ad-c-5`, `ad-c-4`, `ad-c-3`. For a half-width panel that stacks on a phone, use `.half` from `sections.module.css`.
+- The grid has 2 columns on phones, 6 from 480px and 12 from 1024px. Place groups with `arcdash-grid` and `ad-c-12`, `ad-c-8`, `ad-c-7`, `ad-c-5`, `ad-c-4`, `ad-c-3`. For a half-width panel that stacks on a phone, use `.half` from `sections.module.css`.
 - Rows sit on the page and are not cards. A row is at least 44px tall with a 1px `--border` between rows.
 - Key figures are two columns on a phone and four from 1024px, with a hairline between them.
 - Breakpoints: 480, 760 (phone shell) and 1024.
@@ -149,7 +149,7 @@ The rules behind the numbers:
 
 A skeleton is a drawing of the content that is about to appear, in the same place and at the same size. When the data arrives the content takes the skeleton's place and nothing on the page moves.
 
-1. **Same boxes.** A skeleton is built from the same layout classes as its content (`ad-grid`, `ad-c-12`, `styles.card`, `styles.stats`, and so on). Every block takes the measured size of what it stands for: a line of text takes the line's `line-height`, a chart takes the chart's height, a table row takes the row's height. Never invent a placeholder height.
+1. **Same boxes.** A skeleton is built from the same layout classes as its content (`arcdash-grid`, `ad-c-12`, `styles.card`, `styles.stats`, and so on). Every block takes the measured size of what it stands for: a line of text takes the line's `line-height`, a chart takes the chart's height, a table row takes the row's height. Never invent a placeholder height.
 2. **One skeleton per section, in one place.** It lives in `src/dashboard/sections/skeletons.tsx`. The dashboard shows it while the section's code loads, and the section shows the same one while its data loads. The person sees one skeleton, never two in a row, and never a generic block followed by a different layout.
 3. **Show it for the whole section.** Render the skeleton for the entire section, title and controls included, until the data is ready. Do not mix real content and skeleton blocks inside one region.
 4. **Content replaces it in place.** The loaded section fades in over 160ms (`arcdash__reveal`). It does not slide, resize or reorder. Reduced motion shows it with no fade.

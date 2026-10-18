@@ -86,7 +86,7 @@ export default function Section({ data, go }: SectionProps) {
   if (loading) return <TeamSkeleton />
   if (data.errors.members) {
     return (
-      <div className="ad-grid arcdash__reveal">
+      <div className="arcdash-grid arcdash__reveal">
         <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Sample team</h1></header>
         <div className="ad-c-12"><LoadError data={data} what="The sample team" error={data.errors.members} /></div>
       </div>
@@ -95,7 +95,7 @@ export default function Section({ data, go }: SectionProps) {
 
 
   return (
-    <div className="ad-grid arcdash__reveal">
+    <div className="arcdash-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
         <h1>Sample team</h1>
         <Button size="sm" variant="primary" onClick={openSampleMember}><UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />Add sample member</Button>

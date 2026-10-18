@@ -42,7 +42,7 @@ export function SkeletonText({ lineHeight, width = "100%", bar, index = 0, class
 }
 
 /**
- * The accessible wrapper for a whole skeleton. Put the section's real layout classes on it (for example `ad-grid`),
+ * The accessible wrapper for a whole skeleton. Put the section's real layout classes on it (for example `arcdash-grid`),
  * so the skeleton and the content share one grid. Screen readers hear one "Loading" instead of every block.
  */
 export function SkeletonRegion({ label, className, children }: { label: string; className?: string; children: ReactNode }) {

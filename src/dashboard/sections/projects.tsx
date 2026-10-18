@@ -127,7 +127,7 @@ export default function Section({ data, go }: SectionProps) {
   const create = <Button size="sm" variant="primary" onClick={() => openDraft(blank(''))}><Plus size={16} strokeWidth={1.5} aria-hidden="true" />New project</Button>
 
   return (
-    <div className="ad-grid arcdash__reveal">
+    <div className="arcdash-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Projects</h1>{create}</header>
       <div className={`ad-c-12 ${styles.panel}`}>
         {error ? <Alert tone="danger" title="Projects could not be loaded"><span>{error}</span>{' '}<Button size="sm" variant="ghost" loading={data.refreshing} onClick={reload}>Try again</Button></Alert> : null}

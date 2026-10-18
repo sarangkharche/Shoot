@@ -46,7 +46,7 @@ export default function Section({ data, go, embedded = false, opening = false }:
   if (loading) return <OverviewSkeleton embedded={embedded} />
 
   return (
-    <div className="ad-grid arcdash__reveal">
+    <div className="arcdash-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
         <Heading>Overview</Heading>
         <SegmentedControl label="Range" value={range} onValueChange={setRange} options={ranges} />

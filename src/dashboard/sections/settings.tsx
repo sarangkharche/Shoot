@@ -92,7 +92,7 @@ function Settings({ data, go }: SectionProps) {
   }
 
   return (
-    <div className="ad-grid arcdash__reveal">
+    <div className="arcdash-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Settings</h1></header>
       {demo && failing ? <div className="ad-c-12"><Alert tone="warning" title="The demo is simulating an outage">
         <Button variant="secondary" size="sm" loading={data.refreshing} onClick={() => { setDemoFailure(false); setFailing(false); data.reload() }}>Stop the simulated outage</Button>

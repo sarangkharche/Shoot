@@ -60,7 +60,7 @@ html[data-theme="dark"].arcdash-app, html[data-theme="dark"] .arcdash-preview {
 .arcdash input, .arcdash textarea { font-weight: var(--ad-w-body); }
 
 /* Grid: sections place their groups with these classes. Full, half, third and quarter widths. */
-.ad-grid { display: grid; grid-template-columns: repeat(var(--ad-cols), minmax(0, 1fr)); gap: var(--ad-6) var(--ad-gutter); align-items: start; }
+.arcdash-grid { display: grid; grid-template-columns: repeat(var(--ad-cols), minmax(0, 1fr)); gap: var(--ad-6) var(--ad-gutter); align-items: start; }
 .ad-c-12 { grid-column: 1 / -1; }
 .ad-c-6 { grid-column: span calc(var(--ad-cols) / 2); }
 .ad-c-4 { grid-column: span 2; }
