@@ -114,11 +114,12 @@ Use scripts from [package.json](../package.json). `npm run context` prints curre
 | `npm run check:contrast` | Supported rendered roles and isolated Arc states in both themes and all eight accents | All custom consumers, physical devices or complete accessibility conformance |
 | `npm run capture:dashboard` | Six actual local demo captures with checked dimensions | Hosted behaviour or visual approval of the captured page |
 | `npm run check:skeletons` | Marked loading and content boxes at representative widths | Every possible text length or dataset |
-| `npm run check` | The composed local quality gate | Hosted delivery, schema compatibility or publication |
+| `npm run check:quick` | Docs, boundaries, unit tests and the typed production build | Browser behaviour, responsive layouts or hosted delivery |
+| `npm run check` | The complete release checks | Hosted delivery, schema compatibility or publication |
 
 GitHub Actions runs once per pull request and on pushes to `main`. New commits cancel obsolete runs for the same pull request or branch. Core checks and three browser groups run independently. The final `quality` check requires every group to succeed, including the full behaviour, contrast and skeleton coverage. This reduces elapsed waiting without removing tests. Parallel runners can increase runner minutes per run. `npm run check` remains the complete sequential local gate. The workflow can also be started manually.
 
-Documentation only needs its documentation check. Guidance tooling needs fixtures and both new checks. Runtime work needs the full gate. Visible work also needs rendered review at relevant desktop, tablet and phone sizes in both themes. Read [test guidance](../tests/AGENTS.md) for server and artifact isolation.
+Documentation only needs its documentation check. Guidance tooling needs fixtures and both new checks. Routine runtime edits use `npm run check:quick` plus tests focused on the changed behaviour. Use the full gate for releases and broad auth, data, shared control or theme changes. Do not repeat successful checks without a relevant change or failure. Visible work also needs rendered review at relevant desktop, tablet and phone sizes in both themes. Read [test guidance](../tests/AGENTS.md) for server and artifact isolation.
 
 Use [the component reference](component-reference.md) when selecting controls or reading a component API. The gallery's Usage and code disclosure and the public `/reference/index.md`, `/reference/components.json` and `/llms.txt` endpoints share maintained source. Build generation checks their examples against the current component types. Load the relevant entry rather than all references for a small change.
 

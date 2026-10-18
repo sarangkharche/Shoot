@@ -44,10 +44,11 @@ Use Node from [.nvmrc](.nvmrc), install with `npm ci` and start with `npm run de
 | --- | --- |
 | Documentation only | `npm run check:docs` |
 | Agent tooling or check scripts | `npm run test:unit`, `npm run check:docs`, `npm run check:boundaries` |
-| Runtime source or dependencies | `npm run check` |
+| Routine runtime edits | `npm run check:quick` plus tests focused on the changed behaviour |
+| Releases or broad changes to auth, data, shared controls or theming | `npm run check` |
 | Visible interface | Runtime checks plus rendered desktop, tablet and mobile review in both themes |
 
-`npm run check` includes tests, production build, local preview, contrast, skeleton, documentation and import boundary checks. Install Chromium once with `npx playwright install chromium`. Tests use an isolated demo server on port 3100.
+`npm run check:quick` runs documentation, import boundaries, unit tests and the production build, which includes type checking. Use it for routine edits. `npm run check` adds the full browser suite, local preview, contrast and skeleton checks for releases and broad changes. Do not repeat successful checks unless a relevant change or failure warrants it. Install Chromium once with `npx playwright install chromium`. Tests use an isolated demo server on port 3100.
 
 For UI work check 320, 390, 768, 1024 and 1440 pixel layouts as relevant. Check alignment, long content, overflow, keyboard access, pending actions and recovery. Refresh actual landing captures when changed dashboard appearance makes them stale. Contrast checks cover supported roles and isolated Arc states in both themes and all accents. They are not a complete accessibility audit.
 

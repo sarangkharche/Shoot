@@ -92,7 +92,8 @@ The same canonical rules are used by the Claude and Copilot entry files. Cursor 
 | `npm run check:contrast` | Check rendered palette roles and Arc states across both themes and eight accents |
 | `npm run capture:dashboard` | Refresh six optional actual demo dashboard images |
 | `npm run check:preview` | Check built app routes and missing asset responses in local preview |
-| `npm run check` | Run the local quality gate |
+| `npm run check:quick` | Run docs, boundaries, unit tests and the typed production build for routine edits |
+| `npm run check` | Run the full release checks including browser behaviour, preview, contrast and skeletons |
 
 Install the test browser once with `npx playwright install chromium`. The browser suite uses an isolated demo server on port 3100. It never sends account email or changes a remote database. CI uses the same commands on Node 24.
 
