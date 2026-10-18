@@ -107,6 +107,9 @@
 /* The tab bar scrolls inside its own row when the screen is narrower than the tabs. */
 .tabsScroll { width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .tabsScroll::-webkit-scrollbar { display: none; }
+/* Real labels reserve the same font dependent box without exposing loading controls. */
+.skelSettingsTabs { position: relative; }
+.skelTabsMeasure { visibility: hidden; }
 
 /* The setup panel shares its frame with the loading skeleton. TaskRows owns the rows. */
 .checklist { display: grid; gap: var(--ad-2); padding: var(--ad-4); border: 1px solid var(--border); border-radius: var(--radius-control); }

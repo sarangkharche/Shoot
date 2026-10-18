@@ -5,7 +5,7 @@ import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { SettingsSkeleton } from './skeletons'
 import { PasswordField } from '@/components/arc/password-field/password-field'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs'
+import { Tabs, TabsContent } from '@/components/arc/tabs/tabs'
 import { ThemeSwitch } from '@/components/arc/theme-switch/theme-switch'
 import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
 import { useAuth } from '@/auth/auth'
@@ -16,6 +16,7 @@ import { storageWarning, subscribeStorage } from '@/data/browser-storage'
 import { brand } from '@/brand/config'
 import { accents, useTheme } from '@/theme/theme'
 import { StyleSwitch } from '@/theme/StyleSwitch'
+import { SettingsTabs } from './settings-tabs'
 import type { SectionProps } from '../types'
 import styles from './sections.module.css'
 
@@ -99,12 +100,7 @@ function Settings({ data, go }: SectionProps) {
       {persistenceWarning ? <div className="ad-c-12"><Alert tone="warning" title="Changes stay in this visit">{persistenceWarning}</Alert></div> : null}
       <Tabs className="ad-c-12" value={view} onValueChange={(next) => go('settings', next)}>
         <div data-skel="tabs" className={styles.tabsScroll}>
-        <TabsList aria-label="Settings sections">
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="password">Password</TabsTrigger>
-          <TabsTrigger value="appearance">Appearance</TabsTrigger>
-          <TabsTrigger value="support">Support</TabsTrigger>
-        </TabsList>
+          <SettingsTabs />
         </div>
 
         <TabsContent value="profile">

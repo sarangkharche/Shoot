@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { SkeletonBlock, SkeletonRegion, SkeletonText } from '@/components/arc/skeleton/skeleton-shapes'
+import { Tabs } from '@/components/arc/tabs/tabs'
 import { useChecklist } from '../checklist'
+import { SettingsTabs } from './settings-tabs'
 import styles from './sections.module.css'
 
 /*
@@ -175,7 +177,10 @@ export function SettingsSkeleton() {
     <SkeletonRegion label="Loading settings" className="ad-grid">
       <Title width={91} />
       <div className="ad-c-12" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-        <div data-skel="tabs" style={{ width: 383, maxWidth: '100%' }}><SkeletonBlock height={40} radius={PILL} /></div>
+        <div data-skel="tabs" className={`${styles.tabsScroll} ${styles.skelSettingsTabs}`}>
+          <Tabs defaultValue="profile" className={styles.skelTabsMeasure} aria-hidden="true" inert><SettingsTabs /></Tabs>
+          <SkeletonBlock height={40} radius={PILL} style={{ position: 'absolute', inset: 0, height: '100%' }} />
+        </div>
         <div data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`}>
           {[0, 1, 2].map((field) => (
             <div key={field}>
