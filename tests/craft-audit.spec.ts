@@ -34,6 +34,21 @@ test('gallery history restores a component hidden by the current search', async 
   await expect(page.locator('#button')).toBeInViewport()
 })
 
+test('initial gallery anchor focus does not wait for font readiness', async ({ page }) => {
+  await page.addInitScript(() => {
+    const ready = new Promise(resolve => Object.assign(window, { auditFinishGalleryFonts: () => resolve(document.fonts) }))
+    Object.defineProperty(document.fonts, 'ready', { get: () => { Object.assign(window, { auditWaitingForFonts: true }); return ready } })
+  })
+  await page.goto('/components#colours')
+  await expect.poll(() => page.evaluate('window.auditWaitingForFonts')).toBe(true)
+  await expect(page.locator('#colours')).toBeFocused()
+  const trigger = page.locator('[data-component="multi-select"] button[aria-haspopup="listbox"]')
+  await trigger.focus()
+  await page.evaluate('window.auditFinishGalleryFonts()')
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())))
+  await expect(trigger).toBeFocused()
+})
+
 test('late gallery font readiness does not take focus from an active control', async ({ page }) => {
   await page.addInitScript(() => {
     const ready = document.fonts.ready

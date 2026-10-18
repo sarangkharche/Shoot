@@ -91,6 +91,8 @@ export default function Components({ go }: { go: (to: Route) => void }) {
       setRestoreTarget(visible ? { id: entry.id, initial } : null)
       if (!initial && !visible) content.current?.scrollTo({ top: 0, behavior: 'instant' })
     }
+    // The mounted anchor is ready for keyboard focus even while fonts are loading.
+    restore(true)
     void document.fonts.ready.then(() => {
       // Initial anchor positioning must not interrupt someone already using a preview.
       if (!cancelled && (document.activeElement === document.body || document.activeElement === document.documentElement)) restore(true)
