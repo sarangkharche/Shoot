@@ -41,6 +41,7 @@ test('dashboard fields, table cells and portalled options share the gallery type
 test('appearance groups keep related controls close without changing form spacing', async ({ page }) => {
   await openDemo(page)
   await page.goto('/dashboard?section=settings&view=appearance')
+  await page.getByRole('group', { name: 'Visual style', exact: true }).getByRole('button', { name: 'V1', exact: true }).click()
   const theme = page.getByRole('heading', { name: 'Theme', exact: true }).locator('..')
   const accent = page.getByRole('heading', { name: 'Accent', exact: true }).locator('..')
   await expect(theme).toHaveCSS('row-gap', '8px')
@@ -58,6 +59,7 @@ test('coarse pointer navigation and accent targets remain usable at narrow width
   try {
     await openDemo(page)
     await page.goto('/dashboard?section=settings&view=appearance')
+  await page.getByRole('group', { name: 'Visual style', exact: true }).getByRole('button', { name: 'V1', exact: true }).click()
     const targets = page.getByRole('group', { name: 'Accent colour', exact: true }).getByRole('button')
     await expect(targets.first()).toBeVisible()
     const sizes = await targets.evaluateAll(elements => elements.map(element => {

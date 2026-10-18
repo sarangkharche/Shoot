@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { UserPlus } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Avatar } from '@/components/arc/avatar/avatar'
@@ -32,10 +32,13 @@ export default function Section({ data, go }: SectionProps) {
   const [role, setRole] = useState<MemberRole>('member')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
+  const draftSession = useRef(0)
   const requestedMember = new URLSearchParams(window.location.search).get('view') === 'invite'
   useEffect(() => {
+    draftSession.current += 1
     setOpen(requestedMember)
     if (requestedMember) setProblem('')
+    return () => { draftSession.current += 1 }
   }, [requestedMember])
 
   const columns: DataColumn<Row>[] = [
@@ -44,7 +47,14 @@ export default function Section({ data, go }: SectionProps) {
     { key: 'lastActive', label: 'Last active', render: (value) => relative(String(value)) },
   ]
 
+  function openSampleMember() {
+    draftSession.current += 1
+    setProblem('')
+    setOpen(true)
+  }
+
   function closeSampleMember() {
+    draftSession.current += 1
     setOpen(false)
     if (new URLSearchParams(window.location.search).get('view') === 'invite') go('team')
   }
@@ -53,6 +63,7 @@ export default function Section({ data, go }: SectionProps) {
     event.preventDefault()
     if (busy) return
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setProblem('Enter a valid email address.')
+    const session = draftSession.current
     setBusy(true)
     setProblem('')
     try {
@@ -60,11 +71,13 @@ export default function Section({ data, go }: SectionProps) {
       markStep('invited')
       const warning = storageWarning()
       toast({ id: 'sample-member-add', type: warning ? 'warning' : 'success', title: 'Sample member added', description: warning || 'No email was sent. This only changes the sample list.' })
-      closeSampleMember()
-      setEmail('')
+      if (draftSession.current === session) {
+        closeSampleMember()
+        setEmail('')
+      }
       reload()
     } catch (failure) {
-      setProblem(failure instanceof Error ? failure.message : 'The sample member could not be added.')
+      if (draftSession.current === session) setProblem(failure instanceof Error ? failure.message : 'The sample member could not be added.')
     } finally {
       setBusy(false)
     }
@@ -85,22 +98,22 @@ export default function Section({ data, go }: SectionProps) {
     <div className="ad-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
         <h1>Sample team</h1>
-        <Button size="sm" variant="primary" onClick={() => { setProblem(''); setOpen(true) }}><UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />Add sample member</Button>
+        <Button size="sm" variant="primary" onClick={openSampleMember}><UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />Add sample member</Button>
       </header>
       <div className={`ad-c-12 ${styles.panel}`}>
         {members.length === 0 ? (
-          <EmptyState title="No sample members yet" description="Add someone to explore the sample directory." action={<Button size="sm" variant="ghost" onClick={() => setOpen(true)}>Add sample member</Button>} />
+          <EmptyState title="No sample members yet" description="Add someone to explore the sample directory." action={<Button size="sm" variant="ghost" onClick={openSampleMember}>Add sample member</Button>} />
         ) : (
           <div data-skel="table" className={styles.tableWrap}><SortableDataTable<Row> rows={members} columns={columns} rowKey="id" caption="Team" defaultSort={{ key: 'name', direction: 'asc' }} itemName={{ one: 'person', other: 'people' }} /></div>
         )}
       </div>
 
-      <Dialog open={open} onOpenChange={(next) => next ? setOpen(true) : closeSampleMember()}>
+      <Dialog open={open} onOpenChange={(next) => next ? openSampleMember() : closeSampleMember()}>
         <DialogContent title="Add a sample member" description="This only changes the sample list in this browser. No email is sent and no account access is granted.">
           <form className={styles.form} onSubmit={invite}>
             {problem ? <Alert tone="danger" title={problem} /> : null}
-            <Input label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoFocus />
-            <Select label="Role" value={role} onValueChange={(value) => setRole(value as MemberRole)} options={roles} />
+            <Input label="Email" type="email" value={email} disabled={busy} onChange={(event) => setEmail(event.target.value)} autoFocus />
+            <Select label="Role" value={role} disabled={busy} onValueChange={(value) => setRole(value as MemberRole)} options={roles} />
             <div className={styles.actions}>
               <Button type="button" variant="ghost" onClick={closeSampleMember}>Cancel</Button>
               <Button type="submit" variant="primary" loading={busy}>Add sample member</Button>

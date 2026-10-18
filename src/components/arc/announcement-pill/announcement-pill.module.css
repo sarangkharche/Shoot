@@ -1,0 +1,13 @@
+.root { display: inline-flex; align-self: flex-start; box-sizing: border-box; max-width: 100%; min-height: 38px; align-items: center; gap: 10px; padding: 5px 5px 5px 10px; border: 1px solid var(--announcement-border); border-radius: var(--radius-pill); background: var(--announcement-surface); color: var(--foreground); font-family: var(--font-body); font-size: 12px; line-height: 18px; text-decoration: none; transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.root:hover { background: var(--surface-raised); border-color: var(--announcement-border-hover); }
+.root:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 3px; }
+.copy { display: flex; min-width: 0; flex-wrap: wrap; align-items: baseline; column-gap: 5px; row-gap: 2px; overflow-wrap: anywhere; }
+.title { font-weight: 500; }
+.description { color: var(--foreground); }
+.separator { color: var(--announcement-divider); }
+.arrow { display: grid; width: 26px; height: 26px; flex: none; place-items: center; margin-left: auto; border-radius: var(--radius-pill); background: var(--announcement-arrow); }
+@media (prefers-reduced-motion: reduce) { .root { transition: none; } }
+
+.root .badge { min-height: 18px; padding: 0 7px; font-size: 10px; --badge-color: var(--announcement-orange); --badge-foreground: var(--announcement-orange); --badge-background: color-mix(in srgb, var(--announcement-orange) 10%, transparent); --badge-border: transparent; }
+
+.arrow svg { width: 14px; height: 14px; }

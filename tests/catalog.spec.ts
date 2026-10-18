@@ -67,7 +67,7 @@ test('the public library covers every visual Arc directory and keeps source iden
   await expect(page.getByRole('heading', { name: 'Components', level: 1, exact: true })).toBeVisible()
   const listed = await page.locator('[data-component]').evaluateAll(elements => elements.map(element => element.getAttribute('data-component')!))
   expect(listed.filter(id => componentIds.includes(id)).sort()).toEqual(componentIds)
-  expect(listed).toHaveLength(componentIds.length + 5)
+  expect(listed).toHaveLength(componentIds.length + 7)
   expect(new Set(listed).size).toBe(listed.length)
   const duplicateIds = await page.locator('[id]').evaluateAll(elements => {
     const ids = elements.map(element => element.id)
@@ -100,7 +100,7 @@ test('search, deep links and browser history keep the right component reachable'
   await search.fill('Nothing matches this component name')
   await expect(main.getByRole('heading', { name: 'No matching components', exact: true })).toBeVisible()
   await main.getByRole('button', { name: 'Clear search', exact: true }).click()
-  await expect(main.locator('[data-component]')).toHaveCount(componentIds.length + 5)
+  await expect(main.locator('[data-component]')).toHaveCount(componentIds.length + 7)
 })
 
 for (const width of [320, 390, 768, 1024, 1440]) {

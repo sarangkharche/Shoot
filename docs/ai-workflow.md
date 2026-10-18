@@ -59,7 +59,7 @@ Primary references: [Codex instruction discovery](https://learn.chatgpt.com/docs
 2. Name and resource links live in [brand config](../src/brand/config.ts). The mark, favicon and initial HTML metadata are separate assets. The first paint background colours are also in [index.html](../index.html) and must agree with palette changes.
 3. Search for literal product copy before claiming a complete rename. Landing alt text and footer, Settings support copy, package identity and clone instructions need review. Use `rg -n 'Shoot|shoot' src public index.html package.json README.md` and inspect the results. Do not blindly rename storage keys or change persisted data without a migration. Captured screenshots contain their own branding.
 4. Shared control changes belong in the control. Do not copy markup, scatter raw colours through pages or load foundation as another token source.
-5. Inspect light and dark modes, first paint, initial metadata, keyboard focus, long labels and phone layout. Run contrast and skeleton checks. Refresh landing captures when the dashboard shown there changes.
+5. Inspect light and dark modes, first paint, initial metadata, keyboard focus, long labels and phone layout. Run contrast and skeleton checks. Check the interactive landing preview when the shared Overview changes.
 
 ### Add a real data collection
 
@@ -81,8 +81,8 @@ Primary references: [Codex instruction discovery](https://learn.chatgpt.com/docs
 1. Read [landing guidance](../src/landing/AGENTS.md). Use an isolated browser context with no real account or saved customer data. Ensure intentional demo mode.
 2. Run `npm run capture:dashboard`. It starts an isolated local demo server, opens the real demo action and dismisses the existing checklist and reminder through their controls.
 3. The command waits for data, fonts and the chart, captures the recorded viewports in both themes and checks PNG dimensions. Do not use a hand drawn approximation or a generated image.
-4. Review matching files in [public/images](../public/images/) and preserve intrinsic dimensions in [Landing.tsx](../src/landing/Landing.tsx). Update the capture script deliberately if a product change alters the source screen.
-5. Inspect the landing on desktop, tablet and mobile in both themes. Confirm the selected image loads, keeps its ratio and produces no page overflow.
+4. Review matching files and their recorded dimensions in [public/images](../public/images/). Update the capture script deliberately if a product change alters the source screen.
+5. Inspect the optional captures at their recorded sizes. The landing now renders the actual Overview section. Check its date controls, chart, sample isolation and lack of page overflow in both themes.
 
 ### Investigate a bug
 
@@ -106,6 +106,7 @@ Use scripts from [package.json](../package.json). `npm run context` prints curre
 | --- | --- | --- |
 | `npm run check:docs` | Supported local link, anchor, command and instruction size checks | Every factual claim, external URL or Markdown syntax |
 | `npm run check:boundaries` | Specific import, reexport and literal dynamic import restrictions | Security, arbitrary runtime indirection or a complete dependency graph |
+| `npm run check:reference` | Gallery coverage, existing source paths and complete TSX examples against actual component types | Execution of every example or hosted integration |
 | `npm run test:unit` | Node fixtures including configuration and guidance tooling | Browser rendering or hosted service behaviour |
 | `npm run test:browser` | Isolated browser behaviour with demo data and auth mocks | Actual email delivery, physical devices or every browser engine |
 | `npm run build` | Public configuration guard, types and production assets | Hosted routing or backend readiness |
@@ -118,6 +119,8 @@ Use scripts from [package.json](../package.json). `npm run context` prints curre
 GitHub Actions runs once per pull request and on pushes to `main`. New commits cancel obsolete runs for the same pull request or branch. Core checks and three browser groups run independently. The final `quality` check requires every group to succeed, including the full behaviour, contrast and skeleton coverage. This reduces elapsed waiting without removing tests. Parallel runners can increase runner minutes per run. `npm run check` remains the complete sequential local gate. The workflow can also be started manually.
 
 Documentation only needs its documentation check. Guidance tooling needs fixtures and both new checks. Runtime work needs the full gate. Visible work also needs rendered review at relevant desktop, tablet and phone sizes in both themes. Read [test guidance](../tests/AGENTS.md) for server and artifact isolation.
+
+Use [the component reference](component-reference.md) when selecting controls or reading a component API. The gallery's Usage and code disclosure and the public `/reference/index.md`, `/reference/components.json` and `/llms.txt` endpoints share maintained source. Build generation checks their examples against the current component types. Load the relevant entry rather than all references for a small change.
 
 If browser tests time out on a busy machine, inspect the failure and host load before changing code. Reproduce with `npm run test:browser -- --workers=1 --output=.playwright-cli/serial-results` to reduce concurrency while preserving assertions and timeouts. Record both outcomes. A passing serial run does not turn a failed parallel gate into a passing one.
 

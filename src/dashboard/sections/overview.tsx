@@ -15,7 +15,8 @@ const ranges = [{ value: '7', label: '7 days' }, { value: '30', label: '30 days'
 
 const dayLabel = (day: string, options: Intl.DateTimeFormatOptions) => new Date(`${day}T00:00:00`).toLocaleDateString('en-US', options)
 
-export default function Section({ data, go }: SectionProps) {
+export default function Section({ data, go, embedded = false, opening = false }: SectionProps & { embedded?: boolean; opening?: boolean }) {
+  const Heading = embedded ? 'h2' : 'h1'
   const { projects, metrics, activity, loading } = data
   const [range, setRange] = useState('30')
 
@@ -42,16 +43,16 @@ export default function Section({ data, go }: SectionProps) {
   const top = [...projects].sort((a, b) => b.visits - a.visits).slice(0, 5)
   const most = top[0]?.visits || 1
 
-  if (loading) return <OverviewSkeleton />
+  if (loading) return <OverviewSkeleton embedded={embedded} />
 
   return (
     <div className="ad-grid arcdash__reveal">
       <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
-        <h1>Overview</h1>
+        <Heading>Overview</Heading>
         <SegmentedControl label="Range" value={range} onValueChange={setRange} options={ranges} />
       </header>
 
-      <Checklist go={go} data={data} />
+      {embedded ? null : <Checklist go={go} data={data} />}
 
       <section data-skel="stats" className={`ad-c-12 ${styles.stats}`} aria-label="Key figures">
         <div className={styles.stat}><small>Sample visits</small><span className="ad-figure">{data.errors.metrics ? 'Unavailable' : number(figures.visits)}</span>
@@ -67,9 +68,9 @@ export default function Section({ data, go }: SectionProps) {
       </section>
 
       <section data-skel="left" className={`${styles.half} ${styles.card}`}>
-        <div className={styles.head}><h2>Top projects</h2><Button size="sm" variant="ghost" onClick={() => go('projects')}>All projects</Button></div>
+        <div className={styles.head}><h2>Top projects</h2><Button size="sm" variant="ghost" loading={embedded && opening} onClick={() => go('projects')}>{embedded ? 'Open dashboard' : 'All projects'}</Button></div>
         {data.errors.projects ? <LoadError data={data} what="Projects" error={data.errors.projects} /> : top.length === 0 ? (
-          <EmptyState title="No projects yet" description="Create a project to see it here." action={<Button size="sm" variant="ghost" onClick={() => go('projects', 'new')}>Create a project</Button>} />
+          <EmptyState title="No projects yet" description="Create a project to see it here." action={<Button size="sm" variant="ghost" loading={embedded && opening} onClick={() => go('projects', 'new')}>{embedded ? 'Open dashboard' : 'Create a project'}</Button>} />
         ) : (
           <ul className={styles.rows}>
             {top.map((project) => (

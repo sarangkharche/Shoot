@@ -1,6 +1,8 @@
-.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 12px; }
-.swatch { display: grid; gap: 8px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-secondary); }
-.swatch > span:first-child { height: 48px; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 16px 24px; }
+.swatch { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-secondary); }
+.swatch > span:first-child { height: 40px; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.swatch code { display: block; margin-top: var(--ad-1); font-size: var(--text-xs); line-height: var(--line-meta); color: var(--text-muted); white-space: nowrap; }
+.role { display: block; margin-bottom: var(--ad-2); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--line-meta); }
 .type { display: grid; gap: 16px; max-width: 65ch; }
 .type p { margin: 0; }
 .title { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
@@ -22,4 +24,13 @@
 .wash { background: var(--arc-gradient-soft); color: var(--foreground); }
 .gradientLine { position: relative; background: var(--surface); color: var(--text-secondary); }
 .gradientLine::after { content: ''; position: absolute; inset: auto 16px 24px; height: 1px; background: var(--arc-gradient-line); }
-@media (max-width: 479px) { .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.spacing { display: grid; gap: var(--ad-3); }
+.spacingRow { display: grid; grid-template-columns: 64px 56px minmax(0, 1fr); align-items: center; gap: var(--ad-3); font-size: var(--text-xs); line-height: var(--line-meta); }
+.spacingRow code { color: var(--text-muted); }
+.spacingBar { height: var(--ad-2); background: var(--text-secondary); border-radius: var(--radius-pill); }
+.motion { display: grid; justify-items: start; gap: var(--ad-4); }
+.motionState { display: flex; align-items: center; gap: var(--ad-3); min-height: 32px; }
+.motionMark { width: 24px; height: 24px; border-radius: var(--radius-control); background: var(--text-secondary); opacity: .45; transform: scale(.8); transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); }
+.motionMark[data-active="true"] { opacity: 1; transform: scale(1); }
+.motion .meta { max-width: 48ch; }
+@media (prefers-reduced-motion: reduce) { .motionMark, .motionMark[data-active="true"] { transform: none; transition: none; } }

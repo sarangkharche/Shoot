@@ -1,8 +1,18 @@
 # Palette contract
 
-Shoot uses graphite and porcelain as its default foundation. Primary actions stay neutral. The existing eight accent presets change interaction roles without recolouring every surface or rotating the categorical chart palette. Fonts, placement and component geometry remain part of the [design contract](design-spec.md).
+Shoot offers Reference and Shoot visual styles. Reference is the initial choice. Shoot retains graphite and porcelain as its foundation. Primary actions stay neutral. The existing eight accent presets change interaction roles without recolouring every surface or rotating the categorical chart palette. Fonts, placement and component geometry remain part of the [design contract](design-spec.md).
 
-[arc-scope.css](../src/theme/arc-scope.css) is the maintained colour source. Its effective light and dark palettes each have one declaration block. The optional Arc foundation stylesheet is not loaded. Use [the research record](palette-research.md) for the source rationale and comparison decision.
+[arc-scope.css](../src/theme/arc-scope.css) is the maintained colour source. Each style has explicit light and dark role mappings. The Reference mappings follow the supplied palette primitives and override Shoot accents without erasing the saved accent choice. The optional Arc foundation stylesheet is not loaded. Use [the research record](palette-research.md) for the source rationale and comparison decision.
+
+## Reference style
+
+The supplied local reference at `http://127.0.0.1:5173/` uses xVf for interface text and Geist Mono for code. The original font files are in [public/fonts/reference](../public/fonts/reference/), with provenance in [dependency notices](../THIRD_PARTY_NOTICES.md). [reference-fonts.css](../src/theme/reference-fonts.css) keeps the supplied weights and fallback metrics.
+
+`data-style` on the document selects `reference` or `shoot`. The choice persists under `shoot-style`, independently of `shoot-theme` and `shoot-accent`. Missing, invalid or unavailable saved style selects Reference. The landing and Settings Appearance share the same Arc control. Switching styles keeps the active route, demo data and drafts intact.
+
+Reference primitives are copied without changing their HSL values. Light uses white ground, ivory panels and jet text. Dark uses jet ground, charcoal panels and white text. Controls stay neutral as on the reference. Its named blue, purple and warm swatches supply chart series and code colours. Light state ink uses the reference's dark neutrals; status words and icons keep the meaning. Supporting text uses ink and evenfall in light mode and dove and pewter in dark mode. These are existing reference swatches rather than new colours made to meet contrast. The original fog value is retained for essential control edges rather than small reading text.
+
+The Reference style wins over every saved Shoot accent. Returning to Shoot restores that accent. Its accent picker appears only in Shoot style. Both styles keep the same component geometry and motion.
 
 ## Roles and pairings
 

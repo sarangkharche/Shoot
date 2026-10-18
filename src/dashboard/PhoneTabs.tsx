@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Menu, type LucideIcon } from 'lucide-react'
-import { Drawer, DrawerContent } from '@/components/arc/drawer/drawer'
+import { Drawer, DrawerContent, DrawerTrigger } from '@/components/arc/drawer/drawer'
 import type { SectionId } from './types'
 import { sectionEntries, sectionRegistry } from './section-registry'
 
@@ -22,29 +22,28 @@ export function PhoneTabs({ section, go, onSignOut }: { section: SectionId; go: 
   ]
 
   return (
-    <>
+    <Drawer open={more} onOpenChange={setMore}>
       <nav className="arcdash__tabs" aria-label="Dashboard">
         {tabs.map((tab) => {
           const Icon = tab.icon
-          return (
+          const control = (
             <button key={tab.id} type="button" className="arcdash__tab" aria-current={tab.id === current ? 'page' : undefined} onClick={tab.run}>
               <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
               <span>{tab.label}</span>
             </button>
           )
+          return tab.id === 'more' ? <DrawerTrigger key={tab.id} asChild>{control}</DrawerTrigger> : control
         })}
       </nav>
-      <Drawer open={more} onOpenChange={setMore}>
-        <DrawerContent title="More" side="bottom">
-          <ul className="arcdash__more">
-            {moreItems.map((item) => (
-              <li key={item.label}>
-                <button type="button" data-warn={item.warn || undefined} onClick={() => pick(item.run)}><span>{item.label}</span></button>
-              </li>
-            ))}
-          </ul>
-        </DrawerContent>
-      </Drawer>
-    </>
+      <DrawerContent title="More" side="bottom">
+        <ul className="arcdash__more">
+          {moreItems.map((item) => (
+            <li key={item.label}>
+              <button type="button" data-warn={item.warn || undefined} onClick={() => pick(item.run)}><span>{item.label}</span></button>
+            </li>
+          ))}
+        </ul>
+      </DrawerContent>
+    </Drawer>
   )
 }

@@ -118,6 +118,57 @@ html.arcdash-on[data-theme="dark"][data-accent="orange"] { --accent-text: #f5b27
 html.arcdash-on[data-theme="dark"][data-accent="coral"] { --accent-text: #f6a49b; --accent-solid: #ee978c; --accent-on-solid: #2a1614; }
 html.arcdash-on[data-theme="dark"][data-accent="rose"] { --accent-text: #f3a1ca; --accent-solid: #e88bbb; --accent-on-solid: #2b1421; }
 
+/* Exact primitives from the supplied reference CSS. Role assignments use this palette only. */
+html.arcdash-on[data-style="reference"][data-theme] {
+  --ref-jet: hsl(0 0% 4%); --ref-charcoal: hsl(0 0% 10%);
+  --ref-umbra: hsl(221 12% 14%); --ref-ink: hsl(213 11% 16%);
+  --ref-steel: hsl(216 4% 22%); --ref-fog: hsl(216 4% 51%);
+  --ref-pewter: hsl(213 12% 70%); --ref-dove: hsl(222 19% 86%);
+  --ref-nimbus: hsl(228 21.74% 95.49%); --ref-ivory: hsl(40 18% 97%);
+  --ref-white: hsl(0 0% 100%); --ref-midnight: hsl(214 58.3% 9.4%);
+  --ref-evenfall: hsl(214 16.1% 28%); --ref-breeze: hsl(214 48.9% 73.9%);
+  --ref-dawn: hsl(37 100% 76%); --ref-sunset: hsl(22 100% 51.6%);
+  --ref-dusk: hsl(263 70% 50.4%); --ref-twilight: hsl(255 92% 76%);
+  --font-body: 'xVf', 'xVf Fallback', sans-serif;
+  --font-mono: 'Reference Geist Mono', monospace;
+  --landing-heading-weight: 450;
+  --background: var(--ref-white); --surface: var(--ref-ivory);
+  --surface-raised: var(--ref-white); --surface-muted: var(--ref-nimbus);
+  --foreground: var(--ref-jet); --text-secondary: var(--ref-ink); --text-muted: var(--ref-evenfall);
+  --border: var(--ref-dove); --border-subtle: var(--ref-nimbus); --control-border: var(--ref-fog);
+  --accent: var(--ref-sunset); --accent-text: var(--ref-jet); --accent-solid: var(--ref-jet); --accent-on-solid: var(--ref-white);
+  --accent-swatch-neutral: var(--ref-steel); --accent-swatch-violet: var(--ref-dusk); --accent-swatch-blue: var(--ref-breeze);
+  --accent-swatch-green: hsl(142 71% 45%); --accent-swatch-amber: var(--ref-dawn); --accent-swatch-orange: var(--ref-sunset);
+  --accent-swatch-coral: hsl(0 84% 60%); --accent-swatch-rose: var(--ref-twilight);
+  /* State words and glyphs keep their meaning while state ink stays within the reference palette. */
+  --success: var(--ref-steel); --warning: var(--ref-evenfall); --danger: var(--ref-ink);
+  --focus-color: var(--ref-jet);
+  --series-1: var(--ref-midnight); --series-2: var(--ref-dusk); --series-3: var(--ref-evenfall); --series-4: var(--ref-steel);
+  --neutral-0: var(--ref-white); --neutral-1: var(--ref-ivory); --neutral-2: var(--ref-nimbus); --neutral-3: var(--ref-dove);
+  --neutral-4: var(--ref-pewter); --neutral-5: var(--ref-fog); --neutral-6: var(--ref-steel); --neutral-7: var(--ref-ink);
+  --neutral-8: var(--ref-umbra); --neutral-9: var(--ref-charcoal); --neutral-10: var(--ref-jet); --neutral-11: var(--ref-jet);
+  --arc-gradient-from: var(--ref-dawn); --arc-gradient-to: var(--ref-twilight); --arc-gradient-foreground: var(--ref-jet);
+  --arc-gradient-soft: linear-gradient(135deg, var(--ref-ivory), var(--ref-nimbus));
+  --arc-gradient-line: linear-gradient(100deg, var(--ref-ink), var(--ref-evenfall));
+  --arc-gradient-ink: linear-gradient(100deg, var(--ref-dusk), var(--ref-midnight));
+  --code-string: var(--ref-ink); --code-number: var(--ref-midnight); --code-keyword: var(--ref-dusk);
+  --code-type: var(--ref-evenfall); --code-function: var(--ref-jet); --code-property: var(--ref-steel); --code-tag: var(--ref-dusk);
+}
+html.arcdash-on[data-style="reference"][data-theme="dark"] {
+  --background: var(--ref-jet); --surface: var(--ref-charcoal); --surface-raised: var(--ref-umbra); --surface-muted: var(--ref-steel);
+  --foreground: var(--ref-white); --text-secondary: var(--ref-dove); --text-muted: var(--ref-pewter);
+  --border: var(--ref-umbra); --border-subtle: var(--ref-ink); --control-border: var(--ref-fog);
+  --accent-text: var(--ref-white); --accent-solid: var(--ref-white); --accent-on-solid: var(--ref-jet);
+  --success: var(--ref-dove); --warning: var(--ref-dawn); --danger: var(--ref-white); --focus-color: var(--ref-white);
+  --series-1: var(--ref-breeze); --series-2: var(--ref-twilight); --series-3: var(--ref-dawn); --series-4: var(--ref-pewter);
+  --arc-gradient-from: var(--ref-midnight); --arc-gradient-to: var(--ref-evenfall); --arc-gradient-foreground: var(--ref-white);
+  --arc-gradient-soft: linear-gradient(135deg, var(--ref-charcoal), var(--ref-umbra));
+  --arc-gradient-line: linear-gradient(100deg, var(--ref-pewter), var(--ref-dove));
+  --arc-gradient-ink: linear-gradient(100deg, var(--ref-twilight), var(--ref-dawn));
+  --code-string: var(--ref-breeze); --code-number: var(--ref-dawn); --code-keyword: var(--ref-twilight);
+  --code-type: var(--ref-breeze); --code-function: var(--ref-dove); --code-property: var(--ref-pewter); --code-tag: var(--ref-twilight);
+}
+
 /* One quiet neutral stroke. Fields place it on their existing edge; borderless controls keep a small separation. */
 :where(html.arcdash-on) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: var(--focus-width) solid var(--focus-color);
@@ -130,3 +181,9 @@ html.arcdash-on { scrollbar-color: var(--control-border) var(--background); }
 @media (forced-colors: active) {
   html.arcdash-on { --focus-color: Highlight; --focus-error-color: Highlight; --focus-width: 2px; --focus-field-offset: 1px; scrollbar-color: auto; }
 }
+
+/* Announcement badge uses the supplied reference sunset colour. */
+html.arcdash-on { --announcement-orange: hsl(22 100% 51.6%); }
+
+/* Quiet announcement surfaces match the supplied reference treatment. */
+html.arcdash-on { --announcement-surface: color-mix(in srgb, var(--surface) 60%, var(--background)); --announcement-border: color-mix(in srgb, var(--foreground) 8%, transparent); --announcement-border-hover: color-mix(in srgb, var(--foreground) 15%, transparent); --announcement-arrow: color-mix(in srgb, var(--foreground) 5%, transparent); --announcement-divider: color-mix(in srgb, var(--foreground) 20%, transparent); }

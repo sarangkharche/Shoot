@@ -31,5 +31,30 @@ try {
     assert.equal(response.status, 404, asset)
     assert.doesNotMatch(response.headers.get('content-type') ?? '', /text\/html/, asset)
   }
-  console.log('Preview check passed: Vercel app rewrites, direct app routes, real entry script and missing asset 404 responses.')
+  for (const name of ['xvf', 'geist-mono']) {
+    const path = `/fonts/reference/${name}.woff2`
+    const response = await fetch(`${origin}${path}`)
+    assert.equal(response.status, 200, path)
+    assert.match(response.headers.get('content-type') ?? '', /font\/woff2/, path)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL(`../public${path}`, import.meta.url)), path)
+  }
+  const referenceResponse = await fetch(`${origin}/reference/components.json`)
+  assert.equal(referenceResponse.status, 200)
+  assert.match(referenceResponse.headers.get('content-type') ?? '', /application\/json/)
+  const reference = await referenceResponse.json()
+  assert.equal(reference.schemaVersion, 1)
+  assert.ok(reference.components.length > 0, 'The built reference must contain components.')
+  for (const component of reference.components) {
+    const response = await fetch(`${origin}${component.markdown}`)
+    assert.equal(response.status, 200, component.id)
+    const markdown = await response.text()
+    assert.ok(markdown.startsWith(`# ${component.title}\n`), component.id)
+    assert.ok(markdown.includes(component.source), component.id)
+  }
+  for (const path of ['/reference/index.md', '/llms.txt']) {
+    const response = await fetch(`${origin}${path}`)
+    assert.equal(response.status, 200, path)
+    assert.match(await response.text(), /^# Shoot\b/, path)
+  }
+  console.log(`Preview check passed: app routes, reference fonts, entry script, missing asset responses and ${reference.components.length} public component references.`)
 } finally { await server.close() }

@@ -197,6 +197,7 @@ test('key tasks remain available with text spacing overrides and 200 percent CSS
   await page.setViewportSize({ width: 1440, height: 1000 })
   await openDemo(page)
   await page.goto('/dashboard?section=settings&view=appearance')
+  await page.getByRole('group', { name: 'Visual style', exact: true }).getByRole('button', { name: 'V1', exact: true }).click()
   await page.addStyleTag({ content: '* { line-height:1.5 !important; letter-spacing:.12em !important; word-spacing:.16em !important; } p { margin-bottom:2em !important; }' })
   await expect(page.getByRole('group', { name: 'Accent colour', exact: true })).toBeVisible()
   expect(await page.locator('#shoot-content').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)

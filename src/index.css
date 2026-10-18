@@ -1,6 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--background, #fafafb); }
-body { margin: 0; font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif; background: var(--background); color: var(--foreground); }
+body { margin: 0; font-family: var(--font-body); background: var(--background); color: var(--foreground); }
 #root { min-height: 100dvh; }
 button, input, select, textarea { font: inherit; }
 .load-error { display: grid; gap: var(--space-4); width: min(100%, 480px); margin-inline: auto; padding: var(--space-6); }

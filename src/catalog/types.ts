@@ -10,3 +10,14 @@ export interface GalleryEntry {
   Preview: ComponentType
   wide?: boolean
 }
+
+export interface ComponentReference {
+  source: string
+  usage: string
+  alternative: string
+  keyboard: string
+  responsive: string
+  states: readonly string[]
+  props: readonly { name: string; type: string; default?: string; description: string }[]
+  code: string
+}

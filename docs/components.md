@@ -12,6 +12,12 @@ Desktop navigation carries one shared selection surface between current rows. It
 
 [The gallery registry](../src/catalog/catalog.ts) combines controls, display components, surfaces and foundations. Each entry renders the actual Arc source with isolated example state. Examples do not change dashboard records or call a backend. Colours, typography, dividers, surfaces and gradients demonstrate existing theme foundations rather than a separate visual system.
 
+Each preview has a collapsed Usage and code reference with supported states, keyboard and responsive guidance, key props, source ownership and a complete example. The [reference guide](component-reference.md) explains its maintained data, type checking and generated Markdown and JSON. Opening a reference preserves the preview's state.
+
+Gallery category and search live in `category` and `q` query parameters. Search replaces the current history entry while explicit category changes add one. Existing component fragments keep working. Navigation preserves unrelated query parameters and never writes a preview draft into the address.
+
+The category tabs and reference link share a responsive toolbar below the introduction. Preview columns depend on available content width rather than the browser width alone. Foundation swatches keep their actual token names readable. Usage and code aligns with the example edge and opens with a brief opacity change that respects reduced motion.
+
 When adding a visual component, add its live preview to the appropriate gallery module with its directory name as the entry id. [Gallery checks](../tests/catalog.spec.ts) compare the rendered inventory with visual component directories. Helpers in `arc/lib` are implementation support rather than standalone visual entries. Skeleton shapes are shown with the Skeleton component.
 
 ## Patterns used by the app

@@ -2,16 +2,14 @@
 
 Read the [root instructions](../../AGENTS.md) and any applicable ancestor instructions first.
 
-1. [Landing.tsx](Landing.tsx) displays saved PNG captures of the real demo dashboard. The preview is neither a live dashboard embed nor a separately drawn imitation. Its six files use `dashboard-{desktop,tablet,mobile}-{light,dark}.png` in [public/images](../../public/images).
+1. [Landing.tsx](Landing.tsx) displays [DashboardPreview.tsx](DashboardPreview.tsx), which renders the actual dashboard Overview section. Keep its date range, metrics and chart interactive. Do not draw a separate imitation of the dashboard.
 
-2. Capture desktop at 1440 × 1000, tablet at 768 × 960 and phone at 390 × 844 CSS pixels with device scale 2. Both light and dark themes are required at each size. The saved dimensions are 2880 × 2000, 1536 × 1920 and 780 × 1688 respectively.
+2. The preview uses the existing demo adapter with the separate `landing-preview` scope. It never selects the connected adapter, creates a session or changes dashboard records. Keep sample labels visible. Setup tasks are omitted in embedded Overview and its matching skeleton.
 
-3. Run `npm run capture:dashboard` for the six actual sample dashboard captures. It uses isolated demo entry, dismisses the existing checklist with `Dismiss` and the reminder with `Close reminder` through the interface and waits for data, fonts and the chart. Keep sample labels visible and exclude personal or live account data.
+3. Preserve the existing entry behavior: a signed in visitor opens the dashboard, intentional demo entry calls `openDemo` and a connected signed out visitor reaches sign up. The preview's Open dashboard control uses that same flow. Public identity and resource links come from [brand/config.ts](../brand/config.ts).
 
-4. The `<picture>` uses the active theme. Its mobile source applies through 759px, its tablet source through 1023px and its fallback image is desktop. Keep each `srcSet`, filename and intrinsic `width` and `height` matched to the correct capture.
+4. Keep responsive sizing in [landing.css](landing.css). The preview uses the dashboard's compact roles scoped to `.arcdash-preview` without applying dashboard layout to the whole document. Check the full page at 320, 390, 768, 1024 and 1440 pixels in both themes. Keep chart keyboard access and reduced motion intact.
 
-5. A dashboard appearance change that alters the preview needs fresh actual captures for every affected size and theme. Do not edit the saved images to invent a different interface. Review the rendered landing result after replacing them.
+5. The six saved dashboard images in [public/images](../../public/images) remain optional captures of the real demo, rather than the landing preview. Run `npm run capture:dashboard` to refresh them when needed. Capture desktop at 1440 × 1000, tablet at 768 × 960 and phone at 390 × 844 CSS pixels with device scale 2 in both themes. Do not edit captures to invent an interface or include personal or live account data.
 
-6. Keep responsive sizing in [landing.css](landing.css). The preview image fills its available width while retaining its aspect ratio. Check the full page at narrow phone, tablet and desktop sizes after changing its layout.
-
-7. Preserve the existing entry behavior: a signed in visitor opens the dashboard, intentional demo entry calls `openDemo` and a connected signed out visitor reaches sign up. Public identity and resource links come from [brand/config.ts](../brand/config.ts).
+6. The Style control uses [StyleSwitch](../theme/StyleSwitch.tsx) and the shared theme provider. Reference and Shoot apply to both the landing and dashboard. Keep that choice separate from light and dark mode. Palette values belong in the maintained token source, not landing overrides.

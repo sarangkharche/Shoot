@@ -1,3 +1,4 @@
+import { AnnouncementPill } from '@/components/arc/announcement-pill/announcement-pill'
 import { useState } from 'react'
 import { Check, Info, TriangleAlert } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
@@ -16,6 +17,13 @@ import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-da
 import { TaskRows } from '@/components/arc/task-rows/task-rows'
 import type { GalleryEntry } from './types'
 import styles from './preview.module.css'
+
+function AnnouncementPillPreview() {
+  return <div className={styles.stack}>
+    <AnnouncementPill href="/components#badge" badge="New" description="Our starter kit">Meet Shoot</AnnouncementPill>
+    <AnnouncementPill href="/components#button">Explore buttons</AnnouncementPill>
+  </div>
+}
 
 function AlertPreview() {
   return <div className={styles.stack}>
@@ -199,6 +207,7 @@ export function Example() {
 export const displayEntries: GalleryEntry[] = [
   { id: 'alert', title: 'Alert', group: 'Feedback', description: 'Four message tones with a title and supporting detail.', Preview: AlertPreview },
   { id: 'avatar', title: 'Avatar', group: 'Data display', description: 'Initials in four sizes with optional presence indicators.', Preview: AvatarPreview },
+  { id: 'announcement-pill', title: 'Announcement pill', group: 'Data display', description: 'A compact announcement link with an optional badge and supporting text.', Preview: AnnouncementPillPreview },
   { id: 'badge', title: 'Badge', group: 'Data display', description: 'Compact status labels with tone, size and icon variants.', Preview: BadgePreview },
   { id: 'bar-chart', title: 'Bar chart', group: 'Data display', description: 'Daily sample values with an average and keyboard exploration.', Preview: BarChartPreview, wide: true },
   { id: 'line-chart', title: 'Line chart', group: 'Data display', description: 'Sample trends with series toggles and a shared tooltip.', Preview: LineChartPreview, wide: true },

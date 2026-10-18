@@ -33,6 +33,7 @@ Demo mode works without keys. The connected adapter uses Supabase for profiles a
 | Identity | [config.ts](../src/brand/config.ts), [brand.tsx](../src/brand/brand.tsx), [favicon](../public/favicon.svg) and [initial HTML](../index.html) hold brand values and assets |
 | Landing preview | [Landing.tsx](../src/landing/Landing.tsx) selects actual saved images from [public/images](../public/images/) by theme and device width |
 | Public component gallery | [Components.tsx](../src/catalog/Components.tsx) browses live examples from [the catalog registry](../src/catalog/catalog.ts) without dashboard data or an account |
+| Component reference | [Reference data](../src/catalog/reference-data.ts) and [foundation guidance](../src/catalog/foundation-reference.ts) supply the gallery and [generated agent exports](../scripts/component-reference.mjs); [the reference guide](component-reference.md) owns their contract |
 | Failure recovery | [LoadBoundary](../src/components/LoadBoundary.tsx) handles render and lazy loading failures; [section states](../src/dashboard/sections/states.tsx) provides resource recovery |
 
 ## Follow a request
@@ -79,13 +80,13 @@ The bundled migration is an initial installation. It refuses conflicts instead o
 
 ## Loading and design ownership
 
-The loaded palette is the scoped theme. [index.html](../index.html) also supplies initial background colours before React loads. Review those colours with a palette change. Arc foundation CSS is a reference only. Controls use their component props and CSS module states. Shared values are not duplicated in sections.
+The loaded palette is the scoped theme. The theme provider owns a shared persisted visual style alongside light or dark mode and the saved Shoot accent. Reference and Shoot affect every route and portalled control. [index.html](../index.html) also supplies initial background colours before React loads. Review those colours with a palette change. Arc foundation CSS is a reference only. Controls use their component props and CSS module states. Shared values are not duplicated in sections.
 
 Brand config updates the running title and description, but the initial HTML metadata is maintained separately. Literal product copy remains in Landing and Settings. A complete rename needs a source search and refreshed screenshots rather than a config edit alone. Follow [the rebrand recipe](ai-workflow.md#rebrand-or-change-appearance).
 
 Skeletons are explicit components in [skeletons.tsx](../src/dashboard/sections/skeletons.tsx). They are used during code and initial data loading. The registry points to those components. A component that uses hooks must be rendered as a component rather than invoked as an ordinary function.
 
-The landing preview is a set of captured images, not a second dashboard implementation. Changed dashboard appearance may require refreshed captures. [Landing scope rules](../src/landing/AGENTS.md) record their viewport sizes and state.
+The landing preview renders the actual Overview section with its date controls and chart. It uses a separate sample adapter scope and omits setup tasks. Viewing it does not create a session or select the connected adapter. [Landing scope rules](../src/landing/AGENTS.md) record entry behavior, responsive checks and the optional saved captures.
 
 ## Verification limits
 
