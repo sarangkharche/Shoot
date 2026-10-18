@@ -39,7 +39,7 @@ Follow [the palette contract](palette.md) for verified role pairings, state cove
 
 ## Type
 
-One face: Schibsted Grotesk Variable, loaded in `src/main.tsx`.
+Visual style is shared across the landing, accounts, gallery and dashboard. Reference uses the supplied xVf variable font and Geist Mono for code. Shoot uses Schibsted Grotesk Variable and the original system code font. Both use the existing type scale below. The landing and Appearance settings share a style switch. Reference is the initial choice while a saved choice takes precedence.
 
 | Use | Size and line | Weight |
 | --- | --- | --- |
@@ -73,6 +73,12 @@ One face: Schibsted Grotesk Variable, loaded in `src/main.tsx`.
 4. On coarse pointers give small adjacent navigation and action targets more room. A compact icon can stay 16px inside a 44px target. Desktop density should not change just because touch targets need more room.
 5. Responsive layout must preserve task state. Keep the main content mounted when switching between the desktop and phone shell so a draft or pending operation survives a resize.
 
+Dashboard content starts 32px below the top bar on desktop, 24px on tablet and 16px in the phone shell. Leave another 24px between the final content and the phone tab clearance. Section title rows share a 40px minimum height, including Settings. A panel's own top padding must not add a second gap to the section grid or tab panel.
+
+Overview summary rows use a 56px minimum height with 8px vertical padding and 4px between the primary and supporting lines. Key figures use 8px between their text roles. Loading shapes share these layout classes so the content arrives in place.
+
+The component gallery separates the introduction, category toolbar and examples into clear groups. Preview columns respond to the main pane's available width. Colour tokens keep enough room for readable names; a wide foundation should not leave an isolated half row beside it. Example titles, previews and reference disclosures share one left edge.
+
 ## Shape
 
 - Radii: control `0.875rem`, panel `1.5rem`, surface `2rem`, pill `9999px`. Use the tokens.
@@ -98,6 +104,8 @@ Motion explains a change. It is never decoration.
 - Respect `prefers-reduced-motion`. Colour may still change. Movement stops.
 - Frequent selection, copy and command feedback uses brief local motion, generally 160ms to 260ms. Update the state immediately. Do not wait for an exit animation, delay menu rows or impose a minimum loading duration.
 - Preserve useful chart and layout springs independently. Shortening every shared spring to make one small control faster changes unrelated behavior.
+
+Gallery reference disclosures use the fast timing for their chevron, hover feedback and a small opacity change on opening. Content and keyboard actions are available immediately. Do not animate the native disclosure height or delay code interaction. Reduced motion removes the fade and chevron movement, including when the preference changes during the transition.
 
 ### Navigation continuity
 

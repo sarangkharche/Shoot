@@ -3,6 +3,8 @@ import { Button } from '@/components/arc/button/button'
 import { Conversation, type ConversationMessage, type ConversationStatus } from '@/components/arc/conversation/conversation'
 import { PromptComposer } from '@/components/arc/prompt-composer/prompt-composer'
 import { ToolActivity, type ToolActivityStep } from '@/components/arc/tool-activity/tool-activity'
+import { CodeBlock } from '@/components/arc/code-block/code-block'
+import { TaskRows } from '@/components/arc/task-rows/task-rows'
 import type { GalleryEntry } from './types'
 import styles from './preview.module.css'
 
@@ -72,6 +74,10 @@ function ToolActivityPreview() {
   return <div className={styles.stack}>
     <p className={styles.muted}>Local sample only. These controls change the displayed state without running a tool.</p>
     <ToolActivity label="Sample tool activity" steps={steps} onRetry={() => update('running')} />
+    {outline.status === 'completed' ? <TaskRows label="Sample tool output" rows={[{
+      id: 'sample-output', label: 'Inspect sample output', status: 'completed', meta: 'Local JSON example',
+      details: <CodeBlock filename="sample-outline.json" language="json" code={JSON.stringify({ sample: true, notesRead: 2, outline: ['What changed', 'What was checked', 'Next step'] }, null, 2)} />,
+    }]} /> : null}
     <div className={styles.row}>
       <Button size="sm" variant="secondary" disabled={outline.status !== 'running'} onClick={() => update('completed')}>Complete sample</Button>
       <Button size="sm" variant="secondary" disabled={outline.status !== 'running'} onClick={() => update('failed')}>Fail sample</Button>

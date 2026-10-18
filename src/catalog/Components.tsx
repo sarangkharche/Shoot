@@ -13,6 +13,8 @@ import { Link, type Route } from '@/lib/router'
 import { useReducedMotionPreference } from '@/lib/use-reduced-motion'
 import { useTheme } from '@/theme/theme'
 import { galleryEntries, galleryGroups } from './catalog'
+import { ReferenceDetails } from './ReferenceDetails'
+import { galleryHref, readGalleryNavigation, type GalleryCategory } from './navigation'
 import type { GalleryEntry } from './types'
 import '@/theme/dashboard.css'
 import styles from './components.module.css'
@@ -20,8 +22,9 @@ import styles from './components.module.css'
 export default function Components({ go }: { go: (to: Route) => void }) {
   const { theme, setTheme } = useTheme()
   const reduced = useReducedMotionPreference()
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('all')
+  const [query, setQuery] = useState(() => readGalleryNavigation(window.location.href).query)
+  const [category, setCategory] = useState<GalleryCategory>(() => readGalleryNavigation(window.location.href).category)
+  const [address, setAddress] = useState(() => window.location.href)
   const deferredQuery = useDeferredValue(query)
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
@@ -29,11 +32,20 @@ export default function Components({ go }: { go: (to: Route) => void }) {
   const content = useRef<HTMLElement>(null)
   const pendingFocus = useRef<{ id: string; transition: boolean } | null>(null)
   const contentFade = useRef<Animation | null>(null)
+  const restoredAddress = useRef(window.location.href)
   const filtered = useMemo(() => {
     const search = deferredQuery.trim().toLowerCase()
     return galleryEntries.filter(entry => (category === 'all' || entry.group === 'AI Native') && `${entry.title} ${entry.group} ${entry.description}`.toLowerCase().includes(search))
   }, [deferredQuery, category])
   const componentCount = galleryEntries.filter(entry => entry.group !== 'Foundations').length
+
+  function writeAddress(next: string, mode: 'pushState' | 'replaceState') {
+    const previous = window.history.state
+    const state = previous && typeof previous === 'object' ? previous : {}
+    window.history[mode]({ ...state, shootGalleryNavigation: true }, '', next)
+    restoredAddress.current = window.location.href
+    setAddress(window.location.href)
+  }
 
   useEffect(() => {
     const root = document.documentElement
@@ -63,31 +75,47 @@ export default function Components({ go }: { go: (to: Route) => void }) {
 
   useEffect(() => {
     let cancelled = false
-    const restore = (initial: boolean) => {
-      let id = ''
-      try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
-      const entry = galleryEntries.find(entry => entry.id === id)
-      if (entry) {
-        if (entry.group !== 'AI Native') setCategory('all')
-        setQuery(''); setRestoreTarget({ id, initial })
+    const restore = (initial: boolean, hashNavigation = false) => {
+      if (window.location.pathname.replace(/\/+$/, '') !== '/components') return
+      contentFade.current?.cancel()
+      const location = readGalleryNavigation(window.location.href)
+      const entry = galleryEntries.find(entry => entry.id === location.anchor)
+      if (hashNavigation && entry) {
+        if (entry.group !== 'AI Native') location.category = 'all'
+        location.query = ''
       }
+      writeAddress(hashNavigation && entry ? galleryHref(window.location.href, { category: location.category, query: location.query }) : window.location.href, 'replaceState')
+      setCategory(location.category)
+      setQuery(location.query)
+      const visible = entry && (location.category === 'all' || entry.group === 'AI Native') && `${entry.title} ${entry.group} ${entry.description}`.toLowerCase().includes(location.query.trim().toLowerCase())
+      setRestoreTarget(visible ? { id: entry.id, initial } : null)
+      if (!initial && !visible) content.current?.scrollTo({ top: 0, behavior: 'instant' })
     }
+    // The mounted anchor is ready for keyboard focus even while fonts are loading.
+    restore(true)
     void document.fonts.ready.then(() => {
       // Initial anchor positioning must not interrupt someone already using a preview.
       if (!cancelled && (document.activeElement === document.body || document.activeElement === document.documentElement)) restore(true)
     })
-    const restoreHistory = () => restore(false)
-    window.addEventListener('hashchange', restoreHistory)
+    const restoreHistory = (event: PopStateEvent) => {
+      const previous = new URL(restoredAddress.current)
+      const current = new URL(window.location.href)
+      // A native fragment move creates an unmarked history entry and may fire popstate first.
+      const hashNavigation = !event.state?.shootGalleryNavigation && previous.pathname === current.pathname && previous.search === current.search && previous.hash !== current.hash
+      restore(false, hashNavigation)
+    }
+    const restoreHash = () => { if (restoredAddress.current !== window.location.href) restore(false, true) }
+    window.addEventListener('hashchange', restoreHash)
     window.addEventListener('popstate', restoreHistory)
-    return () => { cancelled = true; window.removeEventListener('hashchange', restoreHistory); window.removeEventListener('popstate', restoreHistory) }
+    return () => { cancelled = true; window.removeEventListener('hashchange', restoreHash); window.removeEventListener('popstate', restoreHistory) }
   }, [])
 
   useEffect(() => {
-    if (!restoreTarget || !document.getElementById(restoreTarget.id)) return
+    if (!restoreTarget || query !== deferredQuery || !document.getElementById(restoreTarget.id)) return
     // A control may gain focus after restoration was scheduled but before this effect runs.
     if (!restoreTarget.initial || document.activeElement === document.body || document.activeElement === document.documentElement) focusPreview(restoreTarget.id)
     setRestoreTarget(null)
-  }, [filtered, restoreTarget])
+  }, [filtered, restoreTarget, query, deferredQuery])
 
   useEffect(() => {
     setActive(previous => filtered.some(entry => entry.id === previous) ? previous : filtered[0]?.id ?? '')
@@ -110,27 +138,34 @@ export default function Components({ go }: { go: (to: Route) => void }) {
   function search(value: string) {
     contentFade.current?.cancel()
     setQuery(value)
+    setRestoreTarget(null)
+    const next = galleryHref(window.location.href, { query: value })
+    writeAddress(next, 'replaceState')
     content.current?.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   function changeCategory(value: string) {
     contentFade.current?.cancel()
-    setCategory(value)
+    const nextCategory = value === 'ai' ? 'ai' : 'all'
+    setCategory(nextCategory)
     setQuery('')
+    setRestoreTarget(null)
+    const next = galleryHref(window.location.href, { category: nextCategory, query: '' })
+    if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) writeAddress(next, 'pushState')
     content.current?.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   function select(event: MouseEvent<HTMLAnchorElement>, id: string, mobile: boolean) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`)
+    if (window.location.hash !== `#${id}`) writeAddress(galleryHref(window.location.href, { anchor: id }), 'pushState')
     const transition = active !== id && event.detail !== 0
     setActive(id)
     if (mobile) { pendingFocus.current = { id, transition }; setOpen(false) }
     else focusPreview(id, transition)
   }
 
-  const navigation = (mobile: boolean) => <ComponentNavigation entries={filtered} query={query} onSearch={search} active={active} reduced={reduced || mobile} onSelect={(event, id) => select(event, id, mobile)} />
+  const navigation = (mobile: boolean) => <ComponentNavigation entries={filtered} query={query} address={address} onSearch={search} active={active} reduced={reduced || mobile} onSelect={(event, id) => select(event, id, mobile)} />
 
   return <motion.div layoutRoot className={styles.catalog}>
     <a className={styles.skip} href="#gallery-main">Skip to components</a>
@@ -156,7 +191,10 @@ export default function Components({ go }: { go: (to: Route) => void }) {
         <div className={styles.frame}>
           <div className={styles.intro}>
             <div><h1>Components</h1><p>{componentCount} components and {galleryEntries.length - componentCount} foundations, in the current Shoot design.</p></div>
-            <TabsList aria-label="Component categories"><TabsTrigger value="all">All components</TabsTrigger><TabsTrigger value="ai">AI Native</TabsTrigger></TabsList>
+            <div className={styles.toolbar}>
+              <TabsList aria-label="Component categories"><TabsTrigger value="all">All components</TabsTrigger><TabsTrigger value="ai">AI Native</TabsTrigger></TabsList>
+              <a className={styles.referenceLink} href="/reference/index.md">Reference as Markdown</a>
+            </div>
           </div>
           <TabsContent value={category} forceMount className={styles.panel}>
           {deferredQuery.trim() ? <p className={styles.results} role="status">{filtered.length} {filtered.length === 1 ? 'result' : 'results'} for “{deferredQuery.trim()}”</p> : null}
@@ -173,12 +211,14 @@ const ComponentExample = memo(function ComponentExample({ entry }: { entry: Gall
   return <section id={id} data-component={id} tabIndex={-1} className={`${styles.example} ${wide ? styles.wide : ''}`} aria-labelledby={`${id}-heading`}>
     <div className={styles.exampleHead}><h2 id={`${id}-heading`}>{title}</h2><p>{description}</p></div>
     <div className={styles.preview}><Preview /></div>
+    <ReferenceDetails entryId={id} title={title} />
   </section>
 })
 
-function ComponentNavigation({ entries, query, onSearch, active, reduced, onSelect }: {
+function ComponentNavigation({ entries, query, address, onSearch, active, reduced, onSelect }: {
   entries: GalleryEntry[]
   query: string
+  address: string
   onSearch: (value: string) => void
   active: string
   reduced: boolean
@@ -189,7 +229,7 @@ function ComponentNavigation({ entries, query, onSearch, active, reduced, onSele
     <SearchField label="Search components" placeholder="Search components" value={query} onValueChange={onSearch} />
     <LayoutGroup id={id}><nav aria-label="Component library">{entries.length === 0 ? <p className={styles.results}>No matching components.</p> : null}{galleryGroups.map(group => {
       const items = entries.filter(entry => entry.group === group)
-      return items.length ? <div className={styles.group} key={group}><h2>{group}</h2><ul>{items.map(entry => <li key={entry.id}><a href={`/components#${entry.id}`} aria-current={entry.id === active ? 'location' : undefined} onClick={event => onSelect(event, entry.id)}>
+      return items.length ? <div className={styles.group} key={group}><h2>{group}</h2><ul>{items.map(entry => <li key={entry.id}><a href={galleryHref(address, { anchor: entry.id })} aria-current={entry.id === active ? 'location' : undefined} onClick={event => onSelect(event, entry.id)}>
         {entry.id === active ? reduced ? <span className={styles.currentRow} data-nav-selection aria-hidden="true" /> : <motion.span className={styles.currentRow} data-nav-selection aria-hidden="true" layoutId="selection" initial={false} transition={motionTokens.spring.responsive} /> : null}
         {entry.title}
       </a></li>)}</ul></div> : null

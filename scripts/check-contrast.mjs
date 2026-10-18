@@ -25,14 +25,15 @@ async function settle(page) {
 export async function collectRenderedPairs(page) {
   await page.waitForFunction(() => Boolean(window.paletteAudit) && Boolean(document.querySelector('#normal-input')), undefined, { timeout: 10000 })
   await page.evaluate(() => window.paletteAudit.ready)
-  const collect = (state, scope) => page.evaluate(({ state, scope }) => window.paletteAudit.collect(state, scope), { state, scope })
+  const collect = (state, scope) => page.evaluate(({ state, scope }) => window.paletteAudit.collect(state, scope).map(pair => ({ ...pair, style: document.documentElement.dataset.style })), { state, scope })
   const pairs = []
-  for (const theme of ['light', 'dark']) for (const accent of accents) {
-    await page.evaluate(({ theme, accent }) => {
+  for (const style of ['shoot', 'reference']) for (const theme of ['light', 'dark']) for (const accent of style === 'shoot' ? accents : ['neutral']) {
+    await page.evaluate(({ theme, accent, style }) => {
+      document.documentElement.dataset.style = style
       document.documentElement.dataset.theme = theme
       document.documentElement.dataset.accent = accent
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-    }, { theme, accent })
+    }, { theme, accent, style })
     await page.mouse.move(0, 0)
     await settle(page)
     pairs.push(...await collect('normal', 'all'))
@@ -115,7 +116,7 @@ export async function runContrast({ reportPath } = {}) {
     const pairs = await collectRenderedPairs(page)
     if (errors.length) throw new Error(`Palette fixture errors: ${errors.join('; ')}`)
     const failures = pairs.filter(pair => pair.outcome === 'fail')
-    const report = { themes: 2, accents: accents.length, pairs: pairs.length, failures: failures.length, limits: coverageLimits, results: pairs }
+    const report = { styles: 2, themes: 2, accents: accents.length, pairs: pairs.length, failures: failures.length, limits: coverageLimits, results: pairs }
     if (reportPath) await writeFile(resolve(reportPath), `${JSON.stringify(report, null, 2)}\n`)
     return report
   } finally {
@@ -128,18 +129,18 @@ export async function runContrast({ reportPath } = {}) {
 async function main() {
   const args = process.argv.slice(2)
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
-    console.log('Usage: npm run check:contrast -- [--report path.json]\n\nChecks resolved text at 4.5:1 and essential control, focus and chart cues at 3:1 in both themes and all eight accents. Uses an isolated local Vite fixture and Chromium. Ratios are compared before display rounding.\n\nOptional --report writes every observed pair and its unrounded ratio as JSON.\n\nLimits:\n' + coverageLimits.map(limit => `  ${limit}`).join('\n'))
+    console.log('Usage: npm run check:contrast -- [--report path.json]\n\nChecks resolved text at 4.5:1 and essential control, focus and chart cues at 3:1 in both styles and themes, including all eight Shoot accents. Uses an isolated local Vite fixture and Chromium. Ratios are compared before display rounding.\n\nOptional --report writes every observed pair and its unrounded ratio as JSON.\n\nLimits:\n' + coverageLimits.map(limit => `  ${limit}`).join('\n'))
     return
   }
   if (args.length && (args.length !== 2 || args[0] !== '--report' || !args[1] || args[1].startsWith('-'))) throw new Error('Usage: npm run check:contrast -- [--report path.json]')
   const report = await runContrast({ reportPath: args[1] })
   const failures = report.results.filter(pair => pair.outcome === 'fail')
   if (failures.length) {
-    console.error(`Contrast check failed: ${failures.length} of ${report.pairs} pairs across ${report.themes} themes and ${report.accents} accents.`)
-    for (const pair of failures.slice(0, 32)) console.error(`  ${pair.theme}/${pair.accent} ${pair.state} ${pair.role}: ${pair.ratio.toFixed(3)}:1, requires ${pair.threshold}:1`)
+    console.error(`Contrast check failed: ${failures.length} of ${report.pairs} pairs across ${report.styles} styles, ${report.themes} themes and ${report.accents} Shoot accents.`)
+    for (const pair of failures.slice(0, 32)) console.error(`  ${pair.style}/${pair.theme}/${pair.accent} ${pair.state} ${pair.role}: ${pair.ratio.toFixed(3)}:1, requires ${pair.threshold}:1`)
     if (failures.length > 32) console.error(`  ${failures.length - 32} more failures. Use --report path.json for the complete pairing matrix.`)
     process.exitCode = 1
-  } else console.log(`Contrast check passed: ${report.pairs} rendered pairs across ${report.themes} themes and ${report.accents} accents.`)
+  } else console.log(`Contrast check passed: ${report.pairs} rendered pairs across ${report.styles} styles, ${report.themes} themes and ${report.accents} Shoot accents.`)
   console.log('Scope: isolated Arc controls and role pairs. Decorative dividers and inactive controls are exempt. Chart distinction and a full accessibility audit remain separate.')
 }
 

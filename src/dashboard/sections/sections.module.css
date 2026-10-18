@@ -1,8 +1,8 @@
 /* Section-specific only. Type, grid and spacing come from src/theme/dashboard.css. */
 .intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ad-3); min-height: 40px; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--ad-3); min-height: 32px; margin-bottom: var(--ad-3); }
-.head h2 { margin: 0; }
-.panel { display: grid; gap: var(--ad-5); min-width: 0; padding-top: var(--ad-4); }
+:global(.arcdash) .head h2 { margin: 0; }
+.panel { display: grid; gap: var(--ad-5); min-width: 0; }
 .card { min-width: 0; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--ad-3); align-items: flex-end; min-width: 0; }
 .filters > * { flex: 1 1 200px; min-width: 0; max-width: 260px; }
@@ -11,7 +11,7 @@
 
 /* Key figures: one strip, a hairline between them from desktop width. */
 .stats { container: skeleton-stats / inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ad-4) var(--ad-5); }
-.stat { display: grid; align-content: start; gap: var(--ad-1); min-width: 0; }
+.stat { display: grid; align-content: start; gap: var(--ad-2); min-width: 0; }
 .stat small { color: var(--text-muted); }
 .stat .delta { color: var(--text-secondary); }
 @media (min-width: 1024px) {
@@ -21,9 +21,9 @@
 }
 
 .rows { margin: 0; padding: 0; list-style: none; }
-.rows li { display: flex; align-items: center; gap: var(--ad-3); min-width: 0; min-height: 48px; border-top: 1px solid var(--border); }
+.rows li { display: flex; align-items: center; gap: var(--ad-3); box-sizing: border-box; min-width: 0; min-height: 56px; padding-block: var(--ad-2); border-top: 1px solid var(--border); }
 .rows li:first-child { border-top: 0; }
-.grow { flex: 1 1 auto; min-width: 0; display: grid; }
+.grow { flex: 1 1 auto; min-width: 0; display: grid; gap: var(--ad-1); }
 .grow > span, .grow small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .amount { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .bar { display: block; width: 72px; height: 3px; border-radius: 99px; background: var(--surface-muted); overflow: hidden; }
@@ -62,7 +62,19 @@
 .skelHint { container-type: inline-size; padding-top: 8px; }
 .skelHintExtra { display: none; }
 @container (width < 399.625px) { .skelHintExtra { display: flex; } }
-@container skeleton-stats (width < 319.21875px) { .skelDelta { height: 32px !important; } }
+/* Overview text boxes follow the same relative line roles as the loaded content. */
+.skelTextBody { height: var(--line-body) !important; }
+.skelTextMeta { height: var(--line-meta) !important; }
+.skelTextFigure { height: 1.75rem !important; }
+.skelTextTitle { height: 1.75rem !important; }
+.skelSmallControl { height: var(--control-height-sm) !important; }
+/* The range adds a fixed 8px track and border around its scaled controls. */
+.skelRange { height: calc(var(--control-height-sm) + 8px) !important; }
+/* Scale the text measure while keeping the two column grid's 24px gap fixed. */
+@container skeleton-stats (width < calc(18.451171875rem + 24px)) { .skelDelta { height: calc(2 * var(--line-meta)) !important; } }
+@media (min-width: 1024px) {
+  @container skeleton-stats (width < 36.90234375rem) { .skelDelta { height: calc(2 * var(--line-meta)) !important; } }
+}
 /* The skeleton follows the table's available width, including beside a tablet sidebar. */
 @container skeleton-table (max-width: 720px) {
   .skelHead { height: var(--skel-head-card); }
@@ -95,6 +107,9 @@
 /* The tab bar scrolls inside its own row when the screen is narrower than the tabs. */
 .tabsScroll { width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .tabsScroll::-webkit-scrollbar { display: none; }
+/* Real labels reserve the same font dependent box without exposing loading controls. */
+.skelSettingsTabs { position: relative; }
+.skelTabsMeasure { visibility: hidden; }
 
 /* The setup panel shares its frame with the loading skeleton. TaskRows owns the rows. */
 .checklist { display: grid; gap: var(--ad-2); padding: var(--ad-4); border: 1px solid var(--border); border-radius: var(--radius-control); }

@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { KeyRound, Palette, Timer, type LucideIcon } from 'lucide-react'
+import { AnnouncementPill } from '@/components/arc/announcement-pill/announcement-pill'
 import { Button } from '@/components/arc/button/button'
 import { CodeBlock } from '@/components/arc/code-block/code-block'
-import { CopyButton } from '@/components/arc/copy-button/copy-button'
+import { LoadBoundary } from '@/components/LoadBoundary'
+import { OverviewSkeleton } from '@/dashboard/sections/skeletons'
+import '@/theme/dashboard.css'
 import { ThemeSwitch } from '@/components/arc/theme-switch/theme-switch'
 import { Wordmark } from '@/brand/brand'
 import { brand } from '@/brand/config'
@@ -10,10 +13,11 @@ import { Alert } from '@/components/arc/alert/alert'
 import { useAuth } from '@/auth/auth'
 import { Link, type Route } from '@/lib/router'
 import { useTheme } from '@/theme/theme'
+import { StyleSwitch } from '@/theme/StyleSwitch'
 import './landing.css'
 
 const repo = brand.repositoryUrl
-const cloneCommand = `git clone ${repo}.git && cd Shoot && npm ci && npm run dev`
+const DashboardPreview = lazy(() => import('./DashboardPreview'))
 
 const benefits: Array<{ icon: LucideIcon; title: string; body: string }> = [
   { icon: Timer, title: 'Start in demo mode', body: 'Clone, install and run. No keys needed.' },
@@ -47,7 +51,9 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
         <Link to="/" go={go} className="landing__brand" aria-label={`${brand.name} home`}><Wordmark /></Link>
         <nav className="landing__tabs" aria-label="Product"><Link to="/components" go={go}>Components</Link></nav>
         <div className="landing__nav">
+          <div className="landing__style"><StyleSwitch /></div>
           <ThemeSwitch theme={theme} onThemeChange={setTheme} label="Theme" iconOnly />
+          <div className="landing__account">
           {signedIn ? (
             <Button size="sm" variant="primary" onClick={() => go('/dashboard')}>Open dashboard</Button>
           ) : (
@@ -56,30 +62,34 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
               <Button size="sm" variant="primary" loading={starting} onClick={() => void start()}>{startLabel}</Button>
             </>
           )}
+          </div>
         </div>
       </header>
 
       <main>
         <section className="landing__hero">
-          <h1>Ship your dashboard this week.</h1>
-          <p>Sign-in, charts, tables and demo data, ready to run.</p>
+          <AnnouncementPill href="/components" badge="New" description="Explore the gallery">Meet the components</AnnouncementPill>
+          <h1>Your dashboard.<br />Ready to build on.</h1>
+          <p>A minimal React starter with sign in, charts and tables.<br className="landing__desktopBreak" /> Try the dashboard below. No setup needed.</p>
           <div className="landing__cta">
             <Button size="lg" variant="primary" loading={starting} onClick={() => void start()}>{startLabel}</Button>
             <Button size="lg" variant="ghost" onClick={() => document.getElementById('quickstart')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>Get the code</Button>
           </div>
           {startError ? <Alert tone="danger" title={startError} /> : null}
-          <div className="landing__clone">
-            <code>{cloneCommand}</code>
-            <CopyButton value={cloneCommand} iconOnly variant="plain" label="Copy the clone command" />
-          </div>
         </section>
 
         <section className="landing__preview" aria-label="Dashboard preview">
-          <picture className="landing__app">
-            <source media="(max-width: 759px)" srcSet={`/images/dashboard-mobile-${theme}.png`} width={780} height={1688} />
-            <source media="(max-width: 1023px)" srcSet={`/images/dashboard-tablet-${theme}.png`} width={1536} height={1920} />
-            <img src={`/images/dashboard-desktop-${theme}.png`} width={2880} height={2000} alt="Shoot dashboard with demo visits, revenue, projects and a visits chart." decoding="async" />
-          </picture>
+          <div className="landing__previewCaption">
+            <p>Change the date range. Explore the chart.</p>
+            <span>Interactive demo · Sample data</span>
+          </div>
+          <div className="arcdash arcdash-preview landing__dashboard">
+            <LoadBoundary label="Dashboard preview">
+              <Suspense fallback={<OverviewSkeleton embedded />}>
+                <DashboardPreview opening={starting} onOpenDashboard={() => void start()} />
+              </Suspense>
+            </LoadBoundary>
+          </div>
         </section>
 
         <section className="landing__section">

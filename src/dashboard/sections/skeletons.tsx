@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { SkeletonBlock, SkeletonRegion, SkeletonText } from '@/components/arc/skeleton/skeleton-shapes'
+import { Tabs } from '@/components/arc/tabs/tabs'
 import { useChecklist } from '../checklist'
+import { SettingsTabs } from './settings-tabs'
 import styles from './sections.module.css'
 
 /*
@@ -10,8 +12,8 @@ import styles from './sections.module.css'
  * The rules are in docs/design-spec.md, "Skeletons". Update a skeleton whenever its section's layout changes.
  *
  * Measured sizes (px) the numbers below come from:
- *   page title row 40 · key figure 16 + 28 + 16 · line chart 266 · bar chart 307.4 · donut 208
- *   list row 48 · table header 45 · table row 52 · field 20 + 8 + 40 · button 32 or 40
+ *   page title row 40 · key figure 16 + 8 + 28 + 8 + 16 · line chart 266 · bar chart 307.4 · donut 208
+ *   list row 56 plus divider · table header 45 · table row 52 · field 20 + 8 + 40 · button 32 or 40
  */
 
 const PILL = 9999
@@ -28,15 +30,15 @@ const TABLE_HEAD_CARD = 41
 function Title({ width, height = 28, bar, end }: { width: number; height?: number; bar?: number; end?: ReactNode }) {
   return (
     <header data-skel="title" className={`ad-c-12 ${styles.intro}`}>
-      <SkeletonText lineHeight={height} width={width} bar={bar ?? 20} />
+      <SkeletonText className={height === 28 ? styles.skelTextTitle : undefined} lineHeight={height} width={`${width / 16}rem`} bar={bar ?? 20} />
       {end}
     </header>
   )
 }
 
 /** A card heading: the h2 line, 32px tall, with 12px under it. */
-function Head({ width }: { width: number }) {
-  return <div className={styles.head}><SkeletonText lineHeight={20} width={width} /></div>
+function Head({ width, action = false }: { width: number; action?: boolean }) {
+  return <div className={styles.head}><SkeletonText className={styles.skelTextBody} lineHeight={20} width={width} />{action ? <SkeletonBlock className={styles.skelSmallControl} width={88} height={32} radius={PILL} /> : null}</div>
 }
 
 /** A bordered table with a header row and `rows` body rows. `columns` are widths as a percentage of the table. */
@@ -63,29 +65,29 @@ function ListRows({ count }: { count: number }) {
       {Array.from({ length: count }, (_, row) => (
         <li key={row}>
           <span className={styles.grow}>
-            <SkeletonText lineHeight={20} width={`${62 - (row % 3) * 10}%`} index={row} />
-            <SkeletonText lineHeight={16} width={`${40 - (row % 2) * 8}%`} index={row + 1} />
+            <SkeletonText className={styles.skelTextBody} lineHeight={20} width={`${62 - (row % 3) * 10}%`} index={row} />
+            <SkeletonText className={styles.skelTextMeta} lineHeight={16} width={`${40 - (row % 2) * 8}%`} index={row + 1} />
           </span>
-          <SkeletonText lineHeight={20} width={48} index={row} />
+          <SkeletonText className={styles.skelTextBody} lineHeight={20} width={48} index={row} />
         </li>
       ))}
     </ul>
   )
 }
 
-export function OverviewSkeleton() {
+export function OverviewSkeleton({ embedded = false }: { embedded?: boolean } = {}) {
   const { visible, steps } = useChecklist()
   return (
     <SkeletonRegion label="Loading overview" className="ad-grid">
-      <Title width={91} end={<SkeletonBlock width={218} height={40} radius={PILL} />} />
-      {visible ? (
+      <Title width={91} end={<SkeletonBlock className={styles.skelRange} width="calc(8.375rem + 84px)" height={40} radius={PILL} />} />
+      {visible && !embedded ? (
         <section data-skel="checklist" className={`ad-c-12 ${styles.checklist}`}>
-          <div className={styles.checklistHead}><SkeletonText lineHeight={20} width={90} /><SkeletonBlock width={72} height={32} radius={PILL} /></div>
+          <div className={styles.checklistHead}><SkeletonText className={styles.skelTextBody} lineHeight={20} width={90} /><SkeletonBlock className={styles.skelSmallControl} width={72} height={32} radius={PILL} /></div>
           <ul className={styles.skelTasks}>
             {steps.map((step, row) => (
               <li key={step.id} className={styles.skelTaskRow}>
                 <span className={styles.skelTaskLabel}><SkeletonBlock width={16} height={16} radius={PILL} index={row} /><SkeletonText lineHeight={20} width={`${76 - row * 6}%`} index={row} /></span>
-                <span className={styles.skelTaskEnd}><SkeletonBlock width={step.done ? 44 : 84} height={22} radius={PILL} index={row} />{step.done ? null : <SkeletonBlock width={64} height={32} radius={PILL} index={row} />}</span>
+                <span className={styles.skelTaskEnd}><SkeletonBlock width={step.done ? 44 : 84} height={22} radius={PILL} index={row} />{step.done ? null : <SkeletonBlock className={styles.skelSmallControl} width={64} height={32} radius={PILL} index={row} />}</span>
               </li>
             ))}
           </ul>
@@ -94,9 +96,9 @@ export function OverviewSkeleton() {
       <section data-skel="stats" className={`ad-c-12 ${styles.stats}`} style={{ containerType: 'inline-size', containerName: 'skeleton-stats' }}>
         {[60, 90, 110, 50].map((width, index) => (
           <div key={index} className={styles.stat}>
-            <SkeletonText lineHeight={16} width={width} index={index} />
-            <SkeletonText lineHeight={28} width={110} bar={20} index={index} />
-            <SkeletonText className={index === 0 ? styles.skelDelta : undefined} lineHeight={16} width={140} index={index} />
+            <SkeletonText className={styles.skelTextMeta} lineHeight={16} width={width} index={index} />
+            <SkeletonText className={styles.skelTextFigure} lineHeight={28} width={110} bar={20} index={index} />
+            <SkeletonText className={index === 0 ? `${styles.skelTextMeta} ${styles.skelDelta}` : styles.skelTextMeta} lineHeight={16} width={140} index={index} />
           </div>
         ))}
       </section>
@@ -105,7 +107,7 @@ export function OverviewSkeleton() {
         <SkeletonBlock height={LINE_CHART} />
       </section>
       <section data-skel="left" className={`${styles.half} ${styles.card}`}>
-        <Head width={77} />
+        <Head width={77} action />
         <ListRows count={5} />
       </section>
       <section data-skel="right" className={`${styles.half} ${styles.card}`}>
@@ -173,9 +175,12 @@ export function TeamSkeleton() {
 export function SettingsSkeleton() {
   return (
     <SkeletonRegion label="Loading settings" className="ad-grid">
-      <div data-skel="title" className="ad-c-12"><SkeletonText lineHeight={28} width={91} bar={20} /></div>
+      <Title width={91} />
       <div className="ad-c-12" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-        <div data-skel="tabs" style={{ width: 383, maxWidth: '100%' }}><SkeletonBlock height={40} radius={PILL} /></div>
+        <div data-skel="tabs" className={`${styles.tabsScroll} ${styles.skelSettingsTabs}`}>
+          <Tabs defaultValue="profile" className={styles.skelTabsMeasure} aria-hidden="true" inert><SettingsTabs /></Tabs>
+          <SkeletonBlock height={40} radius={PILL} style={{ position: 'absolute', inset: 0, height: '100%' }} />
+        </div>
         <div data-skel="form" className={`${styles.panel} ${styles.form} ${styles.formNarrow}`}>
           {[0, 1, 2].map((field) => (
             <div key={field}>

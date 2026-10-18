@@ -1,3 +1,4 @@
+import '../../src/theme/reference-fonts.css'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import { Check, Info, TriangleAlert, CircleX } from 'lucide-react'

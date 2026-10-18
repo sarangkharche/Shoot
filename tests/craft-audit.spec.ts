@@ -34,6 +34,21 @@ test('gallery history restores a component hidden by the current search', async 
   await expect(page.locator('#button')).toBeInViewport()
 })
 
+test('initial gallery anchor focus does not wait for font readiness', async ({ page }) => {
+  await page.addInitScript(() => {
+    const ready = new Promise(resolve => Object.assign(window, { auditFinishGalleryFonts: () => resolve(document.fonts) }))
+    Object.defineProperty(document.fonts, 'ready', { get: () => { Object.assign(window, { auditWaitingForFonts: true }); return ready } })
+  })
+  await page.goto('/components#colours')
+  await expect.poll(() => page.evaluate('window.auditWaitingForFonts')).toBe(true)
+  await expect(page.locator('#colours')).toBeFocused()
+  const trigger = page.locator('[data-component="multi-select"] button[aria-haspopup="listbox"]')
+  await trigger.focus()
+  await page.evaluate('window.auditFinishGalleryFonts()')
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())))
+  await expect(trigger).toBeFocused()
+})
+
 test('late gallery font readiness does not take focus from an active control', async ({ page }) => {
   await page.addInitScript(() => {
     const ready = document.fonts.ready
@@ -197,6 +212,7 @@ test('key tasks remain available with text spacing overrides and 200 percent CSS
   await page.setViewportSize({ width: 1440, height: 1000 })
   await openDemo(page)
   await page.goto('/dashboard?section=settings&view=appearance')
+  await page.getByRole('group', { name: 'Visual style', exact: true }).getByRole('button', { name: 'V1', exact: true }).click()
   await page.addStyleTag({ content: '* { line-height:1.5 !important; letter-spacing:.12em !important; word-spacing:.16em !important; } p { margin-bottom:2em !important; }' })
   await expect(page.getByRole('group', { name: 'Accent colour', exact: true })).toBeVisible()
   expect(await page.locator('#shoot-content').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)

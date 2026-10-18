@@ -3,9 +3,11 @@ import type { Theme } from '@/components/arc/theme-switch/theme-switch'
 
 export const accents = ['neutral', 'violet', 'blue', 'green', 'amber', 'orange', 'coral', 'rose'] as const
 export type Accent = (typeof accents)[number]
+export type VisualStyle = 'shoot' | 'reference'
 
 const themeKey = 'shoot-theme'
 const accentKey = 'shoot-accent'
+const styleKey = 'shoot-style'
 
 function remembered(key: string): string | null {
   try { return window.localStorage.getItem(key) } catch { return null }
@@ -26,15 +28,16 @@ function initialAccent(): Accent {
   return (accents as readonly string[]).includes(saved ?? '') ? (saved as Accent) : 'neutral'
 }
 
-type ThemeValue = { theme: Theme; accent: Accent; setTheme: (next: Theme) => void; setAccent: (next: Accent) => void }
+type ThemeValue = { style: VisualStyle; setStyle: (next: VisualStyle) => void; theme: Theme; accent: Accent; setTheme: (next: Theme) => void; setAccent: (next: Accent) => void }
 
 const ThemeContext = createContext<ThemeValue | null>(null)
 
 /**
  * Puts the Arc tokens on <html> for the whole app, so the landing page, sign-in and dashboard share one theme.
- * Brand colours live in src/theme/arc-scope.css. The accent switcher in Settings only picks between the accents defined there.
+ * Visual style and light or dark mode are independent. Shoot accents stay saved while Reference uses its original palette.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [style, setStyleState] = useState<VisualStyle>(() => remembered(styleKey) === 'shoot' ? 'shoot' : 'reference')
   const [theme, setThemeState] = useState<Theme>(initialTheme)
   const [accent, setAccentState] = useState<Accent>(initialAccent)
 
@@ -42,15 +45,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const root = document.documentElement
     root.classList.add('arcdash-on')
+    root.setAttribute('data-style', style)
     root.setAttribute('data-theme', theme)
     root.setAttribute('data-accent', accent)
     root.classList.toggle('dark', theme === 'dark')
     root.style.removeProperty('background')
-  }, [theme, accent])
+  }, [theme, accent, style])
 
+  const setStyle = useCallback((next: VisualStyle) => { setStyleState(next); remember(styleKey, next) }, [])
   const setTheme = useCallback((next: Theme) => { setThemeState(next); remember(themeKey, next) }, [])
   const setAccent = useCallback((next: Accent) => { setAccentState(next); remember(accentKey, next) }, [])
-  const value = useMemo(() => ({ theme, accent, setTheme, setAccent }), [theme, accent, setTheme, setAccent])
+  const value = useMemo(() => ({ style, setStyle, theme, accent, setTheme, setAccent }), [style, setStyle, theme, accent, setTheme, setAccent])
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 

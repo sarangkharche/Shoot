@@ -19,6 +19,8 @@ Open http://localhost:3000 and choose **Open the demo**. There is no account to 
 
 Account forms remain available to inspect. Demo password and teammate actions never send email or create real accounts.
 
+Open `/components` to browse the actual library. Each preview includes usage guidance, key props and a copyable example. Developers and agents can also use `/reference/index.md`, `/reference/components.json` and `/llms.txt`. Read the [reference contract](docs/component-reference.md) before adding or changing an example.
+
 ## Connect your own project
 
 Use a fresh disposable Supabase project for your first setup. The initial migration refuses existing starter tables or custom signup hooks so it cannot replace another application's schema. An existing application needs a separately reviewed migration. Do not rerun or edit migration history on an existing installation.
@@ -81,14 +83,17 @@ The same canonical rules are used by the Claude and Copilot entry files. Cursor 
 | `npm run context` | Read current package facts, commands and agent entry points |
 | `npm run check:docs` | Validate supported local documentation references and commands |
 | `npm run check:boundaries` | Check the declared SDK and theme import boundaries |
+| `npm run check:reference` | Validate component guidance, source ownership and complete TSX examples |
+| `npm run reference:generate` | Validate and generate public Markdown, JSON and llms.txt |
 | `npm test` | Configuration fixtures plus data, auth and browser regressions |
 | `npm run build` | Validate browser configuration, type check and build `dist/` |
 | `npm run preview -- --host 127.0.0.1` | Inspect the production build locally |
 | `npm run check:skeletons` | Compare loading and content geometry |
 | `npm run check:contrast` | Check rendered palette roles and Arc states across both themes and eight accents |
-| `npm run capture:dashboard` | Refresh six actual demo dashboard images for the landing |
+| `npm run capture:dashboard` | Refresh six optional actual demo dashboard images |
 | `npm run check:preview` | Check built app routes and missing asset responses in local preview |
-| `npm run check` | Run the local quality gate |
+| `npm run check:quick` | Run docs, boundaries, unit tests and the typed production build for routine edits |
+| `npm run check` | Run the full release checks including browser behaviour, preview, contrast and skeletons |
 
 Install the test browser once with `npx playwright install chromium`. The browser suite uses an isolated demo server on port 3100. It never sends account email or changes a remote database. CI uses the same commands on Node 24.
 

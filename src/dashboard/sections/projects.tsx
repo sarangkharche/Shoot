@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
 import { Alert } from '@/components/arc/alert/alert'
 import { Badge, type BadgeTone } from '@/components/arc/badge/badge'
@@ -39,10 +39,13 @@ export default function Section({ data, go }: SectionProps) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const [removeProblem, setRemoveProblem] = useState('')
+  const draftSession = useRef(0)
   const requestedDraft = new URLSearchParams(window.location.search).get('view') === 'new'
   useEffect(() => {
+    draftSession.current += 1
     setDraft(requestedDraft ? blank('') : null)
     if (requestedDraft) setProblem('')
+    return () => { draftSession.current += 1 }
   }, [requestedDraft])
 
   const shown = useMemo(() => {
@@ -61,14 +64,21 @@ export default function Section({ data, go }: SectionProps) {
     {
       key: 'open', label: 'Actions', width: '15%', sortable: false, render: (_value, row) => (
         <span className={styles.row}>
-          <Button variant="ghost" size="sm" onClick={() => { setProblem(''); setDraft({ id: row.id, name: row.name, owner: row.owner, status: row.status }) }} aria-label={`Edit ${row.name}`}>Edit</Button>
+          <Button variant="ghost" size="sm" onClick={() => openDraft({ id: row.id, name: row.name, owner: row.owner, status: row.status })} aria-label={`Edit ${row.name}`}>Edit</Button>
           <Button variant="ghost" size="sm" onClick={() => { setRemoveProblem(''); setRemoving(projects.find((project) => project.id === row.id) ?? null) }} aria-label={`Delete ${row.name}`}>Delete</Button>
         </span>
       ),
     },
   ]
 
+  function openDraft(next: Draft) {
+    draftSession.current += 1
+    setProblem('')
+    setDraft(next)
+  }
+
   function closeDraft() {
+    draftSession.current += 1
     setDraft(null)
     if (new URLSearchParams(window.location.search).get('view') === 'new') go('projects')
   }
@@ -77,6 +87,7 @@ export default function Section({ data, go }: SectionProps) {
     event.preventDefault()
     if (!draft || busy) return
     if (!draft.name.trim()) return setProblem('Give the project a name.')
+    const session = draftSession.current
     setBusy(true)
     setProblem('')
     try {
@@ -85,10 +96,10 @@ export default function Section({ data, go }: SectionProps) {
       else { await adapter.createProject(input); markStep('created') }
       const warning = adapter.mode === 'demo' ? storageWarning() : ''
       toast({ id: 'project-save', type: warning ? 'warning' : 'success', title: warning ? (draft.id ? 'Project saved for this visit' : 'Project created for this visit') : (draft.id ? 'Project saved' : 'Project created'), description: warning || input.name })
-      closeDraft()
+      if (draftSession.current === session) closeDraft()
       reload()
     } catch (failure) {
-      setProblem(failure instanceof Error ? failure.message : 'The project could not be saved.')
+      if (draftSession.current === session) setProblem(failure instanceof Error ? failure.message : 'The project could not be saved.')
     } finally {
       setBusy(false)
     }
@@ -113,7 +124,7 @@ export default function Section({ data, go }: SectionProps) {
 
   if (loading) return <ProjectsSkeleton />
 
-  const create = <Button size="sm" variant="primary" onClick={() => { setProblem(''); setDraft(blank('')) }}><Plus size={16} strokeWidth={1.5} aria-hidden="true" />New project</Button>
+  const create = <Button size="sm" variant="primary" onClick={() => openDraft(blank(''))}><Plus size={16} strokeWidth={1.5} aria-hidden="true" />New project</Button>
 
   return (
     <div className="ad-grid arcdash__reveal">
@@ -121,7 +132,7 @@ export default function Section({ data, go }: SectionProps) {
       <div className={`ad-c-12 ${styles.panel}`}>
         {error ? <Alert tone="danger" title="Projects could not be loaded"><span>{error}</span>{' '}<Button size="sm" variant="ghost" loading={data.refreshing} onClick={reload}>Try again</Button></Alert> : null}
         {projects.length === 0 ? (
-          error ? null : <EmptyState title="No projects yet" description="Projects you create show up here." action={<Button size="sm" variant="ghost" onClick={() => setDraft(blank(''))}>Create a project</Button>} />
+          error ? null : <EmptyState title="No projects yet" description="Projects you create show up here." action={<Button size="sm" variant="ghost" onClick={() => openDraft(blank(''))}>Create a project</Button>} />
         ) : (
           <>
             <div data-skel="filters" className={styles.filters}>
@@ -142,9 +153,9 @@ export default function Section({ data, go }: SectionProps) {
           {draft ? (
             <form className={styles.form} onSubmit={save}>
               {problem ? <Alert tone="danger" title={problem} /> : null}
-              <Input label="Name" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} autoFocus />
-              <Input label="Owner" value={draft.owner} onChange={(event) => setDraft({ ...draft, owner: event.target.value })} />
-              <Select label="Status" value={draft.status} onValueChange={(value) => setDraft({ ...draft, status: value as ProjectStatus })} options={statusOptions} />
+              <Input label="Name" value={draft.name} disabled={busy} onChange={(event) => setDraft({ ...draft, name: event.target.value })} autoFocus />
+              <Input label="Owner" value={draft.owner} disabled={busy} onChange={(event) => setDraft({ ...draft, owner: event.target.value })} />
+              <Select label="Status" value={draft.status} disabled={busy} onValueChange={(value) => setDraft({ ...draft, status: value as ProjectStatus })} options={statusOptions} />
               <div className={styles.actions}>
                 <Button type="button" variant="ghost" onClick={closeDraft}>Cancel</Button>
                 <Button type="submit" variant="primary" loading={busy}>{draft.id ? 'Save' : 'Create project'}</Button>

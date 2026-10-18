@@ -5,7 +5,7 @@ import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { SettingsSkeleton } from './skeletons'
 import { PasswordField } from '@/components/arc/password-field/password-field'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/arc/tabs/tabs'
+import { Tabs, TabsContent } from '@/components/arc/tabs/tabs'
 import { ThemeSwitch } from '@/components/arc/theme-switch/theme-switch'
 import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
 import { useAuth } from '@/auth/auth'
@@ -15,6 +15,8 @@ import { LoadError } from './states'
 import { storageWarning, subscribeStorage } from '@/data/browser-storage'
 import { brand } from '@/brand/config'
 import { accents, useTheme } from '@/theme/theme'
+import { StyleSwitch } from '@/theme/StyleSwitch'
+import { SettingsTabs } from './settings-tabs'
 import type { SectionProps } from '../types'
 import styles from './sections.module.css'
 
@@ -31,7 +33,7 @@ function Settings({ data, go }: SectionProps) {
   const { toast } = useToastStack()
   const { demo, updatePassword } = useAuth()
   const persistenceWarning = useSyncExternalStore(subscribeStorage, storageWarning, () => '')
-  const { theme, setTheme, accent, setAccent } = useTheme()
+  const { style, theme, setTheme, accent, setAccent } = useTheme()
   const view = startingView()
 
   const [name, setName] = useState(data.profile?.displayName ?? '')
@@ -91,19 +93,14 @@ function Settings({ data, go }: SectionProps) {
 
   return (
     <div className="ad-grid arcdash__reveal">
-      <h1 data-skel="title" className="ad-c-12">Settings</h1>
+      <header data-skel="title" className={`ad-c-12 ${styles.intro}`}><h1>Settings</h1></header>
       {demo && failing ? <div className="ad-c-12"><Alert tone="warning" title="The demo is simulating an outage">
         <Button variant="secondary" size="sm" loading={data.refreshing} onClick={() => { setDemoFailure(false); setFailing(false); data.reload() }}>Stop the simulated outage</Button>
       </Alert></div> : null}
       {persistenceWarning ? <div className="ad-c-12"><Alert tone="warning" title="Changes stay in this visit">{persistenceWarning}</Alert></div> : null}
       <Tabs className="ad-c-12" value={view} onValueChange={(next) => go('settings', next)}>
         <div data-skel="tabs" className={styles.tabsScroll}>
-        <TabsList aria-label="Settings sections">
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="password">Password</TabsTrigger>
-          <TabsTrigger value="appearance">Appearance</TabsTrigger>
-          <TabsTrigger value="support">Support</TabsTrigger>
-        </TabsList>
+          <SettingsTabs />
         </div>
 
         <TabsContent value="profile">
@@ -129,10 +126,13 @@ function Settings({ data, go }: SectionProps) {
         <TabsContent value="appearance">
           <div className={`${styles.panel} ${styles.formNarrow}`}>
             <div className={styles.preferenceGroup}>
+              <StyleSwitch />
+            </div>
+            <div className={styles.preferenceGroup}>
               <h2>Theme</h2>
               <ThemeSwitch theme={theme} onThemeChange={setTheme} label="Theme" />
             </div>
-            <div className={styles.preferenceGroup}>
+            {style === 'shoot' ? <div className={styles.preferenceGroup}>
               <h2>Accent</h2>
               <div className={styles.swatches} role="group" aria-label="Accent colour">
                 {accents.map((option) => (
@@ -141,7 +141,7 @@ function Settings({ data, go }: SectionProps) {
                   </button>
                 ))}
               </div>
-            </div>
+            </div> : null}
             {demo ? (
               <div className={styles.preferenceGroup}>
                 <h2>Demo data</h2>

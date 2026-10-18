@@ -23,3 +23,14 @@ Shoot is licensed under MIT. Third party packages and fonts keep their own licen
 Schibsted Grotesk is distributed through Fontsource under the SIL Open Font License. Preserve its licence when redistributing the font.
 
 Review transitive dependency licences for your own distribution and any components you add. This file records the direct packages installed for this revision.
+
+## Supplied reference fonts
+
+The Reference visual style includes the original xVf variable font and Geist Mono files supplied in the local x.ai homepage reproduction. They are separate from Shoot's MIT source licence. The snapshot supplied no accompanying font licence files or redistribution grant.
+
+| Font | Local source in the supplied reference | Included file |
+| --- | --- | --- |
+| xVf, 200 to 800 | `public/_next/static/media/XVF_Variable-s.p.2_a5y-slrzff6.woff2` | `public/fonts/reference/xvf.woff2` |
+| Geist Mono, 100 to 900 | `public/_next/static/media/GeistMono_Variable.p.42jdkyb02hb3d.woff2` | `public/fonts/reference/geist-mono.woff2` |
+
+The font files are preserved as supplied. Their font face declarations come from the reference's `1rkgcve5t6039.css`. Reference palette primitives come from `37_9616zzf83o.css`. No licence ownership or permission is inferred from the local copy.

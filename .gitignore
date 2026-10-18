@@ -9,3 +9,5 @@ node_modules/.tmp
 test-results/
 playwright-report/
 .vercel
+public/reference/
+public/llms.txt

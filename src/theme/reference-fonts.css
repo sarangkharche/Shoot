@@ -1,0 +1,23 @@
+/* Font files and metrics copied from the supplied local reference. See THIRD_PARTY_NOTICES.md. */
+@font-face {
+  font-family: 'xVf';
+  src: url('/fonts/reference/xvf.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 200 800;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'xVf Fallback';
+  src: local(Arial);
+  ascent-override: 90.56%;
+  descent-override: 22.64%;
+  line-gap-override: 0%;
+  size-adjust: 106.01%;
+}
+@font-face {
+  font-family: 'Reference Geist Mono';
+  src: url('/fonts/reference/geist-mono.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 100 900;
+  font-style: normal;
+}
