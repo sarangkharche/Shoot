@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Dark Editorial</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="examples.css">
+</head>
+<body>
+  <header class="frame example-nav"><a class="wordmark" href="index.html">Dark Editorial</a><nav aria-label="Dark Editorial examples"><ul><li><a href="index.html">Article</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="sign-in.html" aria-current="page">Sign in</a></li><li><a href="components.html">Components</a></li></ul></nav></header>
+  <main class="frame example-main">
+    <section class="example-auth">
+      <h1>Sign in</h1>
+      <p class="example-note" id="demo-note">Use sample details to try the form. This example has no account service.</p>
+      <form class="example-form" autocomplete="off" aria-describedby="demo-note">
+        <label class="example-field">Email<input type="email" placeholder="you@example.com" required></label>
+        <label class="example-field">Password<input type="password" minlength="8" placeholder="At least 8 characters" required></label>
+        <button class="pill example-action example-action-primary" type="submit" disabled>Sign in</button>
+        <p class="example-note example-feedback" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('form');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      form.querySelector('[role=status]').textContent = 'The sample form passed validation.';
+      form.querySelector('input[type=password]').value = '';
+    });
+    form.querySelector('button').disabled = false;
+  </script>
+</body>
+</html>

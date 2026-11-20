@@ -14,7 +14,7 @@ const preview = `${kit}/design-system/index.html`
 const download = `${kit}/editorial-design-system.zip`
 const prompt = `Build an editorial landing page for [product or concept] using this design system.
 
-Start with design-system/HANDOFF.md. Import tokens.css and components.css from that folder. Use its index.html as the layout example. Keep the black canvas, local OpenAI Sans, responsive type scale, centered hero and narrow reading column.
+Start with design-system/HANDOFF.md. Import tokens.css and components.css from that folder. Use the article, dashboard, sign in and core component examples as layout references. Keep the black canvas, local OpenAI Sans, responsive type scale, centered hero and narrow reading column.
 
 Use my product copy and images. Keep the hero crop behavior. Compare the result at 390, 768, 1024 and 1440 px and tell me where it differs from the starter.
 
@@ -48,6 +48,9 @@ export default function DesignSystems({ go }: { go: (to: Route) => void }) {
               <a className={styles.primary} href={download} download><ArrowDownToLine size={16} aria-hidden="true" /> Download ZIP</a>
               <CopyButton value={prompt} label="Copy prompt" />
               <a href={preview}>Live preview <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a href={`${kit}/design-system/dashboard.html`}>Dashboard <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a href={`${kit}/design-system/sign-in.html`}>Sign in example <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <a href={`${kit}/design-system/components.html`}>Core components <ArrowUpRight size={14} aria-hidden="true" /></a>
               <a href={`${kit}/design-system/HANDOFF.md`}>Read the handoff <ArrowUpRight size={14} aria-hidden="true" /></a>
             </div>
           </div>

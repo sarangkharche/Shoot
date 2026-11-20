@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Editorial design system specimen</title>
+  <link rel="icon" href="../favicon.ico">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="examples.css">
 </head>
 <body>
   <header class="site-header">
@@ -14,7 +16,9 @@
       <nav class="site-nav" aria-label="Main navigation">
         <a href="#methods">Research</a>
         <a href="#results">Results</a>
-        <a href="#related">Library</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="sign-in.html">Sign in</a>
+        <a href="components.html">Components</a>
       </nav>
       <div class="header-actions">
         <a class="header-action icon-action" href="#related" aria-label="Browse library">
@@ -87,7 +91,7 @@
       </section>
     </article>
   </main>
-  <footer class="site-footer"><div class="frame"><a href="#top">Studio</a> · <a href="https://openai.com/index/advancing-chip-design-with-our-models/">Reference article</a></div></footer>
+  <footer class="site-footer"><div class="frame"><nav aria-label="Dark Editorial examples"><ul><li><a href="index.html" aria-current="page">Article</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="sign-in.html">Sign in</a></li><li><a href="components.html">Components</a></li></ul></nav><a href="#top">Studio</a> · <a href="https://openai.com/index/advancing-chip-design-with-our-models/">Reference article</a></div></footer>
   <script>
     const mobileIndex = document.querySelector('.index-small');
     mobileIndex.addEventListener('click', event => {

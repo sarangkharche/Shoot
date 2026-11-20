@@ -1,0 +1,50 @@
+:root {
+  --sample-field: var(--surface);
+  --sample-border: #ffffff40;
+  --sample-panel-border: var(--line);
+}
+
+.example-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); flex-wrap: wrap; padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+.example-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.example-nav a { display: inline-flex; align-items: center; min-height: 36px; color: var(--text-secondary); font-size: var(--type-meta-size); text-decoration: none; }
+.example-nav a[aria-current="page"], .example-nav a:hover { color: var(--text); text-decoration: underline; }
+.example-nav .wordmark { color: var(--text); font-size: 1.125rem; }
+.example-main { padding-block: clamp(2.5rem, 7vw, 5rem); }
+.example-main > header { margin-bottom: var(--space-8); }
+.example-main h1 { font-size: var(--type-h2-size); line-height: var(--type-h2-line); font-weight: var(--type-h2-weight); letter-spacing: var(--type-h2-track); }
+.example-main h1 + p { margin-top: var(--space-2); }
+.example-main h2 { font-size: var(--type-h3-size); line-height: var(--type-h3-line); font-weight: var(--type-h3-weight); letter-spacing: var(--type-h3-track); }
+.example-note { color: var(--text-secondary); font-size: var(--type-meta-size); line-height: var(--type-meta-line); }
+.example-panel { min-width: 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--sample-panel-border); border-radius: var(--space-3); background: var(--canvas); }
+.example-panel + .example-panel, .example-panel > h2 + *, .example-fields > * + * { margin-top: var(--space-4); }
+.example-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-6); }
+.example-metrics dd { margin: var(--space-2) 0 0; font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; letter-spacing: -.03em; }
+.example-figure { margin-top: var(--space-4); }
+.example-figure svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.example-figure svg text { fill: var(--text-secondary); font-size: 16px; font-family: var(--font-editorial); }
+.example-table { width: 100%; border-collapse: collapse; font-size: var(--type-meta-size); text-align: left; }
+.example-table th, .example-table td { border-bottom: 1px solid var(--line); padding: var(--space-3) var(--space-2); text-align: left; }
+.example-table th:first-child, .example-table td:first-child { padding-left: 0; }
+.example-table tbody tr:last-child td { border-bottom: 0; }
+.example-table thead { color: var(--text-secondary); }
+.example-status { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-meta-size); }
+.example-status::before { content: ""; width: .45rem; height: .45rem; flex: none; border: 1px solid currentColor; border-radius: 50%; }
+.example-status[data-state="complete"]::before { background: currentColor; }
+.example-auth { width: min(100%, 27rem); margin-inline: auto; }
+.example-form { display: grid; gap: var(--space-4); min-width: 0; margin-top: var(--space-6); }
+.example-field { display: grid; gap: var(--space-2); font-size: var(--type-meta-size); }
+.example-field input { width: 100%; min-width: 0; padding: var(--space-2) var(--space-3); min-height: 44px; border: 1px solid var(--sample-border); border-radius: var(--space-2); background: var(--sample-field); color: var(--text); font: inherit; font-size: 1rem; }
+.example-field input:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
+.example-action { justify-content: center; min-height: 44px; cursor: pointer; }
+.example-action-primary { background: var(--text); color: var(--canvas); }
+.example-action-primary:hover { background: var(--text-secondary); }
+.example-action:disabled { cursor: default; opacity: .55; }
+.example-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.example-feedback:empty { display: none; }
+@media (max-width: 40rem) {
+  .example-metrics { grid-template-columns: 1fr; }
+  .example-nav { align-items: start; }
+  .example-nav ul { gap: var(--space-2) var(--space-3); }
+}
+.example-metrics .example-panel { margin-top: 0; }
+.site-footer nav ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; padding: 0; margin: 0 0 var(--space-3); }

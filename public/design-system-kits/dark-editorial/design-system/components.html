@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Core components · Dark Editorial</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="examples.css">
+</head>
+<body>
+  <header class="frame example-nav"><a class="wordmark" href="index.html">Dark Editorial</a><nav aria-label="Dark Editorial examples"><ul><li><a href="index.html">Article</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="sign-in.html">Sign in</a></li><li><a href="components.html" aria-current="page">Components</a></li></ul></nav></header>
+  <main class="frame example-main">
+    <header><h1>Core components</h1><p class="example-note">Five reusable patterns from the Dark Editorial examples.</p></header>
+    <section class="example-panel"><h2>Buttons</h2><div class="example-actions"><a class="pill example-action example-action-primary" href="dashboard.html">Open dashboard</a><a class="pill example-action" href="sign-in.html">View sign in</a><button class="pill example-action" disabled>Unavailable</button></div></section>
+    <section class="example-panel"><h2>Form fields</h2><div class="example-fields"><label class="example-field">Email<input type="email" placeholder="you@example.com"></label><label class="example-field">Password<input type="password" placeholder="At least 8 characters"></label></div></section>
+    <section class="example-panel"><h2>Metric card</h2><dl class="example-metrics"><div class="example-panel"><dt class="example-note">Research sessions</dt><dd>20</dd></div></dl></section>
+    <section class="example-panel"><h2>Status labels</h2><div class="example-actions"><span class="example-status" data-state="complete">Complete</span><span class="example-status">In review</span><span class="example-status">Planned</span></div></section>
+    <section class="example-panel"><h2>Data table</h2><table class="example-table">
+  <thead><tr><th scope="col">Experiment</th><th scope="col">Status</th><th scope="col">Sessions</th></tr></thead>
+  <tbody>
+    <tr><td>Onboarding flow</td><td><span class="example-status" data-state="complete">Complete</span></td><td>12</td></tr>
+    <tr><td>Project setup</td><td><span class="example-status">In review</span></td><td>8</td></tr>
+    <tr><td>Invite flow</td><td><span class="example-status">Planned</span></td><td>0</td></tr>
+  </tbody>
+</table></section>
+  </main>
+</body>
+</html>

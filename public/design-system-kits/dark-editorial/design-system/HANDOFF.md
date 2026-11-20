@@ -57,3 +57,12 @@ The Latin starter imports the local font files directly. The package also includ
 ## Scope of the reference
 
 The clone captures one article in its dark theme. The artwork uses still frames. The original chart visuals are present as captured SVG and HTML. Interactive chart tools and global menus are outside the starter. Use the original page as the visual authority for a direct reproduction. Use the starter to keep the same visual language when the content or product changes.
+
+## More examples
+
+1. Open `index.html` for the article layout.
+2. Open `dashboard.html` for metric cards, a chart and a table with sample data.
+3. Open `sign-in.html` for a form with browser validation and an inline result. The form runs locally and uses sample details.
+4. Open `components.html` for buttons, fields, a metric card, status labels and a data table.
+
+The dashboard, sign in and component examples import the same tokens and component styles as the article. `examples.css` adds the shared layout and controls for the new examples.
