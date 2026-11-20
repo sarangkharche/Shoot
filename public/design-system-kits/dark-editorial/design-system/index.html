@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editorial design system specimen</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-row">
+      <a class="wordmark" href="#top">Studio</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#methods">Research</a>
+        <a href="#results">Results</a>
+        <a href="#related">Library</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-action icon-action" href="#related" aria-label="Browse library">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="../icons/cms/27bb77900ed6df73/magnifying-glass-lg.svg#size-16"></use></svg>
+        </a>
+        <a class="pill" href="#methods">Read the study</a>
+      </div>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="headline">
+      <picture>
+        <source media="(max-width: 767px)" srcset="../assets/hero-mobile.webp">
+        <img src="../assets/hero-desktop.webp" alt="" fetchpriority="high" width="1860" height="686">
+      </picture>
+      <div class="hero-copy">
+        <p class="metadata"><time datetime="2026-11-20">November 20, 2026</time><a href="#methods">Research</a><a href="#related">Field notes</a></p>
+        <h1 class="headline" id="headline">What we learn from small product experiments</h1>
+      </div>
+    </section>
+    <article class="frame article">
+      <div class="article-grid">
+        <nav class="index index-wide" aria-label="On this page">
+          <ul><li><a href="#methods" aria-current="location">Methods</a></li><li><a href="#results">Reading the results</a></li><li><a href="#next">What comes next</a></li></ul>
+        </nav>
+        <div class="prose">
+          <div class="intro">
+            <p>Early product tests can answer a narrow question before a team commits to a build. A small group of participants and a clear task can reveal where people hesitate and what they expect to happen next.</p>
+            <p>This example article shows how to publish those observations alongside the method, a figure and the questions that remain open.</p>
+          </div>
+          <details class="index index-small">
+            <summary>On this page</summary>
+            <nav aria-label="On this page"><ul><li><a href="#methods">Methods</a></li><li><a href="#results">Reading the results</a></li><li><a href="#next">What comes next</a></li></ul></nav>
+          </details>
+          <section id="methods">
+            <h2 class="section-heading">Methods</h2>
+            <p>Choose one action to observe. Give each participant the same starting point and record whether they complete the task without help. Keep notes on where they pause and what they say they expect.</p>
+          </section>
+          <section id="results">
+            <h2 class="section-heading">Reading the results</h2>
+            <p>A figure should show the same units the text uses. Put the caption beside the figure so readers can see what the data represents.</p>
+            <figure class="figure">
+              <svg viewBox="0 0 600 260" role="img" aria-labelledby="chart-title chart-desc">
+                <title id="chart-title">Task completions by test round</title>
+                <desc id="chart-desc">Illustrative data showing four, seven and nine successful tasks in three rounds.</desc>
+                <g stroke="#ffffff33" stroke-width="1"><path d="M54 40H570M54 120H570M54 200H570"/></g>
+                <g fill="#ffffff99" font-family="OpenAI Sans, sans-serif" font-size="14">
+                  <text x="24" y="45">10</text><text x="31" y="125">5</text><text x="31" y="205">0</text>
+                  <text x="64" y="234">Round 1</text><text x="278" y="234">Round 2</text><text x="515" y="234">Round 3</text>
+                </g>
+                <path d="M90 136L306 88L540 56" stroke="#9ad7fa" stroke-width="2.5" fill="none"/>
+                <g fill="#9ad7fa"><circle cx="90" cy="136" r="4"/><circle cx="306" cy="88" r="4"/><circle cx="540" cy="56" r="4"/></g>
+              </svg>
+              <figcaption class="caption">Illustrative data. The chart shows completed tasks in each round.</figcaption>
+            </figure>
+          </section>
+          <section id="next">
+            <h2 class="section-heading">What comes next</h2>
+            <p>Use the observations to pick the next question. If several participants get stuck at the same step, change one part of that step and run the task again.</p>
+          </section>
+        </div>
+      </div>
+      <section id="related" class="related">
+        <h2 class="section-heading">Keep reading</h2>
+        <div class="related-grid">
+          <a href="#methods"><img src="../assets/related-35cc387cd5336e.webp" alt=""><h3>Planning a focused test</h3><p>Research</p></a>
+          <a href="#results"><img src="../assets/related-38e5632b98ed1b.webp" alt=""><h3>Making figures easier to read</h3><p>Field notes</p></a>
+          <a href="#next"><img src="../assets/related-3cf93266dd0b89.webp" alt=""><h3>Choosing your next experiment</h3><p>Research</p></a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer"><div class="frame"><a href="#top">Studio</a> · <a href="https://openai.com/index/advancing-chip-design-with-our-models/">Reference article</a></div></footer>
+  <script>
+    const mobileIndex = document.querySelector('.index-small');
+    mobileIndex.addEventListener('click', event => {
+      if (event.target.closest('a')) mobileIndex.open = false;
+    });
+  </script>
+</body>
+</html>

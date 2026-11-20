@@ -14,6 +14,7 @@ import { useAuth } from '@/auth/auth'
 import { Link, type Route } from '@/lib/router'
 import { useTheme } from '@/theme/theme'
 import { StyleSwitch } from '@/theme/StyleSwitch'
+import { ProductNavigation } from './ProductNavigation'
 import './landing.css'
 
 const repo = brand.repositoryUrl
@@ -49,7 +50,7 @@ export default function Landing({ go }: { go: (to: Route) => void }) {
     <div className="landing">
       <header className="landing__bar">
         <Link to="/" go={go} className="landing__brand" aria-label={`${brand.name} home`}><Wordmark /></Link>
-        <nav className="landing__tabs" aria-label="Product"><Link to="/components" go={go}>Components</Link></nav>
+        <ProductNavigation go={go} />
         <div className="landing__nav">
           <div className="landing__style"><StyleSwitch /></div>
           <ThemeSwitch theme={theme} onThemeChange={setTheme} label="Theme" iconOnly />

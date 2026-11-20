@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react'
 
 /** A small History API router for the starter's account and product pages. */
-export type Route = '/' | '/components' | '/sign-in' | '/sign-up' | '/forgot-password' | '/reset-password' | '/dashboard'
+export type Route = '/' | '/components' | '/design-systems' | '/sign-in' | '/sign-up' | '/forgot-password' | '/reset-password' | '/dashboard'
 
-const routes: Route[] = ['/', '/components', '/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/dashboard']
+const routes: Route[] = ['/', '/components', '/design-systems', '/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/dashboard']
 
 function current(): Route {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'

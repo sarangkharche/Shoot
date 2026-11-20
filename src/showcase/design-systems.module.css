@@ -1,0 +1,17 @@
+.main { width: min(100% - 32px, 1080px); margin-inline: auto; padding-block: clamp(40px, 7vw, 88px); }
+.intro { display: grid; gap: 12px; margin-bottom: clamp(24px, 4vw, 48px); }
+.intro h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 500; letter-spacing: -.035em; line-height: 1.08; }
+.intro p, .details p { color: var(--text-secondary); max-width: 59ch; }
+.details p a { color: inherit; text-underline-offset: 3px; }
+.kit { display: grid; gap: 24px; min-width: 0; border-top: 1px solid var(--border); padding-top: 24px; }
+.preview { display: block; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.preview img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; object-position: top; }
+.details { display: grid; gap: 8px; }
+.details h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; gap: 8px 20px; }
+.actions a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--foreground); font-size: 14px; text-underline-offset: 3px; }
+.actions .primary { border: 1px solid var(--border); padding-inline: 12px; border-radius: var(--radius-control); background: var(--surface); font-weight: 600; text-decoration: none; }
+.actions .primary:hover { background: color-mix(in srgb, var(--foreground) 8%, var(--surface)); }
+.prompt { border-top: 1px solid var(--border); padding-block-start: 24px; }
+.prompt h3 { font-size: 17px; font-weight: 600; }
+.prompt pre { margin-block: 12px 0; padding: clamp(12px, 3vw, 24px); white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.6 var(--font-body); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); }

@@ -9,9 +9,9 @@ html { scroll-behavior: smooth; }
 .landing__section, .landing__preview, .landing__hero { width: min(100% - 32px, 1080px); margin-inline: auto; }
 
 .landing__bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; padding: 0 max(16px, calc((100% - 1080px) / 2)); background: color-mix(in srgb, var(--background) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.landing__tabs { flex: 1; margin-left: 16px; }
+.landing__tabs { display: flex; flex: 1; align-items: center; gap: clamp(12px, 2vw, 24px); margin-left: 16px; }
 .landing__tabs a { display: inline-flex; align-items: center; min-height: 40px; border-radius: var(--radius-control); color: var(--text-secondary); font-size: 14px; line-height: 20px; text-decoration: none; }
-.landing__tabs a:hover { color: var(--foreground); }
+.landing__tabs a[aria-current="page"], .landing__tabs a:hover { color: var(--foreground); }
 @media (max-width: 759px) {
   .landing__bar { display: grid; grid-template-columns: 1fr auto; height: auto; min-height: 64px; gap: 8px 16px; padding-block: 12px; }
   .landing__tabs { margin-left: 0; }

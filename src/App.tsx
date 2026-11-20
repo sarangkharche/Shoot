@@ -11,6 +11,7 @@ import { brand } from '@/brand/config'
 
 const Dashboard = lazy(() => import('@/dashboard/Dashboard'))
 const Components = lazy(() => import('@/catalog/Components'))
+const DesignSystems = lazy(() => import('@/showcase/DesignSystems'))
 const AuthPage = lazy(() => import('@/auth/AuthPage'))
 
 function Screen() {
@@ -25,6 +26,7 @@ function Screen() {
   }, [route, status, go])
 
   if (route === '/components') return <LoadBoundary label="Component library"><Suspense fallback={<PageLoader label="Loading components" />}><Components go={go} /></Suspense></LoadBoundary>
+  if (route === '/design-systems') return <LoadBoundary label="Design Systems"><Suspense fallback={<PageLoader label="Loading design systems" />}><DesignSystems go={go} /></Suspense></LoadBoundary>
   if (status === 'loading' && route !== '/') return <PageLoader label="Loading" />
   if (route === '/dashboard') {
     return status === 'signed-in' ? <LoadBoundary label="Your dashboard"><Suspense fallback={<PageLoader label="Loading your dashboard" />}><Dashboard /></Suspense></LoadBoundary> : null
