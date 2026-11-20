@@ -8,17 +8,11 @@ import { ProductNavigation } from '@/landing/ProductNavigation'
 import { Link, type Route } from '@/lib/router'
 import { useTheme } from '@/theme/theme'
 import styles from './design-systems.module.css'
+import prompt from './dark-editorial-prompt.md?raw'
 
 const kit = '/design-system-kits/dark-editorial'
 const preview = `${kit}/design-system/index.html`
 const download = `${kit}/editorial-design-system.zip`
-const prompt = `Build an editorial landing page for [product or concept] using this design system.
-
-Start with design-system/HANDOFF.md. Import tokens.css and components.css from that folder. Use the article, dashboard, sign in and core component examples as layout references. Keep the black canvas, local OpenAI Sans, responsive type scale, centered hero and narrow reading column.
-
-Use my product copy and images. Keep the hero crop behavior. Compare the result at 390, 768, 1024 and 1440 px and tell me where it differs from the starter.
-
-Download and attach this kit: https://shoot.tools${download}`
 
 export default function DesignSystems({ go }: { go: (to: Route) => void }) {
   const { theme, setTheme } = useTheme()
@@ -59,7 +53,12 @@ export default function DesignSystems({ go }: { go: (to: Route) => void }) {
           </a>
           <section className={styles.prompt} aria-labelledby="prompt-title">
             <h3 id="prompt-title">Prompt for your coding agent</h3>
-            <pre>{prompt}</pre>
+            <p>Paste the prompt and add your product idea. Your agent can fetch the kit and examples directly from Shoot.</p>
+            <a href={`${kit}/manifest.json`}>Agent file manifest</a>
+            <details>
+              <summary>Read the full prompt</summary>
+              <pre>{prompt}</pre>
+            </details>
           </section>
         </article>
       </main>
