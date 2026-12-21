@@ -5,7 +5,8 @@ import { Button } from '@/components/arc/button/button'
 import { Input } from '@/components/arc/input/input'
 import { PasswordField } from '@/components/arc/password-field/password-field'
 import { Wordmark } from '@/brand/brand'
-import { Link, type Route } from '@/lib/router'
+import { Link, sitePath, type Route } from '@/lib/router'
+import { useTheme } from '@/theme/theme'
 import { useAuth } from './auth'
 import './auth.css'
 
@@ -20,10 +21,12 @@ const headings: Record<Mode, string> = {
 }
 
 export default function AuthPage({ mode, go }: Props) {
-  const { signIn, signUp, demo, recovery, status, error: sessionError, signOutWarning, retrySession, resetPassword, resendConfirmation, updatePassword } = useAuth()
+  const { style } = useTheme()
+  const { signIn, signUp, demo, openDemo, recovery, status, error: sessionError, signOutWarning, retrySession, resetPassword, resendConfirmation, updatePassword } = useAuth()
   const signingUp = mode === 'sign-up'
   const requestingReset = mode === 'forgot-password'
   const resetting = mode === 'reset-password'
+  const preview = demo && style === 'studio' && (mode === 'sign-in' || signingUp)
   const validRecovery = recovery && status === 'signed-in'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -34,6 +37,18 @@ export default function AuthPage({ mode, go }: Props) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [needsConfirmation, setNeedsConfirmation] = useState(false)
+
+  async function enterDemo() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await openDemo()
+      go('/dashboard', { replace: true })
+    } catch {
+      setError('The demo could not be opened. Please try again.')
+    } finally { setBusy(false) }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -61,7 +76,7 @@ export default function AuthPage({ mode, go }: Props) {
         go('/dashboard', { replace: true })
       }
     } catch (failure) {
-      const message = failure instanceof Error ? failure.message : 'Something went wrong. Try again.'
+      const message = failure instanceof Error ? failure.message : style === 'studio' ? 'The account request failed. Check your connection and try again.' : 'Something went wrong. Try again.'
       setError(message)
       if (message.toLowerCase().includes('confirm your email')) setNeedsConfirmation(true)
     } finally { setBusy(false) }
@@ -89,15 +104,24 @@ export default function AuthPage({ mode, go }: Props) {
           <Wordmark />
         </Link>
         <header className="auth__heading">
-          <h1>{headings[mode]}</h1>
-          <p className="auth__lede">{lede}</p>
+          <h1>{preview ? (signingUp ? 'Sign up preview' : 'Sign in preview') : style === 'studio' && mode === 'sign-in' ? 'Sign in' : headings[mode]}</h1>
+          <p className="auth__lede">{preview
+            ? <>These fields show sample details. Open the demo without an account or <a className="ad-link" href={sitePath('/#connect')}>set up Supabase</a> in your own project.</>
+            : lede}</p>
         </header>
-        {demo ? <Alert tone="info" title="Demo mode">Account forms are examples. Open the demo from the home page to explore without an account.</Alert> : null}
+        {demo && !preview ? <Alert tone="info" title="Demo mode">Account forms are examples. Open the demo from the home page to explore without an account.</Alert> : null}
         {signOutWarning ? <Alert tone="warning" title="Sign out update">{signOutWarning}</Alert> : null}
         {sessionError && !resetting ? <Alert tone="danger" title={sessionError}><Button variant="ghost" size="sm" onClick={retrySession}>Try again</Button></Alert> : null}
         {error ? <Alert tone="danger" title={error} /> : null}
         {notice ? <Alert tone="success" title="Check your email">{notice}</Alert> : null}
-        {resetting && !validRecovery ? (
+        {preview ? (
+          <div className="auth__form">
+            {signingUp ? <Input label="Name" autoComplete="off" readOnly value="Demo visitor" /> : null}
+            <Input label="Email" type="email" autoComplete="off" readOnly value="demo@example.com" />
+            <PasswordField label="Password" autoComplete="off" readOnly value="sample only" />
+            <Button variant="primary" size="lg" loading={busy} onClick={() => void enterDemo()}>Open the demo</Button>
+          </div>
+        ) : resetting && !validRecovery ? (
           <>
             <Alert tone="warning" title="A password reset link is needed">{sessionError || 'This link is missing, expired or has already been used. Request a new one to continue.'}</Alert>
             <Link to="/forgot-password" go={go} className="ad-link">Request a new reset link</Link>
@@ -114,8 +138,14 @@ export default function AuthPage({ mode, go }: Props) {
         {needsConfirmation && !demo ? <Button variant="secondary" loading={resending} onClick={() => void resend()}>Resend confirmation email</Button> : null}
         {mode === 'sign-in' && !demo ? <Link to="/forgot-password" go={go} className="ad-link">Forgot your password?</Link> : null}
         <p className="auth__switch">
-          {signingUp ? 'Already have an account? ' : requestingReset || resetting ? 'Remember your password? ' : 'New here? '}
-          <Link to={signingUp || requestingReset || resetting ? '/sign-in' : '/sign-up'} go={go} className="ad-link">{signingUp || requestingReset || resetting ? 'Sign in' : 'Create an account'}</Link>
+          {preview ? (
+            <Link to={signingUp ? '/sign-in' : '/sign-up'} go={go} className="ad-link">{signingUp ? 'Preview sign in' : 'Preview sign up'}</Link>
+          ) : (
+            <>
+              {signingUp ? 'Already have an account? ' : requestingReset || resetting ? 'Remember your password? ' : 'New here? '}
+              <Link to={signingUp || requestingReset || resetting ? '/sign-in' : '/sign-up'} go={go} className="ad-link">{signingUp || requestingReset || resetting ? 'Sign in' : 'Create an account'}</Link>
+            </>
+          )}
         </p>
       </div>
     </main>

@@ -54,8 +54,7 @@ test('dialog focus keeps explicit triggers and caller overrides intact', async (
   await page.route(/\/src\/main\.tsx(?:\?.*)?$/, route => route.fulfill({ contentType: 'application/javascript', body: 'export {}' }))
   await page.goto('/')
   await page.evaluate(async () => {
-    const { default: React } = await import('/node_modules/.vite/deps/react.js')
-    const { default: { createRoot } } = await import('/node_modules/.vite/deps/react-dom_client.js')
+    const { React, createRoot } = await import('/tests/fixtures/react.tsx')
     const path = '/src/components/arc/dialog/dialog.tsx'
     const { Dialog, DialogContent } = await import(path)
     function Example() {

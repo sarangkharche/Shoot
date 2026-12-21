@@ -9,7 +9,7 @@ import { Drawer, DrawerContent, DrawerTrigger } from '@/components/arc/drawer/dr
 import { motionTokens } from '@/components/arc/motion-tokens'
 import { Wordmark } from '@/brand/brand'
 import { brand } from '@/brand/config'
-import { Link, type Route } from '@/lib/router'
+import { Link, sitePath, type Route } from '@/lib/router'
 import { useReducedMotionPreference } from '@/lib/use-reduced-motion'
 import { useTheme } from '@/theme/theme'
 import { galleryEntries, galleryGroups } from './catalog'
@@ -76,7 +76,7 @@ export default function Components({ go }: { go: (to: Route) => void }) {
   useEffect(() => {
     let cancelled = false
     const restore = (initial: boolean, hashNavigation = false) => {
-      if (window.location.pathname.replace(/\/+$/, '') !== '/components') return
+      if (window.location.pathname.replace(/\/+$/, '') !== sitePath('/components')) return
       contentFade.current?.cancel()
       const location = readGalleryNavigation(window.location.href)
       const entry = galleryEntries.find(entry => entry.id === location.anchor)
@@ -193,7 +193,7 @@ export default function Components({ go }: { go: (to: Route) => void }) {
             <div><h1>Components</h1><p>{componentCount} components and {galleryEntries.length - componentCount} foundations, in the current Shoot design.</p></div>
             <div className={styles.toolbar}>
               <TabsList aria-label="Component categories"><TabsTrigger value="all">All components</TabsTrigger><TabsTrigger value="ai">AI Native</TabsTrigger></TabsList>
-              <a className={styles.referenceLink} href="/reference/index.md">Reference as Markdown</a>
+              <a className={styles.referenceLink} href={sitePath('/reference/index.md')}>Reference as Markdown</a>
             </div>
           </div>
           <TabsContent value={category} forceMount className={styles.panel}>

@@ -34,8 +34,7 @@ async function authHarness(page: Page, scenario: Scenario = {}, path = '/') {
   }))
   await page.goto(path)
   await page.evaluate(async () => {
-    const { default: React } = await import('/node_modules/.vite/deps/react.js')
-    const { default: { createRoot } } = await import('/node_modules/.vite/deps/react-dom_client.js')
+    const { React, createRoot } = await import('/tests/fixtures/react.tsx')
     const { AuthProvider, useAuth } = await import('/src/auth/auth.tsx')
     const element = document.createElement('div')
     document.body.append(element)

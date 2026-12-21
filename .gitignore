@@ -11,3 +11,7 @@ playwright-report/
 .vercel
 public/reference/
 public/llms.txt
+
+public/downloads/
+.unslop-anything/
+dist-site/

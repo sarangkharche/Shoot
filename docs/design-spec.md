@@ -32,14 +32,16 @@ Follow [the palette contract](palette.md) for verified role pairings, state cove
 | Chart series | `--chart-primary`, `--chart-other`, `--series-1` to `--series-4` |
 
 - Greys come from one cool ink family, set at the end of `arc-scope.css`. Dark: ground `#111113`, panel `#17191b`, raised `#1e2023`, fill `#212225`, hairline `#25282c`, text `#f4f5f7`, secondary `#b8bdc5`, muted `#8b919a`. Light: ground `#fafafb`, panel `#ffffff`, fill `#f1f2f4`, hairline `#e4e6ea`, text `#101113`, muted `#636972`. Navigation and page sit on the ground, content sits on the panel. Never introduce a grey that is not one of these.
-- The default accent is neutral. `data-accent` on `<html>` swaps it for violet, blue, green, amber, orange, coral or rose, in light and dark.
+- The default accent for V3 is green with a teal tint. The original Shoot style uses neutral. `data-accent` on `<html>` swaps it for violet, blue, green, amber, orange, coral or rose, in light and dark.
 - Colour is never the only signal. Pair it with a word, an icon or position.
 - Dark mode is a full theme, not an inversion. Both are defined in `arc-scope.css`.
 - Depth comes from hairlines and `--ad-ring`, not from heavy shadows. Menus, popovers and dialogs sit on `--ad-overlay` and carry no border.
 
 ## Type
 
-Visual style is shared across the landing, accounts, gallery and dashboard. Reference uses the supplied xVf variable font and Geist Mono for code. Shoot uses Schibsted Grotesk Variable and the original system code font. Both use the existing type scale below. The landing and Appearance settings share a style switch. Reference is the initial choice while a saved choice takes precedence.
+V3 pairs Geist Sans with Geist Mono or IBM Plex Sans with IBM Plex Mono. The sans face covers the interface and the mono face covers code and paths. The preset in `src/theme/studio-preset.json` sets the initial accent and pairing. Visitors can change either without changing appearance. V3 follows system appearance until the user chooses a theme. The legacy styles below remain in the maintainer test fixtures.
+
+The original visual styles are shared across the landing, accounts, gallery and dashboard in legacy tests. Reference uses the supplied xVf variable font and Geist Mono for code. Shoot uses Schibsted Grotesk Variable and the original system code font. Both use the existing type scale below. The landing and Appearance settings share a style switch. Reference is the initial choice while a saved choice takes precedence.
 
 | Use | Size and line | Weight |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Feedback and overlays
 
-Shoot uses feedback to answer an action with as little interruption as the task allows. Keep its existing neutral surfaces, semantic icons, Schibsted type and subtle focus treatment. Colour supports the message rather than replacing it.
+Shoot uses feedback to answer an action with as little interruption as the task allows. Keep its existing neutral surfaces, semantic icons, selected typeface and subtle focus treatment. Colour supports the message rather than replacing it.
 
 ## Choose the surface
 

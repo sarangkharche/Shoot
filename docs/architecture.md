@@ -31,7 +31,8 @@ Demo mode works without keys. The connected adapter uses Supabase for profiles a
 | Appearance | [arc-scope.css](../src/theme/arc-scope.css) owns loaded tokens; [theme.tsx](../src/theme/theme.tsx) selects theme and accent; [dashboard.css](../src/theme/dashboard.css) owns the shell scale |
 | Controls | [Arc source](../src/components/arc/) owns control APIs and CSS modules; [motion-tokens.ts](../src/components/arc/motion-tokens.ts) owns shared JavaScript motion values |
 | Identity | [config.ts](../src/brand/config.ts), [brand.tsx](../src/brand/brand.tsx), [favicon](../public/favicon.svg) and [initial HTML](../index.html) hold brand values and assets |
-| Landing preview | [Landing.tsx](../src/landing/Landing.tsx) selects actual saved images from [public/images](../public/images/) by theme and device width |
+| Landing preview | [V3](../src/landing/StudioLanding.tsx) uses [the shared entry and preview](../src/landing/Landing.tsx). [DashboardPreview](../src/landing/DashboardPreview.tsx) uses the actual Overview in a separate demo scope. |
+| Source download | [Packaging](../scripts/package-v3.mjs) includes one [colour and type preset](../src/theme/studio-preset.json) per ZIP. Read [the distribution guide](download.md) before building a release. |
 | Public component gallery | [Components.tsx](../src/catalog/Components.tsx) browses live examples from [the catalog registry](../src/catalog/catalog.ts) without dashboard data or an account |
 | Component reference | [Reference data](../src/catalog/reference-data.ts) and [foundation guidance](../src/catalog/foundation-reference.ts) supply the gallery and [generated agent exports](../scripts/component-reference.mjs); [the reference guide](component-reference.md) owns their contract |
 | Failure recovery | [LoadBoundary](../src/components/LoadBoundary.tsx) handles render and lazy loading failures; [section states](../src/dashboard/sections/states.tsx) provides resource recovery |
@@ -48,7 +49,7 @@ The adapter is a data boundary. Authentication belongs to the auth provider. Sec
 
 ## URLs and navigation
 
-Page routes are `/`, `/components`, `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard`. An unknown path is interpreted as the landing view. The current router is browser only.
+Page routes are `/`, `/components`, `/design-systems`, `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard`. An unknown path is interpreted as the landing view. The current router is browser only.
 
 Dashboard uses `?section=` and optional `?view=`. Registry views cover Settings tabs and example create actions. Invalid query values are interpreted using valid defaults. Do not assume the address is rewritten merely because a fallback view appears.
 

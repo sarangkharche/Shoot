@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react'
+import { sitePath } from '@/lib/router'
 import type { ReactNode } from 'react'
 import { ChevronDown, Plus, type LucideIcon } from 'lucide-react'
 import { LayoutGroup, motion } from 'motion/react'
@@ -20,6 +21,7 @@ import { PhoneTabs } from './PhoneTabs'
 import { sectionEntries, sectionRegistry } from './section-registry'
 import { useDashboardLocation } from './navigation'
 import type { SectionId, SectionProps } from './types'
+import { useChecklistActions } from './checklist'
 import { usePhone } from './use-phone'
 import '@/theme/arc-scope.css'
 import '@/theme/dashboard.css'
@@ -30,12 +32,17 @@ type NavItem = { id: SectionId; view?: string; label: string; icon: LucideIcon; 
 
 export const navItems: NavItem[] = sectionEntries.map(({ id, label, icon, children }) => ({ id, label, icon, children: children?.map((child) => ({ id, ...child })) }))
 
-const noticeKey = 'shoot-demo-notice-closed'
+function noticeDismissed(key: string) {
+  try { return window.localStorage.getItem(key) === '1' } catch { return false }
+}
 
 function DashboardContent() {
   const { user, signOut, demo } = useAuth()
-  const { theme, setTheme } = useTheme()
-  const adapter = useMemo(() => createAdapter(user), [user])
+  const { theme, setTheme, style, preference, setPreference } = useTheme()
+  const { markStep } = useChecklistActions()
+  const studio = style === 'studio'
+  const studioSite = __SHOOT_SITE__ && studio
+  const adapter = useMemo(() => createAdapter(user, studioSite), [user, studioSite])
   const data = useShootData(adapter)
   const phone = usePhone()
   const reducedMotion = useReducedMotionPreference()
@@ -43,9 +50,12 @@ function DashboardContent() {
   const { section, view, go } = useDashboardLocation()
   const { toast } = useToastStack()
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
-  const [noticeClosed, setNoticeClosed] = useState(() => {
-    try { return window.localStorage.getItem(noticeKey) === '1' } catch { return false }
-  })
+  const noticeKey = studio ? 'shoot-demo-notice-closed:studio' : 'shoot-demo-notice-closed'
+  const [closedNotices, setClosedNotices] = useState(() => ({
+    'shoot-demo-notice-closed': noticeDismissed('shoot-demo-notice-closed'),
+    'shoot-demo-notice-closed:studio': noticeDismissed('shoot-demo-notice-closed:studio'),
+  }))
+  const noticeClosed = closedNotices[noticeKey]
 
   // Once the first screen is up, fetch the other sections' code in the background, so moving between them never waits.
   useEffect(() => {
@@ -67,7 +77,7 @@ function DashboardContent() {
   }
 
   function closeNotice() {
-    setNoticeClosed(true)
+    setClosedNotices(current => ({ ...current, [noticeKey]: true }))
     try { window.localStorage.setItem(noticeKey, '1') } catch { /* It returns on the next visit. */ }
   }
 
@@ -115,7 +125,9 @@ function DashboardContent() {
     notices.push({ id: 'error', tone: 'error', children: <>Some data could not be loaded. <button type="button" className="ad-link" disabled={data.refreshing} aria-busy={data.refreshing || undefined} onClick={data.reload}>{data.refreshing ? 'Trying again…' : 'Try again'}</button></> })
   }
   if (demo && !noticeClosed) {
-    notices.push({ id: 'demo', tone: 'warning', children: <>You are looking at demo data. Add your Supabase keys to <code>.env</code> to save to your own project.</> })
+    notices.push({ id: 'demo', tone: studio ? 'info' : 'warning', children: studio
+      ? <>Demo edits stay in this browser. <a className="ad-link" href={sitePath('/#connect')}>Optional Supabase setup</a></>
+      : <>You are looking at demo data. Add your Supabase keys to <code>.env</code> to save to your own project.</> })
   }
 
   const name = data.profile?.displayName || user?.name || 'You'
@@ -136,8 +148,12 @@ function DashboardContent() {
           <NotificationBell activity={data.activity} />
           <UserMenu
             user={{ name, email: user?.email ?? '', plan: demo ? 'Demo' : 'Member' }}
-            theme={theme}
-            onThemeChange={(next) => setTheme(next === 'dark' ? 'dark' : 'light')}
+            theme={studio ? preference : theme}
+            onThemeChange={next => {
+              if (!studio) return setTheme(next === 'dark' ? 'dark' : 'light')
+              setPreference(next)
+              if (next !== preference) markStep('appearance')
+            }}
             items={[{ label: 'Settings', onSelect: () => go('settings') }, { label: 'Team', onSelect: () => go('team') }]}
             onSignOut={leave}
           />

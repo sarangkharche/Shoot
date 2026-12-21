@@ -27,7 +27,7 @@ export async function collectRenderedPairs(page) {
   await page.evaluate(() => window.paletteAudit.ready)
   const collect = (state, scope) => page.evaluate(({ state, scope }) => window.paletteAudit.collect(state, scope).map(pair => ({ ...pair, style: document.documentElement.dataset.style })), { state, scope })
   const pairs = []
-  for (const style of ['shoot', 'reference']) for (const theme of ['light', 'dark']) for (const accent of style === 'shoot' ? accents : ['neutral']) {
+  for (const style of ['shoot', 'reference', 'studio']) for (const theme of ['light', 'dark']) for (const accent of style === 'reference' ? ['neutral'] : accents) {
     await page.evaluate(({ theme, accent, style }) => {
       document.documentElement.dataset.style = style
       document.documentElement.dataset.theme = theme
@@ -116,7 +116,7 @@ export async function runContrast({ reportPath } = {}) {
     const pairs = await collectRenderedPairs(page)
     if (errors.length) throw new Error(`Palette fixture errors: ${errors.join('; ')}`)
     const failures = pairs.filter(pair => pair.outcome === 'fail')
-    const report = { styles: 2, themes: 2, accents: accents.length, pairs: pairs.length, failures: failures.length, limits: coverageLimits, results: pairs }
+    const report = { styles: 3, themes: 2, accents: accents.length, pairs: pairs.length, failures: failures.length, limits: coverageLimits, results: pairs }
     if (reportPath) await writeFile(resolve(reportPath), `${JSON.stringify(report, null, 2)}\n`)
     return report
   } finally {
@@ -129,7 +129,7 @@ export async function runContrast({ reportPath } = {}) {
 async function main() {
   const args = process.argv.slice(2)
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
-    console.log('Usage: npm run check:contrast -- [--report path.json]\n\nChecks resolved text at 4.5:1 and essential control, focus and chart cues at 3:1 in both styles and themes, including all eight Shoot accents. Uses an isolated local Vite fixture and Chromium. Ratios are compared before display rounding.\n\nOptional --report writes every observed pair and its unrounded ratio as JSON.\n\nLimits:\n' + coverageLimits.map(limit => `  ${limit}`).join('\n'))
+    console.log('Usage: npm run check:contrast -- [--report path.json]\n\nChecks resolved text at 4.5:1 and essential control, focus and chart cues at 3:1 in all three styles and both themes, including all eight Shoot accents. Uses an isolated local Vite fixture and Chromium. Ratios are compared before display rounding.\n\nOptional --report writes every observed pair and its unrounded ratio as JSON.\n\nLimits:\n' + coverageLimits.map(limit => `  ${limit}`).join('\n'))
     return
   }
   if (args.length && (args.length !== 2 || args[0] !== '--report' || !args[1] || args[1].startsWith('-'))) throw new Error('Usage: npm run check:contrast -- [--report path.json]')

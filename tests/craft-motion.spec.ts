@@ -4,8 +4,7 @@ async function openMotionFixture(page: Page) {
   await page.route(/\/src\/main\.tsx(?:\?.*)?$/, route => route.fulfill({ contentType: 'application/javascript', body: 'export {}' }))
   await page.goto('/')
   await page.evaluate(async () => {
-    const { default: React } = await import('/node_modules/.vite/deps/react.js')
-    const { default: { createRoot } } = await import('/node_modules/.vite/deps/react-dom_client.js')
+    const { React, createRoot } = await import('/tests/fixtures/react.tsx')
     await import('/node_modules/@fontsource-variable/schibsted-grotesk/wght.css')
     await import('/src/theme/arc-scope.css')
     await import('/src/index.css')

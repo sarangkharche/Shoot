@@ -14,7 +14,7 @@ import type { MemberRole } from '@/data/types'
 import { relative } from '../format'
 import type { SectionProps } from '../types'
 import { EmptyState } from '@/components/arc/empty-state/empty-state'
-import { markStep } from '../checklist'
+import { useChecklistActions } from '../checklist'
 import { storageWarning } from '@/data/browser-storage'
 import { LoadError } from './states'
 import styles from './sections.module.css'
@@ -27,6 +27,7 @@ type Row = { id: string; name: string; email: string; role: MemberRole; lastActi
 export default function Section({ data, go }: SectionProps) {
   const { members, adapter, loading, reload } = data
   const { toast } = useToastStack()
+  const { markStep } = useChecklistActions()
   const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('view') === 'invite')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<MemberRole>('member')

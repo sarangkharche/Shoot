@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-edition="studio">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Shoot is a dashboard starter kit with Arc components, Supabase auth and demo data." />
+    <meta name="description" content="Try a React and TypeScript dashboard with live charts, editable projects and optional Supabase accounts. Run the starter locally without keys." />
     <title>Shoot</title>
     <script>
       // Restore appearance before the first paint, including when browser storage is unavailable.
@@ -15,12 +15,15 @@
         savedStyle = localStorage.getItem('shoot-style')
       } catch (e) {}
       var dark = savedTheme === 'dark' || (savedTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      var visualStyle = savedStyle === 'shoot' ? 'shoot' : 'reference'
+      var edition = document.documentElement.dataset.edition
+      var legacy = edition === 'legacy' || edition === 'site'
+      if (edition === 'site' && /^\/v3(?:\/|$)/.test(location.pathname)) savedStyle = 'studio'
+      var visualStyle = legacy && savedStyle !== 'studio' ? (savedStyle === 'shoot' ? 'shoot' : 'reference') : 'studio'
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
       document.documentElement.setAttribute('data-style', visualStyle)
       document.documentElement.style.background = visualStyle === 'reference'
         ? (dark ? 'hsl(0 0% 4%)' : 'hsl(0 0% 100%)')
-        : (dark ? '#111113' : '#fafafb')
+        : visualStyle === 'studio' ? (dark ? '#101518' : '#f8f9fa') : (dark ? '#111113' : '#fafafb')
       if (visualStyle === 'reference') {
         var font = document.createElement('link')
         font.rel = 'preload'

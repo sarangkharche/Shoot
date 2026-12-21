@@ -10,7 +10,8 @@ import { useTheme } from '@/theme/theme'
 import styles from './design-systems.module.css'
 import prompt from './dark-editorial-prompt.md?raw'
 
-const kit = '/design-system-kits/dark-editorial'
+// The optional editorial kit stays on its existing host and is never packed with the starter.
+const kit = (__SHOOT_LEGACY__ ? '' : 'https://shoot.tools') + '/design-system-kits/dark-editorial'
 const preview = `${kit}/design-system/index.html`
 const download = `${kit}/editorial-design-system.zip`
 

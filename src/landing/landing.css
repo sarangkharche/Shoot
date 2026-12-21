@@ -19,7 +19,7 @@ html { scroll-behavior: smooth; }
   .landing [id] { scroll-margin-top: 184px; }
 }
 .landing__brand { flex: none; color: inherit; text-decoration: none; }
-.landing__style { display: flex; align-items: center; min-width: 0; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+.landing__style { display: flex; align-items: center; flex: none; gap: 8px; font-size: 13px; color: var(--text-secondary); }
 .landing__account { display: flex; align-items: center; gap: 8px; }
 .landing__nav { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 479px) {

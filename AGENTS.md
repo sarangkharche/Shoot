@@ -1,6 +1,6 @@
 # Working in Shoot
 
-Shoot is a minimal dashboard starter: React, TypeScript, Vite, owned Arc components and optional Supabase accounts. Preserve its neutral palette, Schibsted Grotesk type and quiet spacing unless the task requests a redesign.
+Shoot is a minimal dashboard starter: React, TypeScript, Vite, owned Arc components and optional Supabase accounts. Preserve the selected V3 pairing of Geist or IBM Plex, neutral palette and quiet spacing unless the task requests a redesign.
 
 ## Start every task
 

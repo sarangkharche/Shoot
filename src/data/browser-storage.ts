@@ -4,6 +4,10 @@ const memory = new Map<string, string | null>()
 const temporary = new Set<string>()
 const listeners = new Set<() => void>()
 
+// A nested installation must not reset the demo or session on the main site.
+const base = import.meta.env?.BASE_URL ?? '/'
+const prefix = base === '/' ? '' : base
+
 function changed() {
   for (const listener of listeners) listener()
 }
@@ -11,7 +15,7 @@ function changed() {
 export function readStored(key: string): string | null {
   if (temporary.has(key)) return memory.get(key) ?? null
   try {
-    const value = window.localStorage.getItem(key)
+    const value = window.localStorage.getItem(prefix + key)
     memory.set(key, value)
     return value
   } catch {
@@ -24,8 +28,8 @@ export function readStored(key: string): string | null {
 export function writeStored(key: string, value: string | null): void {
   memory.set(key, value)
   try {
-    if (value === null) window.localStorage.removeItem(key)
-    else window.localStorage.setItem(key, value)
+    if (value === null) window.localStorage.removeItem(prefix + key)
+    else window.localStorage.setItem(prefix + key, value)
     temporary.delete(key)
   } catch {
     temporary.add(key)
