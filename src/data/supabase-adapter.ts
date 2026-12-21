@@ -4,7 +4,6 @@ import type { DataAdapter, Profile, Project, ProjectStatus } from './types'
 
 type ProjectRow = { id: string; name: string; owner: string; status: ProjectStatus; revenue: number; visits: number; created_at: string }
 type ProfileRow = { display_name: string; company: string; contact_email: string }
-const legacy = typeof __SHOOT_LEGACY__ !== 'undefined' && __SHOOT_LEGACY__
 const pageSize = 1000
 
 const toProject = (row: ProjectRow): Project => ({
@@ -20,7 +19,7 @@ function check<T>(result: { data: T; error: { message: string } | null }): T {
  * Profiles and projects live in your Supabase project (see supabase/migrations). Team, metrics and activity are still sample data.
  * Copy the pattern in `listProjects` to move any of them into a table of your own.
  */
-export function createSupabaseAdapter(client: SupabaseClient, userId: string, defaults: Profile): DataAdapter {
+export function createSupabaseAdapter(client: SupabaseClient, userId: string, defaults: Profile, legacy = false): DataAdapter {
   const sample = createDemoAdapter(defaults, userId)
   return {
     mode: 'supabase',

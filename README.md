@@ -108,7 +108,7 @@ The palette check covers supported roles and isolated real Arc states. Read [the
 
 ## Deploy
 
-On shoot.tools the version control switches the landing page in place. The public website uses `npm run build -- --mode site` from the release checkout. For local review use `npm run dev -- --mode site`. The [downloaded starter](docs/download.md) has no release marker and stays on V3. It does not publish source archives.
+On shoot.tools the version control switches the landing page in place. The public website uses `npm run build -- --mode site` from the release checkout. In a Git clone, `npm run dev` starts the same website with V1, V2 and V3. The [downloaded starter](docs/download.md) has no release marker and stays on V3. It does not publish source archives.
 
 Run `npm ci` then `npm run build`. Serve `dist/` using your selected static host. Set the public backend values in that host's build environment. Vite embeds them at build time.
 

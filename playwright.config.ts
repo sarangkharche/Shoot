@@ -22,7 +22,7 @@ export default defineConfig({
   projects: studioOnly ? [studio] : [
     { name: 'classic', testMatch: '**/*.spec.ts', testIgnore: ['**/*-v3.spec.ts', '**/version-switch.spec.ts'], use: { baseURL: origin(3100) } },
     studio,
-    { name: 'website', testMatch: '**/version-switch.spec.ts', use: { baseURL: origin(3102) } },
+    { name: 'website', testMatch: ['**/version-switch.spec.ts', '**/visual-style.spec.ts', '**/settings-skeleton.spec.ts', '**/starter.spec.ts', '**/design-systems.spec.ts'], use: { baseURL: origin(3102) } },
   ],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),

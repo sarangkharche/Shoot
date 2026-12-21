@@ -10,6 +10,9 @@ import type { DataAdapter } from './types'
  */
 export function createAdapter(user: AuthUser | null, studioSite = false): DataAdapter {
   const defaults = { displayName: user?.name ?? '', company: '', contactEmail: user?.email ?? '' }
-  if (supabase && user) return createSupabaseAdapter(supabase, user.id, defaults)
+  if (supabase && user) {
+    const classic = __SHOOT_LEGACY__ || (__SHOOT_SITE__ && !studioSite)
+    return createSupabaseAdapter(supabase, user.id, defaults, classic)
+  }
   return createDemoAdapter(defaults, 'demo', studioSite)
 }

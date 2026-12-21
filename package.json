@@ -5,7 +5,7 @@
   "description": "A dashboard starter kit. Arc components, Supabase auth, demo data, light and dark.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode site",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",

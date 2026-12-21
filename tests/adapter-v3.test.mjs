@@ -3,11 +3,10 @@ import { test } from 'node:test'
 import { createClient } from '@supabase/supabase-js'
 import { createServer } from 'vite'
 
-async function loadAdapter(legacy = false) {
+async function loadAdapter() {
   const server = await createServer({
     configFile: false, envFile: false, logLevel: 'silent',
     server: { middlewareMode: true, watch: null },
-    define: legacy ? { __SHOOT_LEGACY__: 'true' } : {},
   })
   try {
     return (await server.ssrLoadModule('/src/data/supabase-adapter.ts')).createSupabaseAdapter
@@ -20,12 +19,12 @@ const createAdapter = await loadAdapter()
 const row = id => ({ id, name: id, owner: 'Owner', status: 'active', revenue: '5', visits: 1, created_at: '2026-04-02T00:00:00Z' })
 
 // Use the installed SDK to build requests and decode responses. No request leaves this process.
-function fixture(reply, create = createAdapter) {
+function fixture(reply, legacy = false) {
   const client = createClient('https://shoot.invalid', 'fixture', {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: async (url, options) => reply(new URL(url).searchParams, options) },
   })
-  return create(client, 'fixture', { displayName: '', company: '', contactEmail: '' })
+  return createAdapter(client, 'fixture', { displayName: '', company: '', contactEmail: '' }, legacy)
 }
 
 test('connected projects continue past a smaller server cap and break timestamp ties by id', async () => {
@@ -87,7 +86,7 @@ test('a connected delete succeeds with the requested project id', async () => {
   assert.equal(await adapter.removeProject('a'), undefined)
 })
 
-test('legacy fixtures preserve their original read and delete requests', async () => {
+test('V1 and V2 preserve their original read and delete requests', async () => {
   const adapter = fixture((query, options) => {
     if (options.method === 'DELETE') {
       assert.equal(query.has('select'), false)
@@ -96,7 +95,7 @@ test('legacy fixtures preserve their original read and delete requests', async (
     assert.equal(query.get('order'), 'created_at.desc')
     assert.equal(query.has('offset'), false)
     return Response.json([row('a')])
-  }, await loadAdapter(true))
+  }, true)
   assert.equal((await adapter.listProjects()).length, 1)
   await adapter.removeProject('a')
 })
