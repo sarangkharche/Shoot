@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build -- --mode site",
+  "headers": [
+    { "source": "/v3/downloads/:file.zip", "headers": [{ "key": "Content-Disposition", "value": "attachment" }, { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
+  ],
+  "rewrites": [
+    { "source": "/v3/reference/:file", "destination": "/reference/:file" },
+    { "source": "/v3/:file(llms.txt|favicon.svg|geist-LICENSE.txt|geist-mono-LICENSE.txt|ibm-plex-sans-LICENSE.txt|ibm-plex-mono-LICENSE.txt|third-party-licenses.md)", "destination": "/:file" },
+    { "source": "/v3", "destination": "/index.html" },
+    { "source": "/v3/", "destination": "/index.html" },
+    { "source": "/v3/:page(components|design-systems|sign-in|sign-up|forgot-password|reset-password|dashboard)", "destination": "/index.html" },
+    { "source": "/v3/:page(components|design-systems|sign-in|sign-up|forgot-password|reset-password|dashboard)/", "destination": "/index.html" },
+    { "source": "/:page(components|design-systems|sign-in|sign-up|forgot-password|reset-password|dashboard)/", "destination": "/index.html" },
+    { "source": "/components", "destination": "/index.html" },
+    { "source": "/design-systems", "destination": "/index.html" },
+    { "source": "/sign-in", "destination": "/index.html" },
+    { "source": "/sign-up", "destination": "/index.html" },
+    { "source": "/forgot-password", "destination": "/index.html" },
+    { "source": "/reset-password", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/index.html" }
+  ]
+}

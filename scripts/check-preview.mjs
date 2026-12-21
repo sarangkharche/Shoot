@@ -11,6 +11,12 @@ for (const route of routes) {
   if (pathname !== '/') assert.ok(deployment.rewrites.some(rule => rule.source === pathname && rule.destination === '/index.html'), `Vercel must serve the app for ${pathname}`)
 }
 
+// The Git deployment treats a trailing slash as a distinct public path.
+const pages = ':page(components|design-systems|sign-in|sign-up|forgot-password|reset-password|dashboard)'
+for (const path of ['/v3', '/v3/', '/' + pages + '/', '/v3/' + pages, '/v3/' + pages + '/']) {
+  assert.ok(deployment.rewrites.some(rule => rule.source === path && rule.destination === '/index.html'), `Missing Vercel rewrite for ${path}`)
+}
+
 const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false }, logLevel: 'error' })
 try {
   const address = server.httpServer.address()

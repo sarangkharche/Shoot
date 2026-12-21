@@ -12,14 +12,19 @@ const variants = ['geist', 'plex'].flatMap(pairing => accents.map(accent => ({
   accent,
   filename: `shoot-v3${pairing === 'geist' ? '' : '-' + pairing}${accent === 'green' ? '' : '-' + accent}.zip`,
 })))
+// Hosts may strip .gitignore or normalise vercel.json. CI checks these inputs against Git.
+const templates = new Map([
+  ['.gitignore', 'release/gitignore.txt'],
+  ['vercel.json', 'release/vercel.txt'],
+])
 const required = [
   'package.json', 'package-lock.json', '.nvmrc', 'index.html', 'tsconfig.json', 'vite.config.ts',
   preset, 'src/main.tsx', 'public/favicon.svg', 'LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md',
   'scripts/package-v3.mjs', 'supabase/migrations/20260101000000_shoot_starter.sql',
 ]
 const include = new Set([
-  ...required, '.env.example', '.gitignore', '.vercelignore', '.github/copilot-instructions.md',
-  'AGENTS.md', 'CLAUDE.md', 'PRODUCT.md', 'llms.txt', 'vercel.json', 'playwright.config.ts',
+  ...required, '.env.example', '.vercelignore', '.github/copilot-instructions.md',
+  'AGENTS.md', 'CLAUDE.md', 'PRODUCT.md', 'llms.txt', 'playwright.config.ts',
   'supabase/AGENTS.md', 'tests/AGENTS.md', 'src/showcase/dark-editorial-prompt.md',
   ...[
     'ai-components', 'ai-workflow', 'architecture', 'backend-verification', 'component-reference',
@@ -60,6 +65,11 @@ function starterFiles() {
   for (const name of required) {
     if (!files.includes(name)) throw new Error(`Missing required starter file ${name}.`)
   }
+  fileInfo('release')
+  for (const [name, source] of templates) {
+    if (!fileInfo(source)?.isFile()) throw new Error(`Missing release template ${source}.`)
+    files.push(name)
+  }
   // The documentation links to these optional asset locations. Do not copy their contents.
   files.push('public/images/', 'public/fonts/reference/')
   return files.sort()
@@ -72,7 +82,7 @@ function entry(path, data) {
 }
 
 function readEntry(path) {
-  const data = path.endsWith('/') ? Buffer.alloc(0) : readFileSync(path)
+  const data = path.endsWith('/') ? Buffer.alloc(0) : readFileSync(templates.get(path) ?? path)
   if (path === '.env.example' && Object.values(parseEnv(data.toString())).some(Boolean)) {
     throw new Error('Use empty settings in .env.example before packaging.')
   }

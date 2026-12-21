@@ -12,7 +12,7 @@ const script = fileURLToPath(new URL('../scripts/package-v3.mjs', import.meta.ur
 const archive = 'public/downloads/shoot-v3.zip'
 const presetFile = 'src/theme/studio-preset.json'
 const included = [
-  'package.json', 'package-lock.json', 'index.html', 'LICENSE', 'README.md',
+  '.gitignore', 'vercel.json', 'package.json', 'package-lock.json', 'index.html', 'LICENSE', 'README.md',
   'THIRD_PARTY_NOTICES.md', '.nvmrc', 'tsconfig.json', 'vite.config.ts',
   'src/main.tsx', 'src/app/style.css', 'src/AGENTS.md', 'public/favicon.svg',
   'src/vite-env.d.ts', 'src/data/messages.json', 'tests/fixtures/controls.html',
@@ -33,6 +33,8 @@ function fixture(t) {
   }
   function release() {
     for (const file of included) put(file)
+    put('release/gitignore.txt', '.gitignore')
+    put('release/vercel.txt', 'vercel.json')
     put('.env.example', 'VITE_SUPABASE_URL=\n')
     put('.shoot-v3-release', '')
     put(presetFile, '{"accent":"green","pairing":"geist"}\n')
@@ -122,10 +124,37 @@ test('the 16 starter ZIPs contain the selected colour and font pairing and match
   }
   assert.deepEqual(readdirSync(output).sort(), downloads.sort())
   assert.equal(readFileSync(join(root, presetFile), 'utf8'), '{"accent":"green","pairing":"geist"}\n')
+  // Reproduce a hosted build that omits .gitignore and injects deployment metadata.
+  rmSync(join(root, '.gitignore'))
+  put('vercel.json', '{"version":2,"name":"hosted"}')
   const second = run()
   assert.equal(second.status, 0, second.stderr)
   assert.deepEqual(readFileSync(join(root, archive)), bytes)
   assert.equal(readFileSync(join(output, 'shoot-v3.json'), 'utf8'), manifest)
+})
+
+test('a missing release template stops packaging before writing downloads', (t) => {
+  const { root, run, release } = fixture(t)
+  release()
+  rmSync(join(root, 'release/gitignore.txt'))
+  const result = run()
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /gitignore\.txt/)
+  assert.equal(existsSync(join(root, archive)), false)
+})
+
+test('a release template cannot point to a local environment file', (t) => {
+  const { root, put, run, release } = fixture(t)
+  release()
+  put('.env')
+  const file = join(root, 'release/vercel.txt')
+  rmSync(file)
+  try { symlinkSync(join(root, '.env'), file) }
+  catch (error) { if (error.code === 'EPERM') return t.skip('Symlink creation is unavailable'); throw error }
+  const result = run()
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /symlink/i)
+  assert.equal(existsSync(join(root, archive)), false)
 })
 
 test('packaging rejects a link instead of copying its target into the release', (t) => {
