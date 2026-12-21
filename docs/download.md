@@ -44,3 +44,9 @@ The downloaded project omits the release marker. Running `npm run dev` or `npm r
 The Shoot release checkout contains an empty `.shoot-v3-release` file. In that checkout, `npm run package:v3` prepares the 16 archives and their manifest in `public/downloads/`. The development and build commands also run that step. Leave the marker out of your own app. A stale starter archive in a project without the marker stops those commands. Move the old ZIP outside `public/` before retrying.
 
 Maintainers should review the [package rules](../scripts/package-v3.mjs) and the extracted source before publishing a release. Matching source files can include local changes. The script excludes the Git history, local environment files, saved screenshots, reference font binaries and separate editorial kit. It includes the blank environment example when present. The [package tests](../tests/package-v3.test.mjs) cover extraction, metadata, selected colours and accidental packaging.
+
+## Publish from GitHub
+
+Vercel builds the shared website from `main` with `npm run build -- --mode site`. The build creates the ZIPs and their manifest in `dist/v3/downloads/`. A pull request gets a preview so you can check the downloads before merging.
+
+In the release repository, keep `release/gitignore.txt` identical to `.gitignore` and `release/vercel.txt` identical to `vercel.json`. The packager uses these copies because a hosting service can omit or rewrite the root files. GitHub Actions compares the extracted files with the originals and checks all 16 archives against the website build. The starter contains the two root files. It omits the release directory and marker.

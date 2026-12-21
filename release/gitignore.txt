@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.env.local
+*.local
+.DS_Store
+node_modules/.tmp
+.playwright-cli/
+test-results/
+playwright-report/
+.vercel
+public/reference/
+public/llms.txt
+
+public/downloads/
+.unslop-anything/
+dist-site/

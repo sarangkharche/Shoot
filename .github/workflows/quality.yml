@@ -22,9 +22,18 @@ jobs:
       - run: npm ci
       - run: npm run check:docs && npm run check:boundaries && npm run test:unit
       - run: npm run build && npm run check:preview
+      - name: Verify the website publishes the same 16 starter archives
+        run: |
+          npm run build -- --mode site --outDir dist-site
+          grep -q 'data-edition="site"' dist-site/index.html
+          diff -r dist/downloads dist-site/v3/downloads
       - name: Build an extracted starter without the release marker
         run: |
           unzip -q dist/downloads/shoot-v3-blue.zip -d "$RUNNER_TEMP"
+          cmp .gitignore "$RUNNER_TEMP/shoot-v3/.gitignore"
+          cmp vercel.json "$RUNNER_TEMP/shoot-v3/vercel.json"
+          test ! -e "$RUNNER_TEMP/shoot-v3/release"
+          test ! -e "$RUNNER_TEMP/shoot-v3/.shoot-v3-release"
           cd "$RUNNER_TEMP/shoot-v3"
           npm ci
           npm run build
