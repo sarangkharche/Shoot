@@ -22,6 +22,14 @@ jobs:
       - run: npm ci
       - run: npm run check:docs && npm run check:boundaries && npm run test:unit
       - run: npm run build && npm run check:preview
+      - name: Build an extracted starter without the release marker
+        run: |
+          unzip -q dist/downloads/shoot-v3-blue.zip -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/shoot-v3"
+          npm ci
+          npm run build
+          npm run check:preview
+          test ! -e dist/downloads
   browser:
     name: browser (${{ matrix.suite }})
     runs-on: ubuntu-latest
@@ -29,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [behavior, contrast, skeletons]
+        suite: [behavior1, behavior2, behavior3, studio, website, contrast, skeletons]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,7 +51,9 @@ jobs:
           SUITE: ${{ matrix.suite }}
         run: |
           case "$SUITE" in
-            behavior) npm run test:browser ;;
+            behavior1|behavior2|behavior3) npm run test:browser -- --project=classic --shard="${SUITE#behavior}/3" ;;
+            studio) SHOOT_STUDIO_TESTS=1 npm run test:browser ;;
+            website) npm run test:browser -- --project=website ;;
             contrast) npm run check:contrast ;;
             skeletons) npm run check:skeletons ;;
             *) exit 1 ;;

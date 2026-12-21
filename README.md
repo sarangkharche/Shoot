@@ -6,20 +6,26 @@ The demo works without keys. Projects and profiles can use your Supabase project
 
 ## Start here
 
-Use Node 24, as recorded in `.nvmrc`. The supported minimum is Node 22.12. Access to this private repository is required.
+Use Node.js 24 and npm. Unzip the [Shoot V3 starter](docs/download.md) and open a terminal inside the extracted folder that contains `package.json`. No GitHub account or API keys are needed.
 
 ```bash
-git clone https://github.com/sarangkharche/Shoot.git
-cd Shoot
 npm ci
 npm run dev
 ```
+
+If port 3000 is taken, run `npm run dev -- --port 3001` and use the address Vite prints.
 
 Open http://localhost:3000 and choose **Open the demo**. There is no account to create. Demo changes stay in this browser when storage is available. If storage is blocked, changes remain for the current visit and the interface explains that limit.
 
 Account forms remain available to inspect. Demo password and teammate actions never send email or create real accounts.
 
 Open `/components` to browse the actual library. Each preview includes usage guidance, key props and a copyable example. Developers and agents can also use `/reference/index.md`, `/reference/components.json` and `/llms.txt`. Read the [reference contract](docs/component-reference.md) before adding or changing an example.
+
+## Make your first change
+
+Edit the name in [the brand configuration](src/brand/config.ts) and check the header. The starter colour and typeface are saved in [the V3 preset](src/theme/studio-preset.json). A saved browser preference takes priority. See [the extension guide](docs/extending.md) to add a dashboard section.
+
+The optional Dark Editorial kit is hosted separately at [Shoot](https://shoot.tools/design-systems). It is outside the starter licence. This download contains no reference font files. V3 pairs Geist Sans with Geist Mono by default. Select IBM Plex for IBM Plex Sans and IBM Plex Mono. The download remembers your pairing and accent. Both pairs use local font files from Fontsource.
 
 ## Connect your own project
 
@@ -78,6 +84,7 @@ The same canonical rules are used by the Claude and Copilot entry files. Cursor 
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Vite on port 3000 |
+| `npm run package:v3` | Generate starter archives only in an authorised release checkout with the marker described in [the download guide](docs/download.md) |
 | `npm run setup` | Save public backend configuration and optionally apply the initial schema |
 | `npm run typecheck` | TypeScript checks |
 | `npm run context` | Read current package facts, commands and agent entry points |
@@ -95,17 +102,19 @@ The same canonical rules are used by the Claude and Copilot entry files. Cursor 
 | `npm run check:quick` | Run docs, boundaries, unit tests and the typed production build for routine edits |
 | `npm run check` | Run the full release checks including browser behaviour, preview, contrast and skeletons |
 
-Install the test browser once with `npx playwright install chromium`. The browser suite uses an isolated demo server on port 3100. It never sends account email or changes a remote database. CI uses the same commands on Node 24.
+Install the test browser once with `npx playwright install chromium`. The downloaded starter runs the V3 browser cases. The maintainer checkout also has the original style fixtures. The browser suite uses port 3100 and also 3101 when checking both editions. It never sends account email or changes a remote database. CI uses the same commands on Node 24.
 
 The palette check covers supported roles and isolated real Arc states. Read [the palette contract](docs/palette.md) for pairings, report export and limits. It is not a complete accessibility audit. Browser checks also cover keyboard access and responsive behaviour.
 
 ## Deploy
 
+On shoot.tools the version control switches the landing page in place. The public website uses `npm run build -- --mode site` from the release checkout. In a Git clone, `npm run dev` starts the same website with V1, V2 and V3. The [downloaded starter](docs/download.md) has no release marker and stays on V3. It does not publish source archives.
+
 Run `npm ci` then `npm run build`. Serve `dist/` using your selected static host. Set the public backend values in that host's build environment. Vite embeds them at build time.
 
-Configure an SPA fallback for application paths so directly opening or refreshing `/components`, `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard` serves `index.html`. Asset requests must retain real 404 responses. Component anchors, dashboard section and Settings view query parameters must survive the rewrite.
+Configure an SPA fallback for application paths so directly opening or refreshing `/design-systems`, `/components`, `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` and `/dashboard` serves `index.html`. Asset requests must retain real 404 responses. Component anchors, dashboard section and Settings view query parameters must survive the rewrite.
 
-[vercel.json](vercel.json) supplies these six application rewrites on Vercel. Static assets keep their normal routing and missing assets return 404.
+[vercel.json](vercel.json) supplies these seven application rewrites on Vercel. Static assets keep their normal routing and missing assets return 404.
 [.vercelignore](.vercelignore) keeps local environment files, build output and browser test artifacts out of CLI uploads.
 
 `npm run preview` is for local verification. It is not a production server. After deployment, separately verify direct routes, confirmation and reset redirects, session restoration and the two user isolation checks in [backend verification](docs/backend-verification.md).

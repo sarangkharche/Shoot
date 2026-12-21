@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { SkeletonBlock, SkeletonRegion, SkeletonText } from '@/components/arc/skeleton/skeleton-shapes'
 import { Tabs } from '@/components/arc/tabs/tabs'
+import { useTheme } from '@/theme/theme'
 import { useChecklist } from '../checklist'
+import { profileHint } from './profile-hint'
 import { SettingsTabs } from './settings-tabs'
 import styles from './sections.module.css'
 
@@ -173,6 +175,7 @@ export function TeamSkeleton() {
 }
 
 export function SettingsSkeleton() {
+  const { style } = useTheme()
   return (
     <SkeletonRegion label="Loading settings" className="arcdash-grid">
       <Title width={91} />
@@ -186,7 +189,11 @@ export function SettingsSkeleton() {
             <div key={field}>
               <SkeletonText lineHeight={20} width={80} index={field} />
               <SkeletonBlock height={40} style={{ marginTop: 8 }} index={field} />
-              {field === 2 ? <div className={styles.skelHint}>
+              {field === 2 ? style === 'studio' ? <div aria-hidden="true" className={styles.measuredHint}>
+                {/* Match the Input helper's word boxes with the selected font, even between breakpoints. */}
+                <div>{profileHint.split(/(?<= )/).map((word, index) => <span key={index}>{word}</span>)}</div>
+                <SkeletonBlock height={10} style={{ position: 'absolute', inset: 0, height: '100%' }} />
+              </div> : <div className={styles.skelHint}>
                 <SkeletonText lineHeight={16} width="100%" />
                 <SkeletonText className={styles.skelHintExtra} lineHeight={16} width="65%" />
               </div> : null}

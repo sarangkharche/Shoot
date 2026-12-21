@@ -15,7 +15,7 @@ import { useToastStack } from '@/components/arc/toast-stack/toast-stack'
 import type { Project, ProjectStatus } from '@/data/types'
 import { dateLabel, money, number } from '../format'
 import type { SectionProps } from '../types'
-import { markStep } from '../checklist'
+import { useChecklistActions } from '../checklist'
 import { storageWarning } from '@/data/browser-storage'
 import styles from './sections.module.css'
 
@@ -32,6 +32,7 @@ export default function Section({ data, go }: SectionProps) {
   const { projects, adapter, loading, reload } = data
   const error = data.errors.projects
   const { toast } = useToastStack()
+  const { markStep } = useChecklistActions()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('all')
   const [draft, setDraft] = useState<Draft | null>(() => (new URLSearchParams(window.location.search).get('view') === 'new' ? blank('') : null))

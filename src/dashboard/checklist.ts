@@ -1,16 +1,22 @@
 import { useSyncExternalStore } from 'react'
+import { useAuth } from '@/auth/auth'
+import { useTheme } from '@/theme/theme'
 import type { ShootData } from '@/data/use-shoot-data'
 
-/**
- * The first-run checklist remembers completed sample actions in this browser.
- * A backend is connected only after its profile and project reads succeed.
- */
-type Saved = { created?: boolean; invited?: boolean; dismissed?: boolean }
+type Step = 'created' | 'invited' | 'appearance'
+type Saved = Partial<Record<Step | 'dismissed', boolean>>
 
-const key = 'shoot-checklist'
+const legacyKey = 'shoot-checklist'
 const event = 'shoot-checklist'
-let fallback = '{}'
-let storageUnavailable = false
+const fallback = new Map<string, string>()
+const storageUnavailable = new Set<string>()
+
+function useChecklistKey() {
+  const { style } = useTheme()
+  const { demo, user } = useAuth()
+  if (style !== 'studio') return legacyKey
+  return demo ? 'shoot-checklist:studio:demo' : `shoot-checklist:studio:account:${user?.id ?? 'guest'}`
+}
 
 function parse(raw: string): Saved {
   try {
@@ -20,33 +26,31 @@ function parse(raw: string): Saved {
     return {
       created: saved.created === true,
       invited: saved.invited === true,
+      ...(saved.appearance === true ? { appearance: true } : {}),
       dismissed: saved.dismissed === true,
     }
   } catch { return {} }
 }
 
-function write(next: Saved) {
-  fallback = JSON.stringify(next)
-  try { window.localStorage.setItem(key, fallback); storageUnavailable = false }
-  catch { storageUnavailable = true }
+function write(key: string, next: Saved | null) {
+  const raw = JSON.stringify(next ?? {})
+  fallback.set(key, raw)
+  try {
+    if (next) window.localStorage.setItem(key, raw)
+    else window.localStorage.removeItem(key)
+    storageUnavailable.delete(key)
+  } catch { storageUnavailable.add(key) }
   window.dispatchEvent(new Event(event))
 }
 
-/** Call when the person does the thing. It ticks the matching step. */
-export function markStep(step: 'created' | 'invited') {
-  const saved = parse(snapshot())
-  if (!saved[step]) write({ ...saved, [step]: true })
-}
-
-export function dismissChecklist() {
-  write({ ...parse(snapshot()), dismissed: true })
-}
-
-export function resetChecklist() {
-  fallback = '{}'
-  try { window.localStorage.removeItem(key); storageUnavailable = false }
-  catch { storageUnavailable = true }
-  window.dispatchEvent(new Event(event))
+// Capture the active account before an async create or sample action starts.
+export function useChecklistActions() {
+  const key = useChecklistKey()
+  function markStep(step: Step | 'dismissed') {
+    const saved = parse(snapshot(key))
+    if (!saved[step]) write(key, { ...saved, [step]: true })
+  }
+  return { markStep, resetChecklist: () => write(key, null) }
 }
 
 const subscribe = (notify: () => void) => {
@@ -55,23 +59,24 @@ const subscribe = (notify: () => void) => {
   return () => { window.removeEventListener(event, notify); window.removeEventListener('storage', notify) }
 }
 
-// A string snapshot stays stable between reads, including malformed or unavailable storage.
-const snapshot = () => {
-  if (!storageUnavailable) {
-    try { fallback = JSON.stringify(parse(window.localStorage.getItem(key) ?? '{}')); return fallback } catch { /* Keep this visit's state. */ }
+// Each account retains its own snapshot when storage fails during this visit.
+function snapshot(key: string) {
+  if (!storageUnavailable.has(key)) {
+    try { fallback.set(key, window.localStorage.getItem(key) ?? '{}') } catch { /* Keep this visit's state. */ }
   }
-  return fallback
+  return fallback.get(key) ?? '{}'
 }
 
-export type ChecklistStep = { id: 'connect' | 'project' | 'invite'; label: string; done: boolean }
+export type ChecklistStep = { id: 'connect' | 'project' | 'invite' | 'appearance'; label: string; done: boolean }
 
 export function useChecklist(data?: ShootData): { steps: ChecklistStep[]; visible: boolean } {
-  const saved = parse(useSyncExternalStore(subscribe, snapshot, () => '{}'))
+  const key = useChecklistKey()
+  const saved = parse(useSyncExternalStore(subscribe, () => snapshot(key), () => '{}'))
   const connected = data?.adapter.mode === 'supabase' && !data.loading && Boolean(data.profile) && !data.errors.profile && !data.errors.projects
-  const steps: ChecklistStep[] = [
-    { id: 'connect', label: 'Connect your Supabase project', done: connected },
-    { id: 'project', label: 'Create your first project', done: Boolean(saved.created) },
-    { id: 'invite', label: 'Add a sample teammate', done: Boolean(saved.invited) },
-  ]
+  const project = { id: 'project', label: 'Create your first project', done: Boolean(saved.created) } as const
+  const teammate = { id: 'invite', label: 'Add a sample teammate', done: Boolean(saved.invited) } as const
+  const steps: ChecklistStep[] = key === legacyKey
+    ? [{ id: 'connect', label: 'Connect your Supabase project', done: connected }, project, teammate]
+    : [project, { id: 'appearance', label: 'Change the theme or accent', done: Boolean(saved.appearance) }, teammate]
   return { steps, visible: !saved.dismissed && !steps.every((step) => step.done) }
 }

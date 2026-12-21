@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { SkeletonRegion, SkeletonText } from '@/components/arc/skeleton/skeleton-shapes'
+import { sitePath } from '@/lib/router'
 import { getComponentReference } from './reference'
 import styles from './reference.module.css'
 
@@ -29,7 +30,7 @@ function ReferenceContent({ entryId, title }: { entryId: string; title: string }
         <dd><code>{prop.type}</code>{prop.default !== undefined ? <span className={styles.meta}>Default: <code>{prop.default}</code></span> : null}<p>{prop.description}</p></dd>
       </div>)}</dl>
     </> : <p>This foundation uses the existing theme roles rather than a separate component API.</p>}</div>
-    <div className={styles.guidance}><h3>Source</h3><code className={styles.source}>{reference.source}</code><a className={styles.markdown} href={`/reference/${entryId}.md`}>Read as Markdown</a></div>
+    <div className={styles.guidance}><h3>Source</h3><code className={styles.source}>{reference.source}</code><a className={styles.markdown} href={sitePath(`/reference/${entryId}.md`)}>Read as Markdown</a></div>
     <div className={styles.guidance}><h3>Example</h3><Suspense fallback={<SkeletonRegion label="Loading example code" className={styles.loading}><SkeletonText lineHeight={20} width="70%" /><SkeletonText lineHeight={20} width="90%" /><SkeletonText lineHeight={20} width="60%" /></SkeletonRegion>}><CodeBlock code={reference.code} filename={`${entryId}-example.tsx`} language="tsx" /></Suspense></div>
   </div>
 }

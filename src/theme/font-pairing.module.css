@@ -1,0 +1,11 @@
+.choices { display: inline-flex; flex-wrap: wrap; width: min(100%, 13rem); gap: 2px; padding: 3px; border-radius: var(--radius-control); background: var(--surface-muted); border: 1px solid var(--border); }
+.choices label { display: flex; position: relative; cursor: pointer; flex: 1 1 5.4rem; min-width: 0; }
+.choices label:last-child { flex-basis: 6.75rem; }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices span { display: inline-flex; justify-content: center; align-items: center; flex: 1; gap: .375rem; min-height: 32px; padding: 3px .625rem; font: 500 .875rem/1.45 var(--font-body); color: var(--text-secondary); border-radius: calc(var(--radius-control) - 4px); }
+.choices input:checked + span { background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-resting); }
+.choices input:focus-visible + span { outline: 2px solid var(--focus-color); outline-offset: 1px; }
+.choices input:not(:checked) + span svg { display: none; }
+.choices svg { flex-shrink: 0; color: var(--accent-text); }
+@media (hover: hover) { .choices label:hover span { color: var(--foreground); } }
+@media (pointer: coarse) { .choices span { min-height: 40px; } }

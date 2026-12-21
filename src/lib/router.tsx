@@ -5,9 +5,17 @@ export type Route = '/' | '/components' | '/design-systems' | '/sign-in' | '/sig
 
 const routes: Route[] = ['/', '/components', '/design-systems', '/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/dashboard']
 
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '')
+
+/** Give a root relative route or asset its public path. Leave the query and hash intact. */
+export function sitePath(path: string): string {
+  return base + path
+}
+
 function current(): Route {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
-  return (routes as string[]).includes(path) ? (path as Route) : '/'
+  const path = window.location.pathname.replace(/\/+$/, '')
+  const local = __SHOOT_SITE__ ? path.replace(/^\/v3(?=\/|$)/, '') : path
+  return routes.find(route => sitePath(route) === local) ?? '/'
 }
 
 export function useRoute(): [Route, (to: Route, options?: { replace?: boolean }) => void] {
@@ -18,8 +26,9 @@ export function useRoute(): [Route, (to: Route, options?: { replace?: boolean })
     return () => window.removeEventListener('popstate', sync)
   }, [])
   const go = useCallback((to: Route, options?: { replace?: boolean }) => {
-    if (options?.replace) window.history.replaceState(null, '', to)
-    else window.history.pushState(null, '', to)
+    const path = sitePath(to)
+    if (options?.replace) window.history.replaceState(null, '', path)
+    else window.history.pushState(null, '', path)
     setRoute(to)
     window.scrollTo(0, 0)
   }, [])
@@ -34,5 +43,5 @@ export function Link({ to, go, onClick, ...props }: { to: Route; go: (to: Route)
     event.preventDefault()
     go(to)
   }
-  return <a {...props} href={to} onClick={click} />
+  return <a {...props} href={sitePath(to)} onClick={click} />
 }

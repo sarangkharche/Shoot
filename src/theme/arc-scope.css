@@ -169,6 +169,59 @@ html.arcdash-on[data-style="reference"][data-theme="dark"] {
   --code-type: var(--ref-breeze); --code-function: var(--ref-dove); --code-property: var(--ref-pewter); --code-tag: var(--ref-twilight);
 }
 
+/* V3. Separate page, control, text and chart roles in both appearances. */
+html.arcdash-on[data-style="studio"] {
+  --font-body: 'Geist Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --background: #f8f9fa; --foreground: #172128; --text-secondary: #475561; --text-muted: #596973;
+  --surface: #ffffff; --surface-raised: #ffffff; --surface-muted: #edf0f2;
+  --border: #dbe1e5; --border-subtle: #e7ebee; --control-border: #79858b;
+  --accent-swatch-neutral: #53616e; --accent-swatch-violet: #7361a5; --accent-swatch-blue: #386ebe;
+  --accent-swatch-green: #087d72; --accent-swatch-amber: #b67d1b; --accent-swatch-orange: #c3652e;
+  --accent-swatch-coral: #c15050; --accent-swatch-rose: #ad527d;
+  --success: #206b43; --warning: #85520b; --danger: #ac2439;
+  --series-1: #3668a5; --series-2: #8355a0; --series-3: #995f18; --series-4: #11786b;
+  --radius-control: .625rem; --radius-panel: 1rem; --radius-surface: 1.125rem;
+  --chart-primary: var(--accent-text); --focus-width: 2px; --focus-color: var(--accent-text);
+  --focus-outline-offset: 3px; --control-height-lg: 3rem;
+  --studio-print: color-mix(in srgb, var(--accent-text) 86%, var(--foreground));
+}
+html.arcdash-on[data-style="studio"][data-pairing="plex"] {
+  --font-body: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+html.arcdash-on[data-style="studio"] :is(pre, code, kbd, samp) { font-family: var(--font-mono); }
+html.arcdash-on[data-style="studio"][data-theme="dark"] {
+  --background: #101518; --foreground: #eff4f6; --text-secondary: #c0cbd1; --text-muted: #a0adb5;
+  --surface: #181f23; --surface-raised: #20292f; --surface-muted: #252e34;
+  --border: #333f46; --border-subtle: #293338; --control-border: #7b8990;
+  --accent-swatch-neutral: #bbc8d0; --accent-swatch-violet: #b5a3ed; --accent-swatch-blue: #8eb8f4;
+  --accent-swatch-green: #66cbbb; --accent-swatch-amber: #e2bc72; --accent-swatch-orange: #eca272;
+  --accent-swatch-coral: #ec9086; --accent-swatch-rose: #e692b8;
+  --success: #85d7a9; --warning: #ecc374; --danger: #ff9caa;
+  --series-1: #86b7e7; --series-2: #c6a0e9; --series-3: #e7b46c; --series-4: #68c7b4;
+}
+html.arcdash-on[data-style="studio"][data-accent="neutral"] { --accent-text: #384751; --accent-solid: #33434d; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-style="studio"][data-accent="violet"] { --accent-text: #594398; --accent-solid: #634da4; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-style="studio"][data-accent="blue"] { --accent-text: #235a9f; --accent-solid: #2f63a9; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-style="studio"][data-accent="green"] { --accent-text: #006b60; --accent-solid: #087367; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-style="studio"][data-accent="amber"] { --accent-text: #78500a; --accent-solid: #85590d; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-style="studio"][data-accent="orange"] { --accent-text: #904219; --accent-solid: #9d4e22; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-style="studio"][data-accent="coral"] { --accent-text: #a03935; --accent-solid: #ae413f; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-style="studio"][data-accent="rose"] { --accent-text: #933561; --accent-solid: #9d406e; --accent-on-solid: #ffffff; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent] { --accent-solid: var(--accent); --accent-on-solid: #101518; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent="neutral"] { --accent-text: #ced8df; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent="violet"] { --accent-text: #c2b0f6; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent="blue"] { --accent-text: #a1c6f9; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent="green"] { --accent-text: #73d7c6; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent="amber"] { --accent-text: #ebc780; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent="orange"] { --accent-text: #f3b288; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent="coral"] { --accent-text: #f49e92; }
+html.arcdash-on[data-style="studio"][data-theme="dark"][data-accent="rose"] { --accent-text: #f0a6c6; }
+html.arcdash-on[data-style="studio"] .arcdash-preview {
+  --radius-panel: 1rem; --radius-control: .625rem;
+}
+
 /* One quiet neutral stroke. Fields place it on their existing edge; borderless controls keep a small separation. */
 :where(html.arcdash-on) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: var(--focus-width) solid var(--focus-color);

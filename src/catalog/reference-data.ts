@@ -15,9 +15,10 @@ export const componentReferences: Record<string, ComponentReference> = {
       { name: 'description', type: 'string', description: 'Optional supporting text.' },
     ],
     code: `import { AnnouncementPill } from '@/components/arc/announcement-pill/announcement-pill'
+import { sitePath } from '@/lib/router'
 
 export function Example() {
-  return <AnnouncementPill href="/components#badge" badge="New" description="Our starter kit">Meet Shoot</AnnouncementPill>
+  return <AnnouncementPill href={sitePath('/components#badge')} badge="New" description="Our starter kit">Meet Shoot</AnnouncementPill>
 }`,
   },
   button: {

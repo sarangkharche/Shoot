@@ -4,7 +4,7 @@ Reviewed on 16 October 2026 for Shoot's existing web interface. This research in
 
 ## Direction
 
-Keep Shoot's neutral palette, Schibsted Grotesk, compact dashboard and familiar controls. Improve the relationships between elements, the consistency of repeated roles and the continuity of real tasks. Preserve useful information while removing unnecessary waiting and ambiguity.
+This record describes the original visual styles. V3 keeps the compact dashboard and uses the typefaces in the [design spec](design-spec.md). Improve the relationships between elements, the consistency of repeated roles and the continuity of real tasks. Preserve useful information while removing unnecessary waiting and ambiguity.
 
 The landing introduces the kit. Account pages support one focused task. The dashboard supports repeated work. The component gallery supports visual inspection. These surfaces need related rules with different density rather than one identical layout.
 

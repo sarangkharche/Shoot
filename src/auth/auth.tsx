@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { sitePath } from '@/lib/router'
+import { useTheme } from '@/theme/theme'
 import type { Session } from '@supabase/supabase-js'
 import { configurationError, hasSupabase, supabase } from '@/lib/supabase'
 import { readStored, writeStored } from '@/data/browser-storage'
@@ -24,14 +26,15 @@ type AuthValue = {
 }
 
 const demoKey = 'shoot-demo-user'
-const recoveryKey = 'shoot-password-recovery'
+const previousDemoKey = '/v3/shoot-demo-user'
+const recoveryKey = import.meta.env.BASE_URL === '/' ? 'shoot-password-recovery' : sitePath('/shoot-password-recovery')
 const AuthContext = createContext<AuthValue | null>(null)
 const nameFrom = (email: string) => email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
 const sameUser = (first: AuthUser | null, next: AuthUser | null) => first?.id === next?.id && first?.email === next?.email && first?.name === next?.name
 
-function readDemoUser(): AuthUser | null {
+function readDemoUser(key = demoKey): AuthUser | null {
   try {
-    const value: unknown = JSON.parse(readStored(demoKey) ?? 'null')
+    const value: unknown = JSON.parse(readStored(key) ?? 'null')
     if (value && typeof value === 'object' && 'id' in value && typeof value.id === 'string'
       && 'email' in value && typeof value.email === 'string' && 'name' in value && typeof value.name === 'string') return value as AuthUser
   } catch { /* A malformed saved session is signed out. */ }
@@ -80,7 +83,7 @@ function initialLink() {
   const token = hash.get('type') === 'recovery' ? hash.get('access_token') : null
   return {
     token,
-    requested: Boolean(token || (url.pathname === '/reset-password' && url.searchParams.has('code'))),
+    requested: Boolean(token || (url.pathname === sitePath('/reset-password') && url.searchParams.has('code'))),
     failed: Boolean(hash.get('error') || hash.get('error_code') || hash.get('error_description') || url.searchParams.get('error') || url.searchParams.get('error_code') || url.searchParams.get('error_description')),
   }
 }
@@ -100,9 +103,26 @@ function cleanAuthUrl() {
   }
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+function SiteAuthProvider({ children }: { children: ReactNode }) {
+  const { style } = useTheme()
+  return <SessionProvider studioSite={style === 'studio'}>{children}</SessionProvider>
+}
+
+export const AuthProvider = __SHOOT_SITE__ ? SiteAuthProvider : SessionProvider
+
+function SessionProvider({ children, studioSite = false }: { children: ReactNode; studioSite?: boolean }) {
   const demo = !hasSupabase && !configurationError
-  const [user, setUser] = useState<AuthUser | null>(() => demo ? readDemoUser() : null)
+  const [user, setUser] = useState<AuthUser | null>(() => demo ? readDemoUser() ?? (studioSite ? readDemoUser(previousDemoKey) : null) : null)
+
+  // Restore a visitor from the former /v3/ site without replacing a shared session.
+  useEffect(() => {
+    if (!demo || !studioSite || readDemoUser()) return
+    const previous = readDemoUser(previousDemoKey)
+    if (previous) {
+      writeStored(demoKey, JSON.stringify(previous))
+      setUser(previous)
+    }
+  }, [demo, studioSite])
   const [loaded, setLoaded] = useState(!supabase)
   const [error, setError] = useState(configurationError || (link.failed ? 'This link is invalid or has expired. Request a new link.' : ''))
   const [signOutWarning, setSignOutWarning] = useState('')
@@ -180,7 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(async (name: string, email: string, password: string): Promise<SignUpResult> => {
     if (!supabase) throw new Error(configurationError || 'Open the demo to explore without an account.')
-    const { data, error: failure } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/sign-in` } })
+    const { data, error: failure } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: window.location.origin + sitePath('/sign-in') } })
     if (failure) throw new Error(readable(failure.message))
     if (data.session) { setUser(fromSession(data.session)); setSignOutWarning('') }
     setError('')
@@ -191,6 +211,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSignOutWarning('')
     if (!supabase) {
       writeStored(demoKey, null)
+      if (__SHOOT_SITE__) writeStored(previousDemoKey, null)
       setUser(null)
       return
     }
@@ -218,13 +239,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const resetPassword = useCallback(async (email: string) => {
     if (!supabase) throw new Error(configurationError || 'Password reset needs a connected account service.')
-    const { error: failure } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` })
+    const { error: failure } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + sitePath('/reset-password') })
     if (failure) throw new Error(readable(failure.message))
   }, [])
 
   const resendConfirmation = useCallback(async (email: string) => {
     if (!supabase) throw new Error(configurationError || 'Confirmation needs a connected account service.')
-    const { error: failure } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/sign-in` } })
+    const { error: failure } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + sitePath('/sign-in') } })
     if (failure) throw new Error(readable(failure.message))
   }, [])
 

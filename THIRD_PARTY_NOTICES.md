@@ -6,7 +6,10 @@ Shoot is licensed under MIT. Third party packages and fonts keep their own licen
 
 | Package | Installed version | Declared licence |
 | --- | --- | --- |
-| @fontsource-variable/schibsted-grotesk | 5.3.0 | OFL-1.1 |
+| @fontsource-variable/geist | 5.3.1 | OFL-1.1 |
+| @fontsource-variable/geist-mono | 5.3.1 | OFL-1.1 |
+| @fontsource-variable/ibm-plex-sans | 5.3.1 | OFL-1.1 |
+| @fontsource/ibm-plex-mono | 5.3.2 | OFL-1.1 |
 | @radix-ui/react-checkbox | 1.4.1 | MIT |
 | @radix-ui/react-dialog | 1.3.1 | MIT |
 | @radix-ui/react-dropdown-menu | 2.2.1 | MIT |
@@ -20,11 +23,15 @@ Shoot is licensed under MIT. Third party packages and fonts keep their own licen
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 
-Schibsted Grotesk is distributed through Fontsource under the SIL Open Font License. Preserve its licence when redistributing the font.
+The [Geist](https://vercel.com/font) and [IBM Plex](https://github.com/IBM/plex) families come from Fontsource. Each package includes its SIL Open Font License. Preserve the corresponding licences with your deployed assets.
 
 Review transitive dependency licences for your own distribution and any components you add. This file records the direct packages installed for this revision.
 
-## Supplied reference fonts
+## V3 distribution
+
+The V3 starter omits the reference font binaries, the editorial kit and the archived dashboard images. V3 serves the open source font packages above from the same origin. Builds include each licence as `dist/<font-name>-LICENSE.txt`. Schibsted Grotesk is a development dependency for the original test fixtures only.
+
+## Supplied reference fonts in the original checkout
 
 The Reference visual style includes the original xVf variable font and Geist Mono files supplied in the local x.ai homepage reproduction. They are separate from Shoot's MIT source licence. The snapshot supplied no accompanying font licence files or redistribution grant.
 

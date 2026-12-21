@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { NotificationCenter, type NotificationItem } from '@/components/arc/notification-center/notification-center'
 import { CommandPalette, type CommandItem } from '@/components/arc/command-palette/command-palette'
 import { Dialog, DialogContent } from '@/components/arc/dialog/dialog'
+import { useTheme } from '@/theme/theme'
 import type { Activity } from '@/data/types'
 import { relative } from './format'
 import type { SectionId } from './types'
@@ -10,10 +11,11 @@ import { isSectionId, sectionEntries } from './section-registry'
 
 /** The bell. Arc keeps the read and dismissed state itself; replace `activity` with your own feed. */
 export function NotificationBell({ activity }: { activity: Activity[] }): ReactNode {
+  const { style } = useTheme()
   const items = useMemo<NotificationItem[]>(() => activity.map((entry) => ({
     id: entry.id, title: entry.title, description: entry.description, time: relative(entry.at), read: entry.read, tone: entry.tone,
   })), [activity])
-  return <NotificationCenter notifications={items} label="Notifications" />
+  return <NotificationCenter notifications={items} label={style === 'studio' ? 'Sample notifications' : 'Notifications'} />
 }
 
 /** Press Cmd+K or Ctrl+K to jump to a section or create a project. */

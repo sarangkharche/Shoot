@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { AlertTriangle, ChevronLeft, ChevronRight, CircleAlert, X } from 'lucide-react'
+import { AlertTriangle, Info, ChevronLeft, ChevronRight, CircleAlert, X } from 'lucide-react'
 
 // Page-level message at the top of the screen. Warning asks for an action, error needs attention now.
 // The action is a link inside the sentence. One notice keeps this ribbon exactly as it is.
@@ -15,12 +15,12 @@ export function Banner({ tone, children }: { tone: 'warning' | 'error'; children
 
 export type RibbonNotice = {
   id: string
-  tone: 'warning' | 'error'
+  tone: 'warning' | 'error' | 'info'
   children: ReactNode
 }
 
 function Mark({ tone }: { tone: RibbonNotice['tone'] }) {
-  const Icon = tone === 'error' ? CircleAlert : AlertTriangle
+  const Icon = tone === 'info' ? Info : tone === 'error' ? CircleAlert : AlertTriangle
   return <Icon className="ad-banner__mark" size={16} strokeWidth={1.5} aria-hidden="true" />
 }
 
@@ -33,7 +33,7 @@ export function NoticeRibbon({ notices, onClose }: { notices: RibbonNotice[]; on
   const notice = notices[current]
   if (!notice) return null
   const several = count > 1
-  if (!several && !onClose) return <Banner tone={notice.tone}>{notice.children}</Banner>
+  if (!several && !onClose && notice.tone !== 'info') return <Banner tone={notice.tone}>{notice.children}</Banner>
 
   const show = (next: number) => setIndex(((next % count) + count) % count)
 

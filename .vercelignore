@@ -10,3 +10,6 @@ playwright-report/
 !.env.example
 *.local
 .DS_Store
+
+public/downloads/
+.unslop-anything/

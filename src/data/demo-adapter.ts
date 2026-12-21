@@ -13,12 +13,12 @@ const validProject = (value: unknown): value is Project => record(value)
 const validMember = (value: unknown): value is Member => record(value)
   && strings(value, ['id', 'name', 'email']) && ['owner', 'admin', 'member'].includes(String(value.role)) && validDate(value.lastActive)
 const validProfile = (value: unknown): value is Profile => record(value) && strings(value, ['displayName', 'company', 'contactEmail'])
-const storageKey = (scope: string) => scope === 'demo' ? 'shoot-demo-data' : `shoot-sample-data:${scope}`
+const demoKey = (studioSite: boolean, key: 'data' | 'fail') => (studioSite ? '/v3/' : '') + 'shoot-demo-' + key
 
-function read(scope: string): Saved {
+function read(key: string): Saved {
   let saved: Record<string, unknown> = {}
   try {
-    const raw = JSON.parse(readStored(storageKey(scope)) ?? 'null') as unknown
+    const raw = JSON.parse(readStored(key) ?? 'null') as unknown
     if (record(raw)) saved = raw
   } catch { /* Invalid saved JSON starts with the samples again. */ }
   return {
@@ -28,39 +28,38 @@ function read(scope: string): Saved {
   }
 }
 
-const failKey = 'shoot-demo-fail'
-
 /** The control remains available in Settings even when every resource fails. */
-export function setDemoFailure(on: boolean) {
-  writeStored(failKey, on ? '1' : null)
+export function setDemoFailure(on: boolean, studioSite = false) {
+  writeStored(demoKey(studioSite, 'fail'), on ? '1' : null)
 }
 
-export function demoFailing(): boolean {
-  return readStored(failKey) === '1'
+export function demoFailing(studioSite = false): boolean {
+  return readStored(demoKey(studioSite, 'fail')) === '1'
 }
 
-export function createDemoAdapter(defaults: Profile, scope = 'demo'): DataAdapter {
-  const write = (next: Saved) => writeStored(storageKey(scope), JSON.stringify(next))
+export function createDemoAdapter(defaults: Profile, scope = 'demo', studioSite = false): DataAdapter {
+  const key = scope === 'demo' ? demoKey(studioSite, 'data') : `shoot-sample-data:${scope}`
+  const write = (next: Saved) => writeStored(key, JSON.stringify(next))
   const pause = async () => {
     await new Promise<void>((resolve) => window.setTimeout(resolve, 180))
-    if (scope === 'demo' && demoFailing()) throw new Error('The demo is simulating an outage. Stop it in Settings, then try again.')
+    if (scope === 'demo' && demoFailing(studioSite)) throw new Error('The demo is simulating an outage. Stop it in Settings, then try again.')
   }
   return {
     mode: 'demo',
     async listProjects() {
       await pause()
-      return read(scope).projects
+      return read(key).projects
     },
     async createProject(input: ProjectInput) {
       await pause()
-      const saved = read(scope)
+      const saved = read(key)
       const project: Project = { id: crypto.randomUUID(), ...input, revenue: 0, visits: 0, createdAt: new Date().toISOString() }
       write({ ...saved, projects: [project, ...saved.projects] })
       return project
     },
     async updateProject(id, patch) {
       await pause()
-      const saved = read(scope)
+      const saved = read(key)
       const current = saved.projects.find((project) => project.id === id)
       if (!current) throw new Error('That project no longer exists.')
       const next = { ...current, ...patch }
@@ -69,16 +68,16 @@ export function createDemoAdapter(defaults: Profile, scope = 'demo'): DataAdapte
     },
     async removeProject(id) {
       await pause()
-      const saved = read(scope)
+      const saved = read(key)
       write({ ...saved, projects: saved.projects.filter((project) => project.id !== id) })
     },
     async listMembers() {
       await pause()
-      return read(scope).members
+      return read(key).members
     },
     async inviteMember(email: string, role: MemberRole) {
       await pause()
-      const saved = read(scope)
+      const saved = read(key)
       const name = email.split('@')[0].replace(/[._-]+/g, ' ')
       const member: Member = { id: crypto.randomUUID(), name: name.replace(/\b\w/g, (letter) => letter.toUpperCase()), email, role, lastActive: new Date().toISOString() }
       write({ ...saved, members: [...saved.members, member] })
@@ -94,16 +93,16 @@ export function createDemoAdapter(defaults: Profile, scope = 'demo'): DataAdapte
     },
     async getProfile() {
       await pause()
-      return read(scope).profile ?? defaults
+      return read(key).profile ?? defaults
     },
     async saveProfile(profile) {
       await pause()
-      write({ ...read(scope), profile })
+      write({ ...read(key), profile })
       return profile
     },
   }
 }
 
-export function resetDemoData() {
-  writeStored(storageKey('demo'), null)
+export function resetDemoData(studioSite = false) {
+  writeStored(demoKey(studioSite, 'data'), null)
 }

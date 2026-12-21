@@ -1,12 +1,20 @@
 # Palette contract
 
-Shoot offers Reference and Shoot visual styles. Reference is the initial choice. Shoot retains graphite and porcelain as its foundation. Primary actions stay neutral. The existing eight accent presets change interaction roles without recolouring every surface or rotating the categorical chart palette. Fonts, placement and component geometry remain part of the [design contract](design-spec.md).
+## V3
+
+The default combines cool grey surfaces with deep teal. The active style changes links, focus, the primary download and chart highlights. Semantic statuses and the four data series keep stable roles. In dark mode, lighter accents sit on charcoal. Keep the text and solid fill tokens separate. See the [Radix colour scale](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) and [Carbon colour guidance](https://carbondesignsystem.com/elements/color/overview/) for the role model.
+
+Use `data-style="studio"` with `data-pairing="geist"` or `data-pairing="plex"`. The downloaded [preset](../src/theme/studio-preset.json) supplies the default. The [token source](../src/theme/arc-scope.css) defines all eight accents. The sections below document the original palette and checks.
+
+## Original styles
+
+The original app offers Reference and Shoot visual styles. Reference is the initial choice. Shoot retains graphite and porcelain as its foundation. Primary actions stay neutral. The existing eight accent presets change interaction roles without recolouring every surface or rotating the categorical chart palette. Fonts, placement and component geometry remain part of the [design contract](design-spec.md).
 
 [arc-scope.css](../src/theme/arc-scope.css) is the maintained colour source. Each style has explicit light and dark role mappings. The Reference mappings follow the supplied palette primitives and override Shoot accents without erasing the saved accent choice. The optional Arc foundation stylesheet is not loaded. Use [the research record](palette-research.md) for the source rationale and comparison decision.
 
 ## Reference style
 
-The supplied local reference at `http://127.0.0.1:5173/` uses xVf for interface text and Geist Mono for code. The original font files are in [public/fonts/reference](../public/fonts/reference/), with provenance in [dependency notices](../THIRD_PARTY_NOTICES.md). [reference-fonts.css](../src/theme/reference-fonts.css) keeps the supplied weights and fallback metrics.
+The supplied local reference at `http://127.0.0.1:5173/` uses xVf for interface text and Geist Mono for code. The original font files are in public/fonts/reference in the legacy checkout, with provenance in [dependency notices](../THIRD_PARTY_NOTICES.md). [reference-fonts.css](../src/theme/reference-fonts.css) keeps the supplied weights and fallback metrics.
 
 `data-style` on the document selects `reference` or `shoot`. The choice persists under `shoot-style`, independently of `shoot-theme` and `shoot-accent`. Missing, invalid or unavailable saved style selects Reference. The landing and Settings Appearance share the same Arc control. Switching styles keeps the active route, demo data and drafts intact.
 

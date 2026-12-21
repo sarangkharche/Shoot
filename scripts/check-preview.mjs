@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { preview } from 'vite'
 
-const routes = ['/', '/components', '/components#button', '/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/dashboard?section=projects']
+const routes = ['/', '/design-systems', '/components', '/components#button', '/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/dashboard?section=projects']
 const deployment = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'))
 for (const route of routes) {
   const pathname = new URL(route, 'https://shoot.example').pathname
@@ -31,12 +33,33 @@ try {
     assert.equal(response.status, 404, asset)
     assert.doesNotMatch(response.headers.get('content-type') ?? '', /text\/html/, asset)
   }
-  for (const name of ['xvf', 'geist-mono']) {
-    const path = `/fonts/reference/${name}.woff2`
-    const response = await fetch(`${origin}${path}`)
-    assert.equal(response.status, 200, path)
-    assert.match(response.headers.get('content-type') ?? '', /font\/woff2/, path)
-    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL(`../public${path}`, import.meta.url)), path)
+  assert.ok(html.includes('data-edition="studio"'))
+  const release = existsSync('.shoot-v3-release')
+  const accents = ['amber', 'blue', 'coral', 'green', 'neutral', 'orange', 'rose', 'violet']
+  const downloads = release ? await (await fetch(origin + '/downloads/shoot-v3.json')).json() : null
+  if (release) {
+    const { pairings, presets, ...standard } = downloads
+    assert.deepEqual(Object.keys(pairings).sort(), ['geist', 'plex'])
+    assert.deepEqual(presets, pairings.geist)
+    assert.deepEqual(standard, presets.green)
+  }
+  for (const pairing of ['geist', 'plex']) {
+    const prefix = pairing === 'geist' ? 'shoot-v3' : 'shoot-v3-plex'
+    if (release) assert.deepEqual(Object.keys(downloads.pairings[pairing]).sort(), accents)
+    for (const accent of accents) {
+      const filename = accent === 'green' ? prefix + '.zip' : prefix + '-' + accent + '.zip'
+      if (!release) {
+        assert.equal(existsSync('dist/downloads/' + filename), false, filename)
+        continue
+      }
+      const zip = await fetch(origin + '/downloads/' + filename)
+      assert.equal(zip.status, 200, filename)
+      const file = Buffer.from(await zip.arrayBuffer())
+      assert.equal(file.readUInt32LE(0), 0x04034b50, filename)
+      assert.deepEqual(downloads.pairings[pairing][accent], {
+        filename, bytes: file.length, sha256: createHash('sha256').update(file).digest('hex'),
+      })
+    }
   }
   const referenceResponse = await fetch(`${origin}/reference/components.json`)
   assert.equal(referenceResponse.status, 200)
@@ -56,5 +79,5 @@ try {
     assert.equal(response.status, 200, path)
     assert.match(await response.text(), /^# Shoot\b/, path)
   }
-  console.log(`Preview check passed: app routes, reference fonts, entry script, missing asset responses and ${reference.components.length} public component references.`)
+  console.log(`Preview check passed: app routes, Studio edition, entry script, missing asset responses and ${reference.components.length} public component references.`)
 } finally { await server.close() }

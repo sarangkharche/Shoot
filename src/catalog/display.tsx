@@ -15,13 +15,14 @@ import { Skeleton } from '@/components/arc/skeleton/skeleton'
 import { SkeletonBlock, SkeletonRegion, SkeletonText } from '@/components/arc/skeleton/skeleton-shapes'
 import { SortableDataTable, type DataColumn } from '@/components/arc/sortable-data-table/sortable-data-table'
 import { TaskRows } from '@/components/arc/task-rows/task-rows'
+import { sitePath } from '@/lib/router'
 import type { GalleryEntry } from './types'
 import styles from './preview.module.css'
 
 function AnnouncementPillPreview() {
   return <div className={styles.stack}>
-    <AnnouncementPill href="/components#badge" badge="New" description="Our starter kit">Meet Shoot</AnnouncementPill>
-    <AnnouncementPill href="/components#button">Explore buttons</AnnouncementPill>
+    <AnnouncementPill href={sitePath('/components#badge')} badge="New" description="Our starter kit">Meet Shoot</AnnouncementPill>
+    <AnnouncementPill href={sitePath('/components#button')}>Explore buttons</AnnouncementPill>
   </div>
 }
 

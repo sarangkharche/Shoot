@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/theme/theme'
 import { Button } from '@/components/arc/button/button'
 import type { GalleryEntry } from './types'
 import styles from './foundations.module.css'
@@ -12,9 +13,11 @@ function Colours() {
 }
 
 function Typography() {
+  const { style, pairing } = useTheme()
+  const name = pairing === 'plex' ? 'IBM Plex Sans and IBM Plex Mono' : 'Geist Sans and Geist Mono'
   return <div className={styles.type}>
     <div><span className={styles.role}>Page title · 20 / 28 · 600</span><p className={styles.title}>A clear place to start.</p></div>
-    <div><span className={styles.role}>Section title · 13 / 20 · 600</span><p className={styles.heading}>Schibsted Grotesk</p></div>
+    <div><span className={styles.role}>Section title · 13 / 20 · 600</span><p className={styles.heading}>{style === 'studio' ? name : 'Schibsted Grotesk'}</p></div>
     <div><span className={styles.role}>Body · 13 / 20 · 400</span><p>One type family for the interface. Related content shares a clear rhythm.</p></div>
     <div><span className={styles.role}>Supporting text · 12 / 16 · 400</span><p className={styles.meta}>Supporting text stays quiet and readable.</p></div>
     <div><span className={styles.role}>Figure · 22 / 28 · 600 · Tabular numbers</span><p className={styles.figures}>12,480 <span>+8.4%</span></p></div>
